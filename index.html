@@ -216,10 +216,10 @@
                     </div>
                 </button>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div id="quickPortalGrid" class="grid grid-cols-2 gap-2 text-[11px]">
                 <button onclick="toggleQuickMenu(); openAccountPortal('customer')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 font-bold hover:border-darkRed">ক্রেতা পোর্টাল</button>
                 <button onclick="toggleQuickMenu(); openAccountPortal('vendor')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 font-bold hover:border-darkRed">দোকানদার পোর্টাল</button>
-                <button onclick="toggleQuickMenu(); openAccountPortal('admin')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-accentRed font-bold hover:border-darkRed">অ্যাডমিন পোর্টাল</button>
+                <button id="quickAdminBtn" onclick="toggleQuickMenu(); openAccountPortal('admin')" class="hidden py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-accentRed font-bold hover:border-darkRed">অ্যাডমিন পোর্টাল</button>
             </div>
             <button onclick="toggleQuickMenu(); switchTab('vendor_reg')" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs flex items-center justify-center gap-2">
                 <i class="fa-solid fa-store"></i> <span>বিক্রেতা হন / দোকান খুলুন (২০০০৳)</span>
@@ -562,11 +562,11 @@
                     <p class="text-[11px] text-zinc-400">প্রতিটি পোর্টালের ডেটা, অনুমতি ও সেশন সম্পূর্ণ পৃথক।</p>
                 </div>
 
-                <!-- 3 Separate Account Portals -->
-                <div class="grid grid-cols-3 gap-2">
+                <!-- Account Portals (admin hidden unless ?admin=1) -->
+                <div id="portalGrid" class="grid grid-cols-2 gap-2">
                     <button onclick="selectPortal('customer')" id="portalBtnCustomer" class="py-2.5 px-2 rounded-xl bg-darkRed text-white text-xs font-bold">🛒 ক্রেতা</button>
                     <button onclick="selectPortal('vendor')" id="portalBtnVendor" class="py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">🏪 দোকানদার</button>
-                    <button onclick="selectPortal('admin')" id="portalBtnAdmin" class="py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">🛡️ অ্যাডমিন</button>
+                    <button onclick="selectPortal('admin')" id="portalBtnAdmin" class="hidden py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">🛡️ অ্যাডমিন</button>
                 </div>
 
                 <!-- PORTAL: CUSTOMER -->
@@ -970,6 +970,14 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
+            // Admin portal is hidden from the public page; open with ?admin=1
+            if (new URLSearchParams(location.search).get('admin') === '1') {
+                $('quickAdminBtn')?.classList.remove('hidden');
+                $('portalBtnAdmin')?.classList.remove('hidden');
+                $('quickPortalGrid')?.classList.replace('grid-cols-2', 'grid-cols-3');
+                $('portalGrid')?.classList.replace('grid-cols-2', 'grid-cols-3');
+                openAccountPortal('admin');
+            }
             renderHomeCategories();
             updateVendorShopBanner();
             renderProducts();
