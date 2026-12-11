@@ -1,0 +1,221 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // অ্যাডমিন ইমেইল বদলালে js/firebase-config.js-এর ADMIN_EMAIL-ও
+    // একইভাবে বদলে এই rules আবার Publish করতে হবে।
+    function adminEmail() {
+      return 'ronysinaw@gmail.com';
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.admin == true
+        || (
+          request.auth.token.email == adminEmail()
+          && request.auth.token.email_verified == true
+        )
+      );
+    }
+
+    function ownUserPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function userProfile() {
+      return get(ownUserPath(request.auth.uid)).data;
+    }
+
+    function hasRole(role) {
+      return signedIn()
+        && exists(ownUserPath(request.auth.uid))
+        && userProfile().role == role;
+    }
+
+    function isApprovedVendor() {
+      return hasRole('vendor') && userProfile().status == 'approved';
+    }
+
+    function isActiveCustomer() {
+      return hasRole('customer') && userProfile().status == 'active';
+    }
+
+    // বিক্রেতার নিবন্ধন ফি: বিকাশ/নগদ পার্সোনাল নম্বরে Send Money,
+    // অ্যাডমিন TrxID ম্যানুয়ালি যাচাই করেন।
+    function validVendorPayment(data) {
+      return (
+          (data.paymentMethod == 'bkash' && data.paymentNumber == '01915614130')
+          || (data.paymentMethod == 'nagad' && data.paymentNumber == '01328446610')
+        )
+        && data.registrationFee == 2000
+        && data.trxId is string
+        && data.trxId.size() >= 6
+        && data.trxId.size() <= 20;
+    }
+
+    function noSecrets(data) {
+      return !('password' in data)
+        && !('passHash' in data)
+        && !('salt' in data);
+    }
+
+    // Firebase Authentication পাসওয়ার্ড রাখে; Firestore প্রোফাইলে নয়।
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && noSecrets(request.resource.data)
+        && (
+          (request.resource.data.role == 'customer'
+            && request.resource.data.status == 'active')
+          || (request.resource.data.role == 'vendor'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.shopPath == '?vendor=' + uid
+            && request.resource.data.qrCode == '?vendor=' + uid
+            && validVendorPayment(request.resource.data))
+          || (isAdmin()
+            && request.resource.data.role == 'admin'
+            && request.resource.data.status == 'active')
+        );
+
+      // সাধারণ ব্যবহারকারী role/status বদলাতে পারবেন না; অ্যাডমিন পারবেন।
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.status == resource.data.status
+          && (!('paymentMethod' in resource.data)
+            || request.resource.data.paymentMethod == resource.data.paymentMethod)
+          && (!('paymentNumber' in resource.data)
+            || request.resource.data.paymentNumber == resource.data.paymentNumber)
+          && (!('registrationFee' in resource.data)
+            || request.resource.data.registrationFee == resource.data.registrationFee)
+          && (!('trxId' in resource.data)
+            || request.resource.data.trxId == resource.data.trxId)
+          && (!('shopPath' in resource.data)
+            || request.resource.data.shopPath == resource.data.shopPath)
+          && (!('qrCode' in resource.data)
+            || request.resource.data.qrCode == resource.data.qrCode)
+          && noSecrets(request.resource.data)
+        );
+
+      // প্রোফাইল মুছলে Firebase Auth অ্যাকাউন্ট মুছে যায় না; সেটি
+      // প্রয়োজনে Firebase Console থেকে আলাদাভাবে মুছতে হয়।
+      allow delete: if isAdmin();
+    }
+
+    // QR স্ক্যানের পর ক্রেতা যাতে দোকানের নাম দেখতে পারেন। এখানে শুধু
+    // দোকানের নাম ও অবস্থা থাকে; ফোন/ইমেইল/TrxID কখনো নয়।
+    match /publicShops/{uid} {
+      allow read: if resource.data.status == 'approved'
+        || isAdmin()
+        || (signedIn() && request.auth.uid == uid);
+
+      allow create: if noSecrets(request.resource.data)
+        && request.resource.data.keys().hasOnly(
+          ['vendorId', 'storeName', 'status', 'shopPath', 'createdAt', 'updatedAt'])
+        && request.resource.data.vendorId == uid
+        && request.resource.data.shopPath == '?vendor=' + uid
+        && request.resource.data.storeName is string
+        && request.resource.data.storeName.size() >= 3
+        && request.resource.data.storeName.size() <= 50
+        && (
+          isAdmin()
+          || (signedIn() && request.auth.uid == uid
+            && request.resource.data.status == 'pending')
+        );
+
+      // অনুমোদন/বন্ধ করার সময় অ্যাডমিন অবস্থা বদলান। পুরোনো বিক্রেতার
+      // publicShops না থাকলে admin set(merge) create হিসেবে গণ্য হতে পারে।
+      allow update: if isAdmin()
+        && noSecrets(request.resource.data)
+        && request.resource.data.vendorId == uid
+        && request.resource.data.shopPath == '?vendor=' + uid
+        && request.resource.data.status in ['pending', 'approved', 'suspended'];
+
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.status == 'active'
+        || isAdmin()
+        || (signedIn() && resource.data.vendorId == request.auth.uid);
+
+      allow create: if noSecrets(request.resource.data) && (
+        isAdmin()
+        || (
+          isApprovedVendor()
+          && request.resource.data.vendorId == request.auth.uid
+          && request.resource.data.vendorStatus == 'approved'
+          && request.resource.data.status in ['active', 'pending']
+        )
+      );
+
+      allow update: if noSecrets(request.resource.data) && (
+        isAdmin()
+        || (
+          isApprovedVendor()
+          && resource.data.vendorId == request.auth.uid
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.vendorStatus == 'approved'
+          && request.resource.data.status in ['active', 'pending', 'inactive', 'cancelled']
+        )
+      );
+
+      allow delete: if isAdmin()
+        || (isApprovedVendor() && resource.data.vendorId == request.auth.uid);
+    }
+
+    // কার্টে একাধিক দোকানের পণ্য থাকলে client প্রতি দোকানের জন্য
+    // আলাদা order document তৈরি করে; vendorIds-এ সেই দোকানের uid থাকে।
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid)
+        || (isApprovedVendor() && request.auth.uid in resource.data.vendorIds);
+
+      allow create: if isActiveCustomer()
+        && noSecrets(request.resource.data)
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.vendorIds is list
+        && request.resource.data.vendorIds.size() == 1
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.subtotal is number
+        && request.resource.data.deliveryCharge is number
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && (!('referralVendorId' in request.resource.data)
+          || (request.resource.data.referralVendorId is string
+            && request.resource.data.referralVendorId.size() >= 1
+            && request.resource.data.referralVendorId.size() <= 128));
+
+      // অর্ডারের অবস্থা শুধু অ্যাডমিন বদলাতে পারবেন। নিরাপদ stock
+      // decrement ও vendor status transition-এর জন্য ভবিষ্যতে
+      // Cloud Function/বিশ্বস্ত ব্যাকএন্ড যোগ করা উচিত।
+      allow update, delete: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && noSecrets(request.resource.data)
+        && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

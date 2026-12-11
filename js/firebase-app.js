@@ -1,0 +1,601 @@
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  signOut,
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {
+  getFirestore,
+  collection,
+  doc,
+  addDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  getDoc,
+  getDocs,
+  query,
+  where,
+  orderBy,
+  limit,
+  onSnapshot,
+  serverTimestamp,
+  writeBatch,
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { firebaseConfig, ADMIN_EMAIL, APP_DOWNLOAD_URL } from './firebase-config.js';
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ORDER_LABELS = {
+  pending: 'অর্ডার গৃহীত (Pending)',
+  confirmed: 'নিশ্চিতকৃত (Confirmed)',
+  packed: 'প্যাকিং সম্পন্ন (Packed)',
+  shipped: 'ডেলিভারিতে পাঠানো হয়েছে (Shipped)',
+  delivered: 'ডেলিভারি সম্পন্ন (Delivered)',
+  cancelled: 'বাতিল (Cancelled)',
+};
+const ORDER_CODES = Object.fromEntries(
+  Object.entries(ORDER_LABELS).map(([code, label]) => [label, code]),
+);
+
+let publicProducts = [];
+let extraProducts = [];
+let users = [];
+let orders = [];
+let auditLogs = [];
+let session = null;
+let profile = null;
+let roleUnsubscribers = [];
+let authGeneration = 0;
+let seedAttempted = false;
+let suppressAuthNotice = false;
+let authOperationDepth = 0;
+
+function clean(value) {
+  if (Array.isArray(value)) return value.map(clean);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (['password', 'passHash', 'salt', 'id'].includes(key)) continue;
+      if (item === undefined) continue;
+      out[key] = clean(item);
+    }
+    return out;
+  }
+  return value;
+}
+
+function docData(snapshot) {
+  const data = snapshot.data() || {};
+  const out = { ...data, id: snapshot.id };
+  for (const key of ['createdAt', 'updatedAt']) {
+    if (data[key]?.toDate) out[key] = data[key].toDate().toISOString();
+  }
+  return out;
+}
+
+function orderData(snapshot) {
+  const out = docData(snapshot);
+  out.orderCode = out.orderCode || out.id;
+  out.statusCode = ORDER_CODES[out.status] || out.status || 'pending';
+  out.status = out.statusLabel || ORDER_LABELS[out.statusCode] || out.status;
+  out.date = out.date || (out.createdAt
+    ? new Date(out.createdAt).toLocaleDateString('bn-BD')
+    : '');
+  return out;
+}
+
+function mergedProducts() {
+  const byId = new Map();
+  for (const product of [...publicProducts, ...extraProducts]) byId.set(product.id, product);
+  return [...byId.values()].sort((a, b) =>
+    String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+function publish() {
+  window.PBApp?.applyData({
+    products: mergedProducts(),
+    vendors: users.filter((u) => u.role === 'vendor'),
+    customers: users.filter((u) => u.role === 'customer'),
+    orders,
+    auditLogs,
+    session,
+    profile,
+  });
+}
+
+function listen(q, onData, label) {
+  return onSnapshot(q, onData, (error) => {
+    console.warn(`Pocket Bazar ${label} subscription failed`, error?.code || error);
+    window.PBApp?.firebaseNotice?.(
+      'Firebase থেকে কিছু তথ্য পড়া যায়নি। Firestore rules Publish করা হয়েছে কি না যাচাই করুন।',
+    );
+  });
+}
+
+function clearRoleSubscriptions() {
+  roleUnsubscribers.forEach((unsubscribe) => {
+    try { unsubscribe(); } catch { /* already closed */ }
+  });
+  roleUnsubscribers = [];
+}
+
+async function isAdminUser(user) {
+  if (!user) return false;
+  const token = await user.getIdTokenResult();
+  return token.claims.admin === true
+    || ((user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified);
+}
+
+async function ensureAdminProfile(user) {
+  const ref = doc(db, 'users', user.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    await setDoc(ref, {
+      uid: user.uid,
+      email: user.email.toLowerCase(),
+      name: 'অ্যাডমিনিস্ট্রেটর',
+      phone: '',
+      role: 'admin',
+      status: 'active',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return (await getDoc(ref)).data();
+  }
+  return snap.data();
+}
+
+async function maybeSeedOfficialProducts() {
+  if (seedAttempted) return;
+  seedAttempted = true;
+  const existing = await getDocs(query(collection(db, 'products'), limit(1)));
+  if (!existing.empty) return;
+  const seeds = window.PBApp?.getSeedProducts?.() || [];
+  if (!seeds.length) return;
+  const batch = writeBatch(db);
+  for (const seed of seeds) {
+    const { id, ...rest } = seed;
+    batch.set(doc(collection(db, 'products')), {
+      ...clean(rest),
+      vendorId: 'official',
+      vendor: 'পকেট বাজার অফিশিয়াল',
+      vendorStatus: 'official',
+      status: 'active',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+  await batch.commit();
+}
+
+async function handleAuthUser(user, generation) {
+  clearRoleSubscriptions();
+  extraProducts = [];
+  users = [];
+  orders = [];
+  auditLogs = [];
+  session = null;
+  profile = null;
+  publish();
+  if (!user) return;
+
+  const admin = await isAdminUser(user);
+  if (generation !== authGeneration) return;
+
+  if (admin) {
+    profile = { ...(await ensureAdminProfile(user)), id: user.uid };
+    if (generation !== authGeneration) return;
+    session = { role: 'admin', id: user.uid, email: user.email };
+    roleUnsubscribers.push(
+      listen(collection(db, 'users'), (snap) => {
+        users = snap.docs.map(docData);
+        publish();
+      }, 'users'),
+      listen(collection(db, 'products'), (snap) => {
+        extraProducts = snap.docs.map(docData);
+        publish();
+        maybeSeedOfficialProducts().catch((error) =>
+          console.warn('Pocket Bazar seed failed', error?.code || error));
+      }, 'admin products'),
+      listen(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snap) => {
+        orders = snap.docs.map(orderData);
+        publish();
+      }, 'admin orders'),
+      listen(
+        query(collection(db, 'auditLogs'), orderBy('createdAt', 'desc'), limit(100)),
+        (snap) => {
+          auditLogs = snap.docs.map(docData);
+          publish();
+        },
+        'audit logs',
+      ),
+    );
+    publish();
+    return;
+  }
+
+  const snap = await getDoc(doc(db, 'users', user.uid));
+  if (generation !== authGeneration) return;
+  if (!snap.exists()) {
+    // Registration creates the Auth user before the Firestore profile.
+    // Do not sign that user out while the profile write is still running.
+    if (authOperationDepth > 0) return;
+    if (!suppressAuthNotice) {
+      window.PBApp?.firebaseNotice?.('এই অ্যাকাউন্টের প্রোফাইল পাওয়া যায়নি। আবার নিবন্ধন করুন।');
+    }
+    await signOut(auth);
+    return;
+  }
+
+  profile = { ...snap.data(), id: user.uid };
+  const allowed =
+    (profile.role === 'customer' && profile.status === 'active')
+    || (profile.role === 'vendor' && profile.status === 'approved');
+
+  if (!allowed) {
+    if (authOperationDepth > 0) return;
+    if (!suppressAuthNotice) {
+      const message = profile.role === 'vendor' && profile.status === 'pending'
+        ? 'দোকানের আবেদন এখনো অ্যাডমিন অনুমোদন করেননি।'
+        : 'অ্যাকাউন্টটি সাময়িক বন্ধ আছে।';
+      window.PBApp?.firebaseNotice?.(message);
+    }
+    profile = null;
+    await signOut(auth);
+    return;
+  }
+
+  session = { role: profile.role, id: user.uid, email: user.email };
+  users = [profile];
+
+  if (profile.role === 'customer') {
+    roleUnsubscribers.push(listen(
+      query(collection(db, 'orders'), where('customerId', '==', user.uid)),
+      (snap) => {
+        orders = snap.docs.map(orderData)
+          .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        publish();
+      },
+      'customer orders',
+    ));
+  }
+
+  if (profile.role === 'vendor') {
+    roleUnsubscribers.push(
+      listen(
+        query(collection(db, 'products'), where('vendorId', '==', user.uid)),
+        (snap) => {
+          extraProducts = snap.docs.map(docData);
+          publish();
+        },
+        'vendor products',
+      ),
+      listen(
+        query(collection(db, 'orders'), where('vendorIds', 'array-contains', user.uid)),
+        (snap) => {
+          orders = snap.docs.map(orderData)
+            .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          publish();
+        },
+        'vendor orders',
+      ),
+    );
+  }
+  publish();
+}
+
+// Public catalogue is readable without login; rules expose active items only.
+listen(
+  query(collection(db, 'products'), where('status', '==', 'active')),
+  (snap) => {
+    publicProducts = snap.docs.map(docData);
+    publish();
+  },
+  'public products',
+);
+
+onAuthStateChanged(auth, (user) => {
+  const generation = ++authGeneration;
+  handleAuthUser(user, generation).catch((error) => {
+    console.warn('Pocket Bazar auth handling failed', error?.code || error);
+    if (!suppressAuthNotice) {
+      window.PBApp?.firebaseNotice?.(
+        'Firebase লগইন সম্পন্ন হয়নি। Email/Password চালু ও rules Publish করা আছে কি না যাচাই করুন।',
+      );
+    }
+  });
+});
+
+async function createProfile(user, profileData) {
+  const data = {
+    ...clean(profileData),
+    uid: user.uid,
+    email: user.email.toLowerCase(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  await setDoc(doc(db, 'users', user.uid), data);
+  return { ...data, id: user.uid };
+}
+
+const api = {
+  ADMIN_EMAIL,
+  APP_DOWNLOAD_URL,
+
+  async getPublicShop(vendorId) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(vendorId || ''))) return null;
+    try {
+      const snap = await getDoc(doc(db, 'publicShops', vendorId));
+      if (!snap.exists()) return null;
+      const shop = docData(snap);
+      return shop.status === 'approved' ? shop : null;
+    } catch {
+      return null;
+    }
+  },
+  currentUser: () => auth.currentUser,
+
+  async registerCustomer(email, password, profileData) {
+    suppressAuthNotice = true;
+    authOperationDepth += 1;
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      const created = await createProfile(credential.user, {
+        ...profileData,
+        role: 'customer',
+        status: 'active',
+      });
+      sendEmailVerification(credential.user).catch(() => {});
+      return created;
+    } finally {
+      authOperationDepth -= 1;
+      suppressAuthNotice = false;
+      if (auth.currentUser) {
+        const generation = ++authGeneration;
+        handleAuthUser(auth.currentUser, generation).catch(() => {});
+      }
+    }
+  },
+
+  async registerVendor(email, password, profileData) {
+    suppressAuthNotice = true;
+    authOperationDepth += 1;
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = credential.user.uid;
+      const shopPath = `?vendor=${uid}`;
+      const profile = {
+        ...clean(profileData),
+        uid,
+        email: credential.user.email.toLowerCase(),
+        role: 'vendor',
+        status: 'pending',
+        shopPath,
+        qrCode: shopPath,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'users', uid), profile);
+      batch.set(doc(db, 'publicShops', uid), {
+        vendorId: uid,
+        storeName: String(profileData.storeName || '').slice(0, 50),
+        status: 'pending',
+        shopPath,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      await batch.commit();
+      const created = { ...profile, id: uid };
+      sendEmailVerification(credential.user).catch(() => {});
+      await signOut(auth);
+      return created;
+    } finally {
+      authOperationDepth -= 1;
+      suppressAuthNotice = false;
+      if (auth.currentUser) {
+        const generation = ++authGeneration;
+        handleAuthUser(auth.currentUser, generation).catch(() => {});
+      }
+    }
+  },
+
+  async login(email, password, expectedRole) {
+    suppressAuthNotice = true;
+    authOperationDepth += 1;
+    try {
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      const snap = await getDoc(doc(db, 'users', credential.user.uid));
+      const found = snap.exists() ? { ...snap.data(), id: credential.user.uid } : null;
+      const allowed = found
+        && found.role === expectedRole
+        && ((expectedRole === 'customer' && found.status === 'active')
+          || (expectedRole === 'vendor' && found.status === 'approved'));
+      if (!allowed) {
+        await signOut(auth);
+        const error = new Error('role-or-status-mismatch');
+        error.code = found?.role === 'vendor' && found?.status === 'pending'
+          ? 'pocket-bazar/vendor-pending'
+          : 'pocket-bazar/account-not-allowed';
+        throw error;
+      }
+      return found;
+    } finally {
+      authOperationDepth -= 1;
+      suppressAuthNotice = false;
+      if (auth.currentUser) {
+        const generation = ++authGeneration;
+        handleAuthUser(auth.currentUser, generation).catch(() => {});
+      }
+    }
+  },
+
+  async setupAdmin(email, password) {
+    if (email.toLowerCase() !== ADMIN_EMAIL) {
+      const error = new Error('not-admin-email');
+      error.code = 'pocket-bazar/not-admin-email';
+      throw error;
+    }
+    suppressAuthNotice = true;
+    authOperationDepth += 1;
+    try {
+      let user;
+      try {
+        user = (await createUserWithEmailAndPassword(auth, email, password)).user;
+      } catch (error) {
+        if (error?.code !== 'auth/email-already-in-use') throw error;
+        user = (await signInWithEmailAndPassword(auth, email, password)).user;
+      }
+      if (!user.emailVerified) await sendEmailVerification(user);
+      const verified = user.emailVerified;
+      await signOut(auth);
+      return { email: user.email, verified };
+    } finally {
+      authOperationDepth -= 1;
+      suppressAuthNotice = false;
+      if (auth.currentUser) {
+        const generation = ++authGeneration;
+        handleAuthUser(auth.currentUser, generation).catch(() => {});
+      }
+    }
+  },
+
+  async loginAdmin(email, password) {
+    if (email.toLowerCase() !== ADMIN_EMAIL) {
+      const error = new Error('not-admin-email');
+      error.code = 'pocket-bazar/not-admin-email';
+      throw error;
+    }
+    suppressAuthNotice = true;
+    authOperationDepth += 1;
+    try {
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      await credential.user.reload();
+      if (!credential.user.emailVerified) {
+        await sendEmailVerification(credential.user).catch(() => {});
+        await signOut(auth);
+        const error = new Error('admin-email-not-verified');
+        error.code = 'pocket-bazar/admin-email-not-verified';
+        throw error;
+      }
+      return credential.user;
+    } finally {
+      authOperationDepth -= 1;
+      suppressAuthNotice = false;
+      if (auth.currentUser) {
+        const generation = ++authGeneration;
+        handleAuthUser(auth.currentUser, generation).catch(() => {});
+      }
+    }
+  },
+
+  async logout() {
+    await signOut(auth);
+  },
+
+  async createProduct(product) {
+    const ref = await addDoc(collection(db, 'products'), {
+      ...clean(product),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  },
+
+  async updateProduct(id, fields) {
+    await updateDoc(doc(db, 'products', id), {
+      ...clean(fields),
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  async deleteProduct(id) {
+    await deleteDoc(doc(db, 'products', id));
+  },
+
+  async updateUser(id, fields) {
+    await updateDoc(doc(db, 'users', id), {
+      ...clean(fields),
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  async updateVendorStatus(id, status, storeName = '') {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'users', id), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'publicShops', id), {
+      vendorId: id,
+      ...(storeName ? { storeName: String(storeName).slice(0, 50) } : {}),
+      status,
+      shopPath: `?vendor=${id}`,
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    const vendorProducts = await getDocs(
+      query(collection(db, 'products'), where('vendorId', '==', id)),
+    );
+    vendorProducts.forEach((product) => {
+      batch.update(product.ref, {
+        vendorStatus: status,
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+  },
+
+  async deleteUserProfile(id) {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'users', id));
+    batch.delete(doc(db, 'publicShops', id));
+    await batch.commit();
+  },
+
+  async createOrders(orderDocs) {
+    const batch = writeBatch(db);
+    const refs = orderDocs.map(() => doc(collection(db, 'orders')));
+    orderDocs.forEach((order, index) => {
+      batch.set(refs[index], {
+        ...clean(order),
+        status: 'pending',
+        statusLabel: ORDER_LABELS.pending,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+    return refs.map((ref) => ref.id);
+  },
+
+  async updateOrder(id, statusLabel) {
+    await updateDoc(doc(db, 'orders', id), {
+      status: ORDER_CODES[statusLabel] || statusLabel,
+      statusLabel,
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  async addAudit(entry) {
+    const user = auth.currentUser;
+    if (!user) return;
+    await addDoc(collection(db, 'auditLogs'), {
+      actorUid: user.uid,
+      actor: String(entry.actor || user.email || '').slice(0, 80),
+      action: String(entry.action || '').slice(0, 80),
+      detail: String(entry.detail || '').slice(0, 200),
+      at: new Date().toLocaleString('bn-BD'),
+      createdAt: serverTimestamp(),
+    });
+  },
+};
+
+window.PBFirebase = api;
+window.__pbFirebaseResolve?.(api);
+publish();

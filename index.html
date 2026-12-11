@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com;">
+    <title>পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস</title>
+    <meta name="theme-color" content="#0B0B0F">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pocket Bazar">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <script src="./js/qrcode.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        window.PBFirebaseReady = new Promise(resolve => { window.__pbFirebaseResolve = resolve; });
+    </script>
+    <script type="module" src="./js/firebase-app.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glossyDark: '#FFFFFF',
+                        glossyCard: '#F8F9FA',
+                        glossyBorder: '#E5E7EB',
+                        darkRed: '#DC2626',
+                        darkRedHover: '#B91C1C',
+                        accentRed: '#D97706',
+                        pulseBlack: '#0B0B0F',
+                        pulseGold: '#D4AF37',
+                        pulseGoldLight: '#F59E0B'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+        :root {
+            --pulse-white: #FFFFFF;
+            --pulse-offwhite: #F7F7F9;
+            --pulse-black: #0B0B0F;
+            --pulse-red: #DC2626;
+            --pulse-red-deep: #991B1B;
+            --pulse-gold: #D4AF37;
+            --pulse-gold-glow: rgba(212, 175, 55, 0.32);
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.10), transparent 35%),
+                        radial-gradient(circle at bottom left, rgba(220, 38, 38, 0.08), transparent 40%),
+                        #F6F7F9;
+            color: #0B0B0F;
+        }
+        /* Pulse App Glass & Surface Cards (White + Black + Red + Gold) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 6px 24px rgba(11, 11, 15, 0.06), 0 1px 0 rgba(212, 175, 55, 0.25);
+        }
+        header.glass-panel {
+            background: linear-gradient(135deg, #0B0B0F 0%, #17171F 60%, #1F1215 100%);
+            border-bottom: 1.5px solid #D4AF37;
+            box-shadow: 0 6px 20px rgba(11, 11, 15, 0.22);
+        }
+        nav.glass-panel {
+            background: rgba(11, 11, 15, 0.96);
+            border-top: 1.5px solid #D4AF37;
+            box-shadow: 0 -6px 24px rgba(11, 11, 15, 0.20);
+        }
+        /* Pulse Red-Gold Primary Action Button */
+        .glossy-button {
+            background: linear-gradient(135deg, #DC2626 0%, #991B1B 65%, #0B0B0F 100%);
+            border: 1px solid #D4AF37;
+            color: #FFFFFF !important;
+            box-shadow: inset 0 1px 0 rgba(255, 230, 150, 0.45), 0 4px 14px rgba(220, 38, 38, 0.32);
+            transition: all 0.22s ease;
+        }
+        .glossy-button:hover {
+            background: linear-gradient(135deg, #EF4444 0%, #B91C1C 65%, #18181B 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 240, 180, 0.65), 0 6px 20px rgba(212, 175, 55, 0.42);
+            transform: translateY(-1px);
+        }
+        .glossy-button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        /* Pulse Live Dot Animation */
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+            70% { box-shadow: 0 0 0 7px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        .pulse-badge { animation: pulseRing 2s infinite; }
+
+        /* Light-surface readability overrides for existing utility classes */
+        main .text-white { color: #0B0B0F; }
+        main .glossy-button,
+        main .glossy-button *,
+        main .bg-darkRed,
+        main .bg-darkRed *,
+        main .bg-emerald-600,
+        main .bg-amber-600,
+        main .bg-sky-600,
+        main .bg-red-700 { color: #FFFFFF !important; }
+        main .text-zinc-200 { color: #18181B; }
+        main .text-zinc-300 { color: #27272A; }
+        main .text-zinc-400 { color: #52525B; }
+        main .text-zinc-500 { color: #71717A; }
+        main .bg-zinc-900,
+        main .bg-zinc-900\/80 { background-color: #FFFFFF; }
+        main .bg-zinc-800 { background-color: #F4F4F6; color: #0B0B0F; }
+        main .bg-black\/40,
+        main .bg-black\/50 { background-color: #0B0B0F; color: #FDE68A; }
+        main .border-zinc-800 { border-color: #E4E4E7; }
+        main .border-zinc-700 { border-color: rgba(212, 175, 55, 0.55); }
+        main input, main select, main textarea {
+            background-color: #FFFFFF !important;
+            color: #0B0B0F !important;
+            border-color: #D4D4D8 !important;
+        }
+        main input:focus, main select:focus, main textarea:focus {
+            border-color: #DC2626 !important;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+        }
+        /* Keep Modals crisp in Pulse White-Black-Gold */
+        #quickMenuModal .glass-panel,
+        #categoriesModal .glass-panel,
+        #customerCareModal .glass-panel {
+            background: #FFFFFF;
+            color: #0B0B0F;
+            border: 1.5px solid #D4AF37;
+        }
+        #quickMenuModal .text-white,
+        #categoriesModal .text-white { color: #0B0B0F; }
+        #quickMenuModal .text-zinc-200,
+        #categoriesModal .text-zinc-200 { color: #18181B; }
+        #quickMenuModal .bg-zinc-900,
+        #categoriesModal .bg-zinc-900 { background-color: #F8F9FA; border-color: #E4E4E7; }
+        #quickMenuModal .glossy-button,
+        #quickMenuModal .glossy-button * { color: #FFFFFF !important; }
+        #customerCareModal .bg-zinc-900 { background-color: #0B0B0F; color: #FFFFFF; }
+        #customerCareModal #chatMessages { background-color: #F8F9FA; }
+        #customerCareModal #chatInput { background-color: #FFFFFF; color: #0B0B0F; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
+
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl max-w-[90vw] text-center"></div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-glossyBorder px-4 py-3 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="switchTab('home')">
+            <span class="text-2xl">🛍️</span>
+            <div>
+                <h1 id="brandTitle" class="text-lg font-bold tracking-wide text-white drop-shadow">পকেট বাজার</h1>
+                <p id="brandSub" class="text-[10px] text-zinc-400">মাল্টি-ভেন্ডর মার্কেটপ্লেস • ১০৫ ক্যাটাগরি</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <span id="roleChip" class="hidden sm:inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-bold bg-zinc-900 border border-zinc-700 text-zinc-300">অতিথি</span>
+            <button onclick="toggleLanguage()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 hover:bg-zinc-700 transition">
+                <span id="langBtnText">English</span>
+            </button>
+            <button onclick="openCart()" class="relative p-2 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 hover:text-white transition" aria-label="Cart">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span id="cartBadge" class="pulse-badge absolute -top-1 -right-1 bg-darkRed border border-pulseGold text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </button>
+            <button onclick="toggleQuickMenu()" class="p-2 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 hover:text-white transition" aria-label="Menu">
+                <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Quick Menu Modal -->
+    <div id="quickMenuModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="glass-panel w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 border border-zinc-700 shadow-2xl space-y-3">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
+                <h3 id="menuTitle" class="text-base font-bold text-white flex items-center gap-2"><i class="fa-solid fa-compass text-darkRed"></i> কুইক মেনু</h3>
+                <button onclick="toggleQuickMenu()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 py-2">
+                <button onclick="toggleQuickMenu(); openCategoriesModal()" class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-darkRed text-left transition">
+                    <span class="text-xl">🗂️</span>
+                    <div>
+                        <div class="text-xs font-bold text-zinc-200">সব ক্যাটাগরি</div>
+                        <div class="text-[10px] text-zinc-400">১০৫টি বিভাগ</div>
+                    </div>
+                </button>
+                <button onclick="toggleQuickMenu(); selectCategory('pharmaceuticals')" class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-emerald-500 text-left transition">
+                    <span class="text-xl">💊</span>
+                    <div>
+                        <div class="text-xs font-bold text-emerald-400">ফার্মাসিউটিক্যালস</div>
+                        <div class="text-[10px] text-zinc-400">ঔষধ ও হেলথকেয়ার</div>
+                    </div>
+                </button>
+                <button onclick="toggleQuickMenu(); switchTab('orders')" class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-darkRed text-left transition">
+                    <span class="text-xl">📦</span>
+                    <div>
+                        <div class="text-xs font-bold text-zinc-200">আমার অর্ডার</div>
+                        <div class="text-[10px] text-zinc-400">লাইভ ট্র্যাকিং</div>
+                    </div>
+                </button>
+                <button onclick="toggleQuickMenu(); openCustomerCare()" class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-darkRed text-left transition">
+                    <span class="text-xl">🎧</span>
+                    <div>
+                        <div class="text-xs font-bold text-zinc-200">কাস্টমার কেয়ার</div>
+                        <div class="text-[10px] text-zinc-400">তাৎক্ষণিক সহায়তা</div>
+                    </div>
+                </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <button onclick="toggleQuickMenu(); openAccountPortal('customer')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 font-bold hover:border-darkRed">ক্রেতা পোর্টাল</button>
+                <button onclick="toggleQuickMenu(); openAccountPortal('vendor')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 font-bold hover:border-darkRed">দোকানদার পোর্টাল</button>
+                <button onclick="toggleQuickMenu(); openAccountPortal('admin')" class="py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-accentRed font-bold hover:border-darkRed">অ্যাডমিন পোর্টাল</button>
+            </div>
+            <button onclick="toggleQuickMenu(); switchTab('vendor_reg')" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-store"></i> <span>বিক্রেতা হন / দোকান খুলুন (২০০০৳)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-3 pb-24 overflow-y-auto">
+
+        <!-- TAB: HOME -->
+        <div id="tab-home" class="space-y-4">
+            <div id="vendorShopBanner" class="hidden glass-panel p-4 rounded-2xl border border-pulseGold space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold text-accentRed">🏪 QR থেকে সরাসরি দোকান</div>
+                        <h2 id="vendorShopName" class="text-base font-extrabold text-white truncate">দোকান</h2>
+                        <p id="vendorShopSub" class="text-[11px] text-zinc-400">আপনি এখন এই দোকানের পণ্য দেখছেন।</p>
+                    </div>
+                    <button onclick="clearVendorReferral()" class="shrink-0 px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200">সব দোকান দেখুন</button>
+                </div>
+                <button onclick="installPocketBazarApp()" class="w-full py-3 rounded-xl glossy-button text-white text-xs font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> অ্যাপ ডাউনলোড / ইনস্টল করুন
+                </button>
+                <p id="appInstallHelp" class="hidden text-[11px] leading-relaxed text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                    Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।
+                </p>
+            </div>
+            <div class="glass-panel p-3.5 rounded-2xl space-y-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-zinc-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="filterProducts()" placeholder="পণ্য, জেনেরিক নাম বা দোকান খুঁজুন..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-darkRed transition">
+                </div>
+                <div class="flex items-center justify-between">
+                    <span id="catLabelHead" class="text-xs font-semibold text-zinc-400">জনপ্রিয় ক্যাটাগরি:</span>
+                    <button onclick="openCategoriesModal()" class="text-xs font-bold text-accentRed hover:underline flex items-center gap-1">
+                        <span id="allCatBtnText">সব বিভাগ দেখুন (১০৫)</span> <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+                <div id="homeCategoriesScroll" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+            </div>
+
+            <div id="pharmaNoticeBanner" class="hidden glass-panel p-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/20 text-[11px] text-emerald-200 flex items-start gap-2.5">
+                <span class="text-base">💊</span>
+                <div>
+                    <strong class="text-emerald-400">ফার্মাসিউটিক্যালস নির্দেশিকা:</strong> প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখানো আবশ্যক। ব্যাচ ও মেয়াদ দেখে গ্রহণ করুন।
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between px-1">
+                <h2 id="recentProdTitle" class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-fire text-darkRed"></i> ট্রেন্ডিং পণ্যসমূহ</h2>
+                <span id="prodCountBadge" class="text-[11px] text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">0টি পণ্য</span>
+            </div>
+            <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- TAB: PRODUCT DETAILS -->
+        <div id="tab-details" class="space-y-4 hidden">
+            <button onclick="switchTab('home')" class="text-xs font-semibold text-zinc-400 hover:text-white flex items-center gap-1 mb-2">
+                <i class="fa-solid fa-arrow-left"></i> <span>মার্কেটপ্লেসে ফিরে যান</span>
+            </button>
+            <div id="detailsContent" class="glass-panel p-5 rounded-2xl space-y-4"></div>
+        </div>
+
+        <!-- TAB: CART & CHECKOUT -->
+        <div id="tab-cart" class="space-y-4 hidden">
+            <div class="flex items-center justify-between pb-2 border-b border-zinc-800">
+                <h2 class="text-base font-bold text-white"><i class="fa-solid fa-cart-shopping text-darkRed"></i> আপনার শপিং কার্ট</h2>
+                <button onclick="switchTab('home')" class="text-xs text-zinc-400 hover:text-white">কেনাকাটা চালিয়ে যান</button>
+            </div>
+            <div id="cartItemsList" class="space-y-2"></div>
+            <div id="checkoutFormSection" class="glass-panel p-4 rounded-2xl space-y-3 hidden">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">ডেলিভারি ঠিকানা ও জোন</h3>
+                <input type="text" id="custName" maxlength="60" placeholder="আপনার পূর্ণ নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <input type="tel" id="custPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <select id="deliveryZone" onchange="renderCartItems()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-darkRed focus:outline-none">
+                    <option value="80">ঢাকা সিটির ভেতরে (ডেলিভারি চার্জ ৳৮০)</option>
+                    <option value="160">ঢাকার বাইরে সারাদেশ (ডেলিভারি চার্জ ৳১৬০)</option>
+                </select>
+                <input type="text" id="custAddress" maxlength="120" placeholder="বাসা/রোড নং এবং এলাকার নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <input type="text" id="custCity" maxlength="40" placeholder="জেলা / শহরের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+
+                <div id="rxAckWrap" class="hidden p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-xs text-emerald-200">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="rxAckCheck" class="mt-0.5 accent-emerald-500">
+                        <span>কার্টে প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ রয়েছে। ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখাব।</span>
+                    </label>
+                </div>
+
+                <div class="pt-1">
+                    <div class="p-3.5 rounded-xl bg-zinc-900 border border-darkRed flex items-start gap-3">
+                        <div class="w-4 h-4 rounded-full border-2 border-darkRed flex items-center justify-center mt-0.5">
+                            <div class="w-2 h-2 rounded-full bg-darkRed"></div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white">💵 ক্যাশ অন ডেলিভারি (Cash on Delivery)</div>
+                            <div class="text-[11px] text-zinc-400 mt-0.5">পণ্য যাচাই করে ডেলিভারি ম্যানকে ক্যাশ পরিশোধ করুন।</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cartSummaryBox" class="bg-zinc-900/80 p-3.5 rounded-xl border border-zinc-800 space-y-1.5 text-xs"></div>
+
+                <button onclick="confirmOrder()" class="w-full py-3.5 rounded-xl glossy-button text-white font-bold text-sm tracking-wide">
+                    অর্ডার কনফার্ম করুন
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB: ORDER SUCCESS -->
+        <div id="tab-success" class="space-y-4 hidden text-center py-6">
+            <div class="w-16 h-16 mx-auto bg-darkRed/20 border border-darkRed rounded-full flex items-center justify-center text-3xl text-accentRed">✅</div>
+            <h2 class="text-xl font-bold text-white">অভিনন্দন! আপনার অর্ডার সফল হয়েছে</h2>
+            <p class="text-xs text-zinc-400 max-w-xs mx-auto">আপনার অর্ডারটি গৃহীত হয়েছে। দ্রুতই নিশ্চিতকরণ কল পাবেন।</p>
+            <div class="glass-panel p-4 rounded-2xl max-w-sm mx-auto text-left space-y-2 text-xs">
+                <div class="flex justify-between text-zinc-400"><span>অর্ডার আইডি:</span> <span id="resOrderId" class="text-white font-mono font-bold">#PB000000</span></div>
+                <div class="flex justify-between text-zinc-400"><span>পেমেন্ট:</span> <span class="text-white">ক্যাশ অন ডেলিভারি</span></div>
+                <div class="flex justify-between text-zinc-400"><span>স্ট্যাটাস:</span> <span class="text-accentRed font-bold">অর্ডার গৃহীত (Pending)</span></div>
+            </div>
+            <button onclick="switchTab('home')" class="px-6 py-2.5 rounded-xl glossy-button text-white text-xs font-bold">হোমে ফিরে যান</button>
+        </div>
+
+        <!-- TAB: MY ORDERS -->
+        <div id="tab-orders" class="space-y-4 hidden">
+            <h2 class="text-base font-bold text-white flex items-center gap-2"><i class="fa-solid fa-box-open text-darkRed"></i> আমার অর্ডার ও লাইভ ট্র্যাকিং</h2>
+            <div id="myOrdersList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB: VENDOR REGISTRATION -->
+        <div id="tab-vendor_reg" class="space-y-4 hidden">
+            <div class="glass-panel p-5 rounded-2xl space-y-4">
+                <div class="text-center space-y-1">
+                    <span class="text-3xl">🏪</span>
+                    <h2 class="text-lg font-bold text-white">পকেট বাজার দোকানদার নিবন্ধন</h2>
+                    <p class="text-xs text-zinc-400">আপনার দোকান বা ফার্মেসি নিবন্ধন করুন। কমিশন মাত্র ৫%, আপনার আয় ৯৫%।</p>
+                </div>
+
+                <div class="bg-zinc-900 border border-darkRed/60 p-3.5 rounded-xl space-y-3 text-xs">
+                    <div class="font-bold text-accentRed flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> নিবন্ধন ফি নির্দেশনা:</div>
+                    <p class="text-zinc-300 leading-relaxed">এককালীন নিবন্ধন ফি <strong class="text-white">৳২,০০০</strong>। প্রথমে বিকাশ বা নগদ—যেকোনো একটি পেমেন্ট মাধ্যম বেছে নিন, তারপর সেই নম্বরে <strong class="text-white">Send Money</strong> করে TrxID দিন:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="payCardBkash" aria-pressed="false" onclick="selectVendorPayment('bkash')" class="rounded-xl border border-zinc-700 bg-black/50 p-3 text-center transition">
+                            <span class="block font-bold text-white text-sm">বিকাশ পার্সোনাল</span>
+                            <span class="block font-mono font-bold text-pink-400 tracking-wider mt-1">01915614130</span>
+                            <span class="block text-[10px] text-zinc-400 mt-1">বেছে নিতে ট্যাপ করুন</span>
+                        </button>
+                        <button type="button" id="payCardNagad" aria-pressed="false" onclick="selectVendorPayment('nagad')" class="rounded-xl border border-zinc-700 bg-black/50 p-3 text-center transition">
+                            <span class="block font-bold text-white text-sm">নগদ পার্সোনাল</span>
+                            <span class="block font-mono font-bold text-orange-400 tracking-wider mt-1">01328446610</span>
+                            <span class="block text-[10px] text-zinc-400 mt-1">বেছে নিতে ট্যাপ করুন</span>
+                        </button>
+                    </div>
+
+                    <div id="vendorPaymentPanel" class="hidden rounded-xl border border-emerald-700/70 bg-black/60 p-3.5 space-y-3">
+                        <div class="text-center space-y-1">
+                            <div id="payMethodTitle" class="font-bold text-white text-sm"></div>
+                            <div class="text-zinc-400">Send Money করুন এই নম্বরে:</div>
+                            <div id="payNumberDisplay" class="font-mono font-bold text-white tracking-widest text-lg"></div>
+                            <div class="text-zinc-300">পরিমাণ: <strong class="text-emerald-400">৳২,০০০</strong></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="copyVendorPaymentNumber()" class="py-2.5 rounded-lg bg-zinc-800 border border-zinc-600 text-white font-bold">
+                                <i class="fa-solid fa-copy"></i> নম্বর কপি করুন
+                            </button>
+                            <a id="payDialLink" href="#" class="py-2.5 rounded-lg bg-emerald-700 text-white font-bold text-center">
+                                <i class="fa-solid fa-phone"></i> <span id="payDialLabel">মেনু ডায়াল করুন</span>
+                            </a>
+                        </div>
+                        <ol id="paySteps" class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed"></ol>
+                        <p class="text-[11px] text-zinc-500 leading-relaxed">ডায়াল বাটনটি শুধু সার্ভিস মেনু খুলবে; পেমেন্ট নিজে সম্পন্ন করে নিচে TrxID বসাতে হবে। অ্যাডমিন TrxID ম্যানুয়ালি যাচাই করে দোকান অনুমোদন করবেন।</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-1">
+                    <input type="text" id="vStoreName" maxlength="50" placeholder="প্রতিষ্ঠান / দোকান / ফার্মেসির নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="text" id="vOwnerName" maxlength="50" placeholder="মালিকের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="email" id="vEmail" maxlength="80" placeholder="দোকানদারের ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="tel" id="vPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="password" id="vPass" maxlength="64" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="text" id="vTrxId" maxlength="20" placeholder="পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none font-mono">
+                    <input type="text" id="vDrugLicense" maxlength="40" placeholder="ড্রাগ লাইসেন্স নং (ফার্মাসিউটিক্যালস বিক্রির জন্য ঐচ্ছিক)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="text" id="vAddress" maxlength="120" placeholder="দোকানের পূর্ণ ঠিকানা *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+
+                    <button onclick="registerVendor()" class="w-full py-3.5 rounded-xl glossy-button text-white font-bold text-sm tracking-wide">
+                        আবেদন জমা দিন
+                    </button>
+                    <button onclick="openAccountPortal('vendor')" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-semibold hover:text-white">
+                        ইতিমধ্যে অনুমোদিত? দোকানদার পোর্টালে লগইন করুন →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: VENDOR DASHBOARD -->
+        <div id="tab-vendor_dashboard" class="space-y-4 hidden">
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between border border-zinc-700">
+                <div>
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-store text-accentRed"></i> <span id="vDashStoreName">ভেন্ডর ড্যাশবোর্ড</span></h2>
+                    <p id="vDashMeta" class="text-[11px] text-zinc-400">কমিশন: ৫% | বিক্রেতার নিট আয়: ৯৫%</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openCurrentVendorQr()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-pulseGold text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-qrcode text-darkRed"></i> <span>আমার QR</span></button>
+                    <button onclick="logoutSession()" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs text-zinc-300 hover:text-white">লগআউট</button>
+                </div>
+            </div>
+
+            <div id="vStatsRow" class="grid grid-cols-3 gap-2 text-center"></div>
+
+            <div class="glass-panel p-4 rounded-2xl space-y-3">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-circle-plus text-accentRed"></i> ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন</h3>
+                <input type="text" id="vpName" maxlength="80" placeholder="পণ্যের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="number" id="vpPrice" min="1" max="9999999" placeholder="মূল্য (৳) *" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="number" id="vpOldPrice" min="1" max="9999999" placeholder="পূর্বের মূল্য" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="number" id="vpStock" min="0" max="999999" value="20" placeholder="স্টক" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                </div>
+                <select id="vpCategory" onchange="togglePharmaFields('vp')" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none"></select>
+
+                <!-- Pharma Extra Fields (Vendor) -->
+                <div id="vpPharmaBox" class="hidden p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/40 space-y-2">
+                    <div class="text-[11px] font-bold text-emerald-400">💊 ফার্মাসিউটিক্যালস তথ্য</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="vpGeneric" maxlength="60" placeholder="জেনেরিক নাম (যেমন: Paracetamol)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        <input type="text" id="vpStrength" maxlength="30" placeholder="মাত্রা (যেমন: 500mg)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="vpManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        <input type="month" id="vpExpiry" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    </div>
+                    <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
+                        <input type="checkbox" id="vpRx" class="accent-emerald-500"> প্রেসক্রিপশন আবশ্যক (Rx)
+                    </label>
+                </div>
+
+                <input type="text" id="vpEmoji" maxlength="4" placeholder="ইমোজি (যেমন: 💊, 👗, 📱)" value="📦" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <textarea id="vpDesc" maxlength="500" placeholder="পণ্যের বিস্তারিত বিবরণ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none h-20"></textarea>
+
+                <button onclick="vendorAddProduct()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">পণ্য পাবলিশ করুন</button>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">আপনার দোকানের পণ্যসমূহ (দাম নিয়ন্ত্রণ ও বাতিল)</h3>
+                <div id="vendorMyProductsList" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- TAB: ADMIN DASHBOARD -->
+        <div id="tab-admin" class="space-y-4 hidden">
+            <div class="glass-panel p-4 rounded-2xl flex items-center justify-between border-2 border-darkRed">
+                <div>
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-shield-halved text-accentRed"></i> এক্সক্লুসিভ অ্যাডমিন কন্ট্রোল</h2>
+                    <p class="text-[11px] text-zinc-400" id="adminEmailLabel">অ্যাডমিন সেশন সক্রিয়</p>
+                </div>
+                <button onclick="logoutSession()" class="px-3 py-1.5 rounded-lg bg-darkRed text-white text-xs font-bold">লগআউট</button>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                <button onclick="switchAdminSubTab('Vendors')" id="admBtnVendors" class="px-3 py-2 rounded-xl bg-darkRed text-white text-xs font-bold whitespace-nowrap">দোকানদার</button>
+                <button onclick="switchAdminSubTab('Users')" id="admBtnUsers" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold whitespace-nowrap">ক্রেতা</button>
+                <button onclick="switchAdminSubTab('Products')" id="admBtnProducts" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold whitespace-nowrap">পণ্য যুক্ত ও বাতিল</button>
+                <button onclick="switchAdminSubTab('Orders')" id="admBtnOrders" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold whitespace-nowrap">অর্ডার</button>
+                <button onclick="switchAdminSubTab('Audit')" id="admBtnAudit" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold whitespace-nowrap">সিকিউরিটি লগ</button>
+            </div>
+
+            <div id="admSubVendors" class="space-y-3">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">দোকানদার অ্যাকাউন্ট অনুমোদন ও নিয়ন্ত্রণ</h3>
+                <div id="adminVendorsList" class="space-y-3"></div>
+            </div>
+
+            <div id="admSubUsers" class="space-y-3 hidden">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">ক্রেতা অ্যাকাউন্ট নিয়ন্ত্রণ</h3>
+                <div id="adminUsersList" class="space-y-3"></div>
+            </div>
+
+            <div id="admSubProducts" class="space-y-4 hidden">
+                <div class="glass-panel p-4 rounded-2xl space-y-3 border border-zinc-700">
+                    <h3 class="text-xs font-bold text-accentRed uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-plus-circle"></i> অ্যাডমিন থেকে যেকোনো ক্যাটাগরিতে পণ্য যুক্ত করুন</h3>
+                    <input type="text" id="apName" maxlength="80" placeholder="পণ্যের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="number" id="apPrice" min="1" max="9999999" placeholder="মূল্য (৳) *" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="number" id="apOldPrice" min="1" max="9999999" placeholder="পূর্বের মূল্য" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="number" id="apStock" min="0" max="999999" value="50" placeholder="স্টক" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    </div>
+                    <select id="apCategory" onchange="togglePharmaFields('ap')" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none"></select>
+
+                    <!-- Pharma Extra Fields (Admin) -->
+                    <div id="apPharmaBox" class="hidden p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/40 space-y-2">
+                        <div class="text-[11px] font-bold text-emerald-400">💊 ফার্মাসিউটিক্যালস তথ্য</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="apGeneric" maxlength="60" placeholder="জেনেরিক নাম" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                            <input type="text" id="apStrength" maxlength="30" placeholder="মাত্রা (যেমন: 500mg)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="apManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                            <input type="month" id="apExpiry" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
+                            <input type="checkbox" id="apRx" class="accent-emerald-500"> প্রেসক্রিপশন আবশ্যক (Rx)
+                        </label>
+                    </div>
+
+                    <input type="text" id="apEmoji" maxlength="4" placeholder="ইমোজি (যেমন: 💊, ⌚, 💻)" value="🎁" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <textarea id="apDesc" maxlength="500" placeholder="পণ্যের বিস্তারিত বিবরণ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none h-16"></textarea>
+                    <button onclick="adminAddProduct()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">অ্যাডমিন পণ্য পাবলিশ করুন</button>
+                </div>
+
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">মার্কেটপ্লেসের সকল পণ্য (দাম পরিবর্তন, বাতিল ও পুনর্বহাল)</h3>
+                <div id="adminProductsList" class="space-y-3"></div>
+            </div>
+
+            <div id="admSubOrders" class="space-y-3 hidden">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">সকল অর্ডার ও ডেলিভারি স্ট্যাটাস</h3>
+                <div id="adminOrdersList" class="space-y-3"></div>
+            </div>
+
+            <div id="admSubAudit" class="space-y-3 hidden">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">সিকিউরিটি অডিট লগ (সর্বশেষ ১০০টি ইভেন্ট)</h3>
+                <div id="adminAuditList" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- TAB: ACCOUNT (SEPARATE PORTALS: CUSTOMER / VENDOR / ADMIN) -->
+        <div id="tab-account" class="space-y-4 hidden">
+            <div id="loggedInSessionBox" class="glass-panel p-5 rounded-2xl space-y-3 max-w-sm mx-auto hidden text-center">
+                <span id="sessionIcon" class="text-4xl">👤</span>
+                <h2 id="sessionTitle" class="text-base font-bold text-white">নাম</h2>
+                <p id="sessionSub" class="text-xs text-zinc-400">পরিচয়</p>
+                <div id="sessionRoleBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">সক্রিয়</div>
+                <div class="pt-2 space-y-2">
+                    <button id="sessionDashboardBtn" class="hidden w-full py-2.5 rounded-xl glossy-button text-white font-bold text-xs">ড্যাশবোর্ডে যান</button>
+                    <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-red-400 font-bold text-xs">লগআউট করুন</button>
+                </div>
+            </div>
+
+            <div id="authFormsBox" class="glass-panel p-5 rounded-2xl space-y-4 max-w-md mx-auto">
+                <div class="text-center space-y-1">
+                    <h2 class="text-sm font-bold text-white">আলাদা অ্যাকাউন্ট পোর্টাল নির্বাচন করুন</h2>
+                    <p class="text-[11px] text-zinc-400">প্রতিটি পোর্টালের ডেটা, অনুমতি ও সেশন সম্পূর্ণ পৃথক।</p>
+                </div>
+
+                <!-- 3 Separate Account Portals -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="selectPortal('customer')" id="portalBtnCustomer" class="py-2.5 px-2 rounded-xl bg-darkRed text-white text-xs font-bold">🛒 ক্রেতা</button>
+                    <button onclick="selectPortal('vendor')" id="portalBtnVendor" class="py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">🏪 দোকানদার</button>
+                    <button onclick="selectPortal('admin')" id="portalBtnAdmin" class="py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">🛡️ অ্যাডমিন</button>
+                </div>
+
+                <!-- PORTAL: CUSTOMER -->
+                <div id="portalCustomer" class="space-y-3">
+                    <div class="flex border-b border-zinc-800 pb-2 gap-2">
+                        <button onclick="toggleCustomerAuthMode('login')" id="tabBtnLogin" class="flex-1 py-2 rounded-xl bg-darkRed text-white text-xs font-bold">ক্রেতা লগইন</button>
+                        <button onclick="toggleCustomerAuthMode('signup')" id="tabBtnSignup" class="flex-1 py-2 rounded-xl bg-zinc-900 text-zinc-400 text-xs font-bold">নতুন ক্রেতা সাইন আপ</button>
+                    </div>
+
+                    <div id="customerLoginForm" class="space-y-3">
+                        <input type="email" id="custLoginEmail" maxlength="80" placeholder="ক্রেতার ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="password" id="custLoginPass" maxlength="64" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <button id="custLoginBtn" onclick="loginCustomer()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">ক্রেতা হিসেবে লগইন করুন</button>
+                    </div>
+
+                    <div id="customerSignupForm" class="space-y-3 hidden">
+                        <input type="text" id="regUserName" maxlength="60" placeholder="আপনার পূর্ণ নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="email" id="regUserEmail" maxlength="80" placeholder="আপনার ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="tel" id="regUserPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="password" id="regUserPass" maxlength="64" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <button onclick="registerCustomer()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">ক্রেতা অ্যাকাউন্ট তৈরি করুন</button>
+                    </div>
+                </div>
+
+                <!-- PORTAL: VENDOR -->
+                <div id="portalVendor" class="space-y-3 hidden">
+                    <p class="text-[11px] text-zinc-400">শুধুমাত্র অ্যাডমিন-অনুমোদিত দোকানদার অ্যাকাউন্ট এখানে লগইন করতে পারবে।</p>
+                    <input type="email" id="vendorLoginEmail" maxlength="80" placeholder="দোকানদারের ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="password" id="vendorLoginPass" maxlength="64" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <button id="vendorLoginBtn" onclick="loginVendor()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">দোকানদার ড্যাশবোর্ডে প্রবেশ করুন</button>
+                    <button onclick="switchTab('vendor_reg')" class="w-full py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-semibold hover:text-white">নতুন দোকান নিবন্ধন করুন →</button>
+                </div>
+
+                <!-- PORTAL: ADMIN -->
+                <div id="portalAdmin" class="space-y-3 hidden">
+                    <div id="adminLoginForm" class="space-y-3">
+                        <p class="text-[11px] text-zinc-400">অ্যাডমিন লগইন Firebase Authentication দিয়ে হয়। নির্ধারিত অ্যাডমিন ইমেইলটি verified হলেই অ্যাডমিন প্যানেল খুলবে।</p>
+                        <input type="email" id="adminLoginEmail" maxlength="60" placeholder="অ্যাডমিন ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="password" id="adminLoginPass" maxlength="64" placeholder="অ্যাডমিন পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <button id="adminLoginBtn" onclick="loginAdmin()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
+                    </div>
+
+                    <div id="adminSetupWrap" class="pt-3 border-t border-zinc-800 space-y-2.5">
+                        <div class="text-xs font-bold text-accentRed">প্রথমবার: অ্যাডমিন অ্যাকাউন্ট তৈরি ও ইমেইল যাচাই</div>
+                        <p class="text-[11px] text-zinc-400">নির্ধারিত অ্যাডমিন ইমেইল ও শক্তিশালী পাসওয়ার্ড দিন। Firebase থেকে verification ইমেইল যাবে; লিংকে ক্লিক করার পর উপরে লগইন করুন।</p>
+                        <input type="email" id="setupAdminEmail" maxlength="60" placeholder="নির্ধারিত অ্যাডমিন ইমেইল *" value="ronysinaw@gmail.com" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="password" id="setupAdminPass" maxlength="64" placeholder="পাসওয়ার্ড (১০+ অক্ষর, বড়/ছোট অক্ষর, সংখ্যা, চিহ্ন) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <button onclick="setupAdmin()" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-darkRed text-white font-bold text-xs hover:bg-darkRed transition">অ্যাডমিন অ্যাকাউন্ট তৈরি / যাচাই ইমেইল পাঠান</button>
+                    </div>
+                </div>
+
+                
+                <!-- সকল ক্যাটাগরি শোকেস (লগইন পেজ) -->
+                <div id="loginAllCategoriesSection" class="pt-3 border-t border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-darkRed"></i> সকল ক্যাটাগরি</span>
+                        <span id="loginCatCountBadge" class="text-[10px] font-bold text-accentRed bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">১০৫টি বিভাগ</span>
+                    </div>
+                    <input type="text" id="loginCatFilterInput" oninput="renderLoginAllCategories()" placeholder="লগইন পেজে ক্যাটাগরি খুঁজুন..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div id="loginAllCategoriesGrid" class="max-h-52 overflow-y-auto grid grid-cols-2 gap-1.5 pr-1"></div>
+                </div>
+
+                <p id="loginMsg" class="hidden text-[11px] text-red-400 font-semibold text-center"></p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-glossyBorder px-2 py-2 flex justify-around items-center max-w-4xl mx-auto backdrop-blur-xl">
+        <button onclick="switchTab('home')" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
+            <i class="fa-solid fa-house text-base group-hover:scale-110"></i>
+            <span id="navHome" class="text-[10px] font-medium">হোম</span>
+        </button>
+        <button onclick="openCategoriesModal()" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
+            <i class="fa-solid fa-grip text-base group-hover:scale-110"></i>
+            <span id="navCat" class="text-[10px] font-medium">ক্যাটাগরি</span>
+        </button>
+        <button onclick="switchTab('orders')" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
+            <i class="fa-solid fa-box-archive text-base group-hover:scale-110"></i>
+            <span id="navOrders" class="text-[10px] font-medium">অর্ডার</span>
+        </button>
+        <button onclick="openCustomerCare()" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
+            <i class="fa-solid fa-headset text-base group-hover:scale-110"></i>
+            <span id="navCare" class="text-[10px] font-medium">হেল্পলাইন</span>
+        </button>
+        <button onclick="switchTab('account')" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
+            <i class="fa-solid fa-user text-base group-hover:scale-110"></i>
+            <span id="navAcc" class="text-[10px] font-medium">অ্যাকাউন্ট</span>
+        </button>
+    </nav>
+
+    <!-- ALL CATEGORIES MODAL -->
+    <div id="categoriesModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg max-h-[85vh] rounded-2xl flex flex-col border border-zinc-700 shadow-2xl">
+            <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-darkRed"></i> ১০৫টি ক্যাটাগরি (ফার্মাসিউটিক্যালস সহ)</h3>
+                <button onclick="closeCategoriesModal()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-3 border-b border-zinc-800">
+                <input type="text" id="catSearchInput" oninput="filterCategoriesModal()" placeholder="ক্যাটাগরি খুঁজুন (যেমন: ফার্মাসিউটিক্যালস, ঔষধ, কুর্তি)..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+            </div>
+            <div id="categoriesGridModal" class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    
+    <!-- VENDOR QR CODE MODAL -->
+    <div id="vendorQrModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm rounded-2xl p-5 border border-zinc-700 shadow-2xl space-y-4 text-center">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-qrcode text-darkRed"></i> দোকানদার নিজস্ব QR কোড</h3>
+                <button onclick="closeVendorQrModal()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-1">
+                <div id="qrStoreName" class="text-base font-bold text-white">দোকানের নাম</div>
+                <div id="qrVendorMeta" class="text-[11px] text-zinc-400">স্ক্যান করলে ক্রেতা সরাসরি এই দোকানে ঢুকবেন</div>
+            </div>
+            <div id="qrCanvasWrap" class="p-4 rounded-2xl bg-white border-2 border-pulseGold inline-flex items-center justify-center mx-auto shadow-md"></div>
+            <p id="qrDomainWarning" class="hidden text-[11px] text-amber-600 leading-relaxed">সতর্কতা: QR ব্যবহারের জন্য ওয়েবসাইটটি লাইভ ডোমেইনে (https) থাকতে হবে। লাইভ সাইট থেকে QR আবার ডাউনলোড করে ছাপান।</p>
+            <p class="text-[10px] text-zinc-400">ক্রেতা স্ক্যান করলে এই দোকানের পেজ খুলবে এবং অ্যাপ ইনস্টলের অপশন দেখা যাবে।</p>
+            <div id="qrPayloadText" class="text-[10px] font-mono text-zinc-400 break-all bg-zinc-900 p-2 rounded-xl border border-zinc-800"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="downloadVendorQr()" class="py-2.5 rounded-xl glossy-button text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-download"></i> <span>QR ডাউনলোড</span>
+                </button>
+                <button onclick="shareVendorShop()" class="py-2.5 rounded-xl bg-zinc-800 border border-pulseGold text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-share-nodes"></i> <span>শেয়ার করুন</span>
+                </button>
+                <button onclick="copyVendorShopLink()" class="py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> <span>লিংক কপি</span>
+                </button>
+                <button onclick="closeVendorQrModal()" class="py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-bold">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER CARE CHAT MODAL -->
+    <div id="customerCareModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md h-[500px] rounded-2xl flex flex-col border border-zinc-700 shadow-2xl overflow-hidden">
+            <div class="p-3.5 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-darkRed flex items-center justify-center text-white text-xs font-bold">PB</div>
+                    <div>
+                        <h3 class="text-xs font-bold text-white">পকেট বাজার কাস্টমার কেয়ার</h3>
+                        <p class="text-[10px] text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> অনলাইনে আছেন</p>
+                    </div>
+                </div>
+                <button onclick="closeCustomerCare()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="chatMessages" class="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs bg-black/40"></div>
+            <div class="p-3 bg-zinc-900 border-t border-zinc-800 flex gap-2">
+                <input type="text" id="chatInput" maxlength="300" placeholder="আপনার বার্তা লিখুন..." class="flex-1 bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <button onclick="sendChatMessage()" class="px-4 py-2 rounded-xl glossy-button text-white font-bold text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ---------- নিরাপত্তা ও ভ্যালিডেশন ---------- */
+        const $ = id => document.getElementById(id);
+        const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC_MAP[c]);
+
+        const toEn = s => String(s ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+        const normPhone = s => toEn(s).replace(/[\s\-()]/g, '');
+        const isPhone = s => /^01[3-9]\d{8}$/.test(normPhone(s));
+        const isEmail = s => /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s ?? '').trim());
+        const isStrong = (s, min) => typeof s === 'string' && s.length >= min && s.length <= 64 && /[A-Za-z]/.test(s) && /\d/.test(s);
+        const isAdminStrong = s => isStrong(s, 10) && /[A-Z]/.test(s) && /[a-z]/.test(s) && /[^A-Za-z0-9]/.test(s);
+        const isTrxId = s => /^[A-Za-z0-9]{6,20}$/.test(String(s ?? '').trim());
+        const cap = (s, n) => String(s ?? '').trim().slice(0, n);
+
+        const PHARMA_CATS = new Set(['pharmaceuticals', 'otc_medicine', 'vitamins', 'surgical', 'herbal', 'maternal', 'dental']);
+        const SESSION_TTL_MS = 30 * 60 * 1000;
+
+        let toastTimer;
+        function toast(msg, type) {
+            const t = $('toast');
+            if (!t) return;
+            clearTimeout(toastTimer);
+            t.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl max-w-[90vw] text-center ' +
+                (type === 'success' ? 'bg-emerald-600 text-white'
+                    : type === 'error' ? 'bg-red-700 text-white'
+                    : 'bg-zinc-800 border border-zinc-700 text-white');
+            t.textContent = msg;
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        /* ---------- Firebase ডেটা ও সেশন ---------- */
+        const K = { cart: 'pb_v2_cart' };
+        const loadCart = () => {
+            try { const v = JSON.parse(localStorage.getItem(K.cart)); return Array.isArray(v) ? v : []; }
+            catch (e) { return []; }
+        };
+        const save = (k, v) => {
+            // শুধু কার্ট ব্রাউজারে থাকে; বাকি সব তথ্য Firestore-এ থাকে।
+            if (k !== K.cart) return;
+            try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+        };
+
+        let auditLogs = [];
+        let currentSession = null;
+        let currentProfile = null;
+
+        function fbError(error) {
+            const code = error?.code || '';
+            const messages = {
+                'auth/email-already-in-use': 'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।',
+                'auth/invalid-email': 'সঠিক ইমেইল ঠিকানা দিন।',
+                'auth/weak-password': 'পাসওয়ার্ড আরও শক্তিশালী করুন।',
+                'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড ভুল।',
+                'auth/user-not-found': 'এই ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি।',
+                'auth/wrong-password': 'ইমেইল বা পাসওয়ার্ড ভুল।',
+                'auth/too-many-requests': 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+                'auth/network-request-failed': 'ইন্টারনেট সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।',
+                'auth/operation-not-allowed': 'Firebase Console-এ Email/Password লগইন চালু করুন।',
+                'permission-denied': 'Firestore অনুমতি পাওয়া যায়নি। firestore.rules Publish করা হয়েছে কি না যাচাই করুন।',
+                'pocket-bazar/vendor-pending': 'দোকানের আবেদন এখনো অ্যাডমিন অনুমোদন করেননি।',
+                'pocket-bazar/account-not-allowed': 'এই পোর্টালের জন্য অ্যাকাউন্টটি অনুমোদিত নয় বা সাময়িক বন্ধ।',
+                'pocket-bazar/not-admin-email': 'এটি নির্ধারিত অ্যাডমিন ইমেইল নয়।',
+                'pocket-bazar/admin-email-not-verified': 'অ্যাডমিন ইমেইল যাচাই হয়নি। ইমেইলে পাঠানো verification লিংকে ক্লিক করে আবার লগইন করুন।'
+            };
+            return messages[code] || 'Firebase অনুরোধ সম্পন্ন হয়নি। সেটআপ ও ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।';
+        }
+
+        async function fb() {
+            const api = await Promise.race([
+                window.PBFirebaseReady,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('firebase-timeout')), 15000))
+            ]);
+            return api;
+        }
+
+        function logAudit(actor, action, detail) {
+            const entry = {
+                id: 'local_' + Date.now(),
+                actor: cap(actor, 80),
+                action: cap(action, 80),
+                detail: cap(detail, 200),
+                at: new Date().toLocaleString('bn-BD')
+            };
+            auditLogs.unshift(entry);
+            auditLogs = auditLogs.slice(0, 100);
+            if (window.PBFirebase?.currentUser()) {
+                window.PBFirebase.addAudit(entry).catch(() => {});
+            }
+        }
+
+        function setSession(role, id) {
+            currentSession = role ? { role, id } : null;
+            updateRoleChip();
+        }
+        function getSession() { return currentSession; }
+        function clearSession() {
+            currentSession = null;
+            currentProfile = null;
+            updateRoleChip();
+        }
+
+        /* ---------- পোর্টাল-ভিত্তিক ব্রুট-ফোর্স প্রোটেকশন ---------- */
+        function getThrottle(scope) {
+            try { return JSON.parse(sessionStorage.getItem('pb_thr_' + scope)) || { fails: [] }; }
+            catch (e) { return { fails: [] }; }
+        }
+        function isPortalLocked(scope) {
+            const t = getThrottle(scope);
+            return t.fails.filter(ts => Date.now() - ts < 120000).length >= 5;
+        }
+        function pushPortalFail(scope) {
+            const t = getThrottle(scope);
+            t.fails = t.fails.filter(ts => Date.now() - ts < 120000);
+            t.fails.push(Date.now());
+            sessionStorage.setItem('pb_thr_' + scope, JSON.stringify(t));
+        }
+
+        /* ---------- ১০৫টি ক্যাটাগরি ---------- */
+        const categories105 = [{"id": "all", "bn": "সব বিভাগ", "en": "All Categories", "emoji": "✨"}, {"id": "pharmaceuticals", "bn": "ফার্মাসিউটিক্যালস ও ঔষধ", "en": "Pharmaceuticals & Medicine", "emoji": "💊"}, {"id": "otc_medicine", "bn": "ওটিসি ঔষধ ও ফার্স্ট এইড", "en": "OTC Medicine & First Aid", "emoji": "🩹"}, {"id": "vitamins", "bn": "ভিটামিন ও সাপ্লিমেন্ট", "en": "Vitamins & Supplements", "emoji": "🧪"}, {"id": "surgical", "bn": "সার্জিক্যাল ও ডায়াগনস্টিক", "en": "Surgical & Diagnostics", "emoji": "🩺"}, {"id": "women", "bn": "নারী ফ্যাশন", "en": "Women Fashion", "emoji": "👗"}, {"id": "men", "bn": "পুরুষ ফ্যাশন", "en": "Men Fashion", "emoji": "👔"}, {"id": "mobiles", "bn": "স্মার্টফোন ও গ্যাজেট", "en": "Smartphones & Gadgets", "emoji": "📱"}, {"id": "electronics", "bn": "ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্স", "en": "Electronics & Appliances", "emoji": "📺"}, {"id": "groceries", "bn": "কাঁচা বাজার ও গ্রোসারি", "en": "Groceries & Kitchen", "emoji": "🥬"}, {"id": "perfumes", "bn": "পারফিউম ও সুগন্ধি", "en": "Perfumes & Fragrances", "emoji": "🧴"}, {"id": "toys", "bn": "খেলনা ও বেবি কেয়ার", "en": "Toys & Baby Care", "emoji": "🧸"}, {"id": "accessories", "bn": "মোবাইল এক্সেসরিজ", "en": "Mobile Accessories", "emoji": "🎧"}, {"id": "software", "bn": "সফটওয়্যার ও ডিজিটাল লাইসেন্স", "en": "Software & Digital", "emoji": "💻"}, {"id": "laptops", "bn": "ল্যাপটপ ও কম্পিউটার", "en": "Laptops & Computers", "emoji": "🖥️"}, {"id": "watches", "bn": "ঘড়ি ও সানগ্লাস", "en": "Watches & Sunglasses", "emoji": "⌚"}, {"id": "shoes", "bn": "জুতা ও পাদুকা", "en": "Footwear", "emoji": "👞"}, {"id": "furniture", "bn": "ফার্নিচার ও হোম ডেকোর", "en": "Furniture & Decor", "emoji": "🪑"}, {"id": "books", "bn": "বই ও স্টেশনারি", "en": "Books & Stationery", "emoji": "📚"}, {"id": "sports", "bn": "খেলাধুলা ও ফিটনেস", "en": "Sports & Fitness", "emoji": "⚽"}, {"id": "cosmetics", "bn": "প্রসাধন ও রূপচর্চা", "en": "Beauty & Cosmetics", "emoji": "💄"}, {"id": "kitchen", "bn": "রান্নাঘর ও ডাইনিং", "en": "Kitchen & Dining", "emoji": "🍳"}, {"id": "organic", "bn": "অর্গানিক ফুড ও মধু", "en": "Organic Food & Honey", "emoji": "🍯"}, {"id": "fruits", "bn": "তাজা ফলমূল", "en": "Fresh Fruits", "emoji": "🍎"}, {"id": "meat", "bn": "মাছ, মাংস ও ডিম", "en": "Fish, Meat & Eggs", "emoji": "🥩"}, {"id": "islamic", "bn": "ইসলামিক পণ্য ও আতর", "en": "Islamic Items & Attar", "emoji": "🕌"}, {"id": "tools", "bn": "হার্ডওয়্যার ও টুলস", "en": "Hardware & Tools", "emoji": "🛠️"}, {"id": "automotive", "bn": "গাড়ি ও বাইক এক্সেসরিজ", "en": "Automotive Parts", "emoji": "🏍️"}, {"id": "pets", "bn": "পোষা প্রাণীর খাদ্য", "en": "Pet Supplies", "emoji": "🐾"}, {"id": "lighting", "bn": "লাইটিং ও ডেকোরেশন", "en": "Lighting & Decor", "emoji": "💡"}, {"id": "bags", "bn": "ব্যাগ ও লাগেজ", "en": "Bags & Luggage", "emoji": "🎒"}, {"id": "sunglasses", "bn": "আইওয়্যার ও ফ্রেম", "en": "Eyewear", "emoji": "🕶️"}, {"id": "fitness", "bn": "জিম ও এক্সারসাইজ", "en": "Gym Equipment", "emoji": "🏋️"}, {"id": "gardening", "bn": "বাগান ও বীজ", "en": "Gardening & Seeds", "emoji": "🌱"}, {"id": "medical", "bn": "স্বাস্থ্য ও চিকিৎসা সরঞ্জাম", "en": "Medical & Healthcare", "emoji": "🏥"}, {"id": "stationery", "bn": "অফিস স্টেশনারি", "en": "Office Stationery", "emoji": "📎"}, {"id": "crafts", "bn": "হস্তশিল্প ও অ্যান্টিক", "en": "Handicrafts & Antiques", "emoji": "🏺"}, {"id": "bedding", "bn": "বেডিং ও তোশক", "en": "Bedding & Pillows", "emoji": "🛏️"}, {"id": "curtains", "bn": "পর্দা ও কুশন", "en": "Curtains & Cushions", "emoji": "🪟"}, {"id": "hardware_auto", "bn": "স্বয়ংক্রিয় হার্ডওয়্যার যন্ত্রাংশ", "en": "Auto Hardware", "emoji": "⚙️"}, {"id": "embroidery", "bn": "এমব্রয়ডারি ডিজাইন সফটওয়্যার", "en": "Embroidery Software", "emoji": "🧵"}, {"id": "water_cups", "bn": "সিলড ১০০মিঃলিঃ পানির কাপ", "en": "Sealed 100ml Water Cups", "emoji": "💧"}, {"id": "apparel_women", "bn": "মহিলাদের থ্রিপিস ও কুর্তি", "en": "Women Three-Piece & Kurtis", "emoji": "👘"}, {"id": "mens_shirt", "bn": "পুরুষদের ফরমাল শার্ট", "en": "Men Formal Shirts", "emoji": "👔"}, {"id": "mens_tshirt", "bn": "ক্যাজুয়াল টি-শার্ট", "en": "Casual T-Shirts", "emoji": "👕"}, {"id": "pants", "bn": "প্যান্ট ও জিন্স", "en": "Pants & Jeans", "emoji": "👖"}, {"id": "jacket", "bn": "জ্যাকেট ও হুডি", "en": "Jackets & Hoodies", "emoji": "🧥"}, {"id": "saree", "bn": "জামদানি ও কাতান শাড়ি", "en": "Jamdani & Katan Sarees", "emoji": "🥻"}, {"id": "hijab", "bn": "হিজাব ও বোরকা", "en": "Hijab & Abaya", "emoji": "🧕"}, {"id": "undergarments", "bn": "ইনারওয়্যার", "en": "Undergarments", "emoji": "🩲"}, {"id": "sunglasses_men", "bn": "পুরুষদের সানগ্লাস", "en": "Men Sunglasses", "emoji": "🕶️"}, {"id": "wallet", "bn": "লেদার ওয়ালেট ও বেল্ট", "en": "Leather Wallets & Belts", "emoji": "💼"}, {"id": "trolley", "bn": "ট্রলি ব্যাগ", "en": "Trolley Bags", "emoji": "🧳"}, {"id": "umbrella", "bn": "ছাতা ও রেইনকোট", "en": "Umbrellas & Raincoats", "emoji": "☂️"}, {"id": "smartwatch", "bn": "স্মার্ট ওয়াচ ও ব্যান্ড", "en": "Smartwatches & Bands", "emoji": "⌚"}, {"id": "earbuds", "bn": "ওয়্যারলেস ইয়ারবাডস", "en": "Wireless Earbuds", "emoji": "🎧"}, {"id": "powerbank", "bn": "পাওয়ার ব্যাংক", "en": "Power Banks", "emoji": "🔋"}, {"id": "charger", "bn": "ফাস্ট চার্জার ও কেবল", "en": "Fast Chargers & Cables", "emoji": "🔌"}, {"id": "memory_card", "bn": "মেমোরি কার্ড ও পেনড্রাইভ", "en": "Memory Cards & Pendrives", "emoji": "💾"}, {"id": "router", "bn": "ওয়াইফাই রাউটার", "en": "WiFi Routers", "emoji": "📡"}, {"id": "speaker", "bn": "ব্লুটুথ স্পিকার", "en": "Bluetooth Speakers", "emoji": "🔊"}, {"id": "camera", "bn": "ডিজিটাল ক্যামেরা ও লেন্স", "en": "Cameras & Lenses", "emoji": "📷"}, {"id": "tripod", "bn": "ট্রিপড ও রিংলাইট", "en": "Tripods & Ringlights", "emoji": "📸"}, {"id": "tv", "bn": "স্মার্ট এলইডি টেলিভিশন", "en": "Smart LED TVs", "emoji": "📺"}, {"id": "ac", "bn": "এয়ার কন্ডিশনার (AC)", "en": "Air Conditioners", "emoji": "❄️"}, {"id": "fridge", "bn": "রেফ্রিজারেটর ও ডিপ ফ্রিজ", "en": "Refrigerators", "emoji": "🧊"}, {"id": "washing_machine", "bn": "ওয়াশিং মেশিন", "en": "Washing Machines", "emoji": "🌀"}, {"id": "microwave", "bn": "মাইক্রোওয়েভ ওভেন", "en": "Microwave Ovens", "emoji": "♨️"}, {"id": "blender", "bn": "ব্লেন্ডার ও জুসার", "en": "Blenders & Juicers", "emoji": "🍹"}, {"id": "iron", "bn": "ইলেকট্রিক আয়রন", "en": "Electric Irons", "emoji": "🔌"}, {"id": "fan", "bn": "সিলিং ও টেবিল ফ্যান", "en": "Ceiling & Table Fans", "emoji": "💨"}, {"id": "bulb", "bn": "এলইডি লাইট ও বাল্ব", "en": "LED Bulbs", "emoji": "💡"}, {"id": "rice_cooker", "bn": "রাইস কুকার", "en": "Rice Cookers", "emoji": "🍚"}, {"id": "kettle", "bn": "ইলেকট্রিক কেটল", "en": "Electric Kettles", "emoji": "☕"}, {"id": "pan", "bn": "ননস্টিক কুকওয়্যার সেট", "en": "Nonstick Cookware Sets", "emoji": "🍳"}, {"id": "bottle", "bn": "থার্মোফ্লাস্ক ও ওয়াটার বটল", "en": "Thermos Flasks & Bottles", "emoji": "🍼"}, {"id": "lunchbox", "bn": "লাঞ্চ বক্স", "en": "Lunch Boxes", "emoji": "🍱"}, {"id": "tissue", "bn": "টিস্যু পেপার ও ন্যাপকিন", "en": "Tissue & Napkins", "emoji": "🧻"}, {"id": "soap", "bn": "সোপ ও হ্যান্ডওয়াশ", "en": "Soaps & Handwash", "emoji": "🧼"}, {"id": "shampoo", "bn": "শ্যাম্পু ও কন্ডিশনার", "en": "Shampoo & Conditioner", "emoji": "🧴"}, {"id": "toothpaste", "bn": "টুথপেস্ট ও ব্রাশ", "en": "Toothpaste & Brushes", "emoji": "🦷"}, {"id": "oil", "bn": "হেয়ার অয়েল ও লোশন", "en": "Hair Oils & Lotions", "emoji": "🌿"}, {"id": "powder", "bn": "ট্যালকম পাউডার", "en": "Talcum Powders", "emoji": "✨"}, {"id": "diaper", "bn": "বেবি ডায়াপার ও ওয়াইপস", "en": "Baby Diapers & Wipes", "emoji": "👶"}, {"id": "milk", "bn": "গুঁড়ো দুধ ও লিকুইড মিল্ক", "en": "Milk Powder & Dairy", "emoji": "🥛"}, {"id": "tea", "bn": "চা পাতা ও কফি", "en": "Tea & Coffee", "emoji": "☕"}, {"id": "sugar", "bn": "চিনি, লবণ ও মসলা", "en": "Sugar, Salt & Spices", "emoji": "🧂"}, {"id": "oil_cooking", "bn": "ভোজ্য তেল ও ঘি", "en": "Cooking Oils & Ghee", "emoji": "🌻"}, {"id": "rice", "bn": "চাল ও ডাল", "en": "Rice & Lentils", "emoji": "🍚"}, {"id": "biscuits", "bn": "বিস্কুট ও স্ন্যাক্স", "en": "Biscuits & Snacks", "emoji": "🍪"}, {"id": "noodles", "bn": "নুডলস ও পাস্তা", "en": "Noodles & Pasta", "emoji": "🍜"}, {"id": "sauce", "bn": "সস ও কেচাপ", "en": "Sauces & Ketchup", "emoji": "🥫"}, {"id": "chocolate", "bn": "চকোলেট ও ক্যান্ডি", "en": "Chocolates & Candies", "emoji": "🍫"}, {"id": "cold_drinks", "bn": "কোল্ড ড্রিংকস ও জুস", "en": "Cold Drinks & Juices", "emoji": "🥤"}, {"id": "icecream", "bn": "আইসক্রিম ও ডেজার্ট", "en": "Ice Creams & Desserts", "emoji": "🍨"}, {"id": "honey_jar", "bn": "খাঁটি সুন্দরবনের মধু", "en": "Pure Honey Jars", "emoji": "🍯"}, {"id": "dates", "bn": "আবরাবি ও আজওয়া খেজুর", "en": "Premium Dates", "emoji": "🌴"}, {"id": "nuts", "bn": "কাজু বাদাম ও পেস্তা", "en": "Cashews & Pistachios", "emoji": "🥜"}, {"id": "gym_dumbbells", "bn": "ডাম্বেল ও কেটেলবেল", "en": "Dumbbells & Kettlebells", "emoji": "🏋️"}, {"id": "yoga_mat", "bn": "যোগা ম্যাট", "en": "Yoga Mats", "emoji": "🧘"}, {"id": "badminton", "bn": "ব্যাডমিন্টন ব্যাট ও শাটল", "en": "Badminton Sets", "emoji": "🏸"}, {"id": "football", "bn": "ফুটবল ও ক্রিকেট ব্যাট", "en": "Footballs & Cricket Bats", "emoji": "⚽"}, {"id": "cycle", "bn": "বাইসাইকেল ও হেলমেট", "en": "Bicycles & Helmets", "emoji": "🚲"}, {"id": "herbal", "bn": "হার্বাল ও আয়ুর্বেদিক", "en": "Herbal & Ayurvedic", "emoji": "🌿"}, {"id": "maternal", "bn": "মাতৃ ও প্রসূতি সেবা", "en": "Maternal Care", "emoji": "🤰"}, {"id": "dental", "bn": "ডেন্টাল ও ওরাল কেয়ার", "en": "Dental & Oral Care", "emoji": "🪥"}];
+        const catMap = Object.fromEntries(categories105.map(c => [c.id, c]));
+
+        let currentLang = 'bn';
+        let selectedCategory = 'all';
+        let activePortal = 'customer';
+
+        const seedProducts = [
+            { id: 'p1', categoryId: 'pharmaceuticals', name: 'প্যারাসিটামল ৫০০মি.গ্রা. (১০টি ট্যাবলেট)', price: 12, oldPrice: 15, stock: 120, emoji: '💊', badge: 'ফার্মা', description: 'জ্বর ও ব্যথা উপশমে ব্যবহৃত। চিকিৎসকের পরামর্শ অনুযায়ী সেব্য।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active', pharma: { generic: 'Paracetamol', strength: '500mg', manufacturer: 'অনুমোদিত ফার্মা', expiry: '2028-06', rx: false } },
+            { id: 'p2', categoryId: 'otc_medicine', name: 'ওরাল রিহাইড্রেশন স্যালাইন (১০ প্যাক)', price: 60, oldPrice: 70, stock: 90, emoji: '🩹', badge: 'জরুরি', description: 'পানিশূন্যতা রোধে দ্রুত কার্যকরী।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
+            { id: 'p3', categoryId: 'women', name: 'সফট লিনেন কুর্তি', price: 1290, oldPrice: 1690, stock: 25, emoji: '👗', badge: 'জনপ্রিয়', description: 'আরামদায়ক কটন লিনেন কুর্তি।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
+            { id: 'p4', categoryId: 'men', name: 'ক্যাজুয়াল কটন শার্ট', price: 1090, oldPrice: 1450, stock: 30, emoji: '👔', badge: 'অফার', description: 'স্লিম ফিট কটন শার্ট।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
+            { id: 'p5', categoryId: 'mobiles', name: 'স্মার্টফোন ১২ (৬/১২৮ জিবি)', price: 15990, oldPrice: 18990, stock: 12, emoji: '📱', badge: 'সেরা বিক্রেতা', description: '৬ জিবি র‍্যাম, ১২৮ জিবি স্টোরেজ।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' }
+        ];
+        let products = [...seedProducts];
+        let vendors = [];
+        let customers = [];
+        let orders = [];
+        let cart = loadCart();
+        let admin = null;
+
+        /* ---------- QR দোকান রেফারেল ও PWA ইনস্টল ---------- */
+        const REFERRAL_KEY = 'pb_referral_vendor';
+        let referralVendorId = null;
+        let referralShopName = '';
+        let referralShopCheckedFor = '';
+        let deferredInstallPrompt = null;
+        let appDownloadUrl = '';
+        (function initVendorReferral() {
+            try {
+                const fromUrl = new URLSearchParams(location.search).get('vendor');
+                const valid = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+                if (valid(fromUrl)) {
+                    referralVendorId = fromUrl;
+                    localStorage.setItem(REFERRAL_KEY, fromUrl);
+                } else {
+                    const stored = localStorage.getItem(REFERRAL_KEY);
+                    if (valid(stored)) referralVendorId = stored;
+                }
+            } catch (e) { /* storage unavailable */ }
+        })();
+        window.addEventListener('beforeinstallprompt', event => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const help = $('appInstallHelp');
+            if (help) help.classList.add('hidden');
+            toast('পকেট বাজার অ্যাপ ইনস্টল হয়েছে', 'success');
+        });
+        function vendorShopPath(vendorId) { return '?vendor=' + encodeURIComponent(vendorId); }
+        function vendorShopUrl(vendorId) {
+            if (!/^https?:$/.test(location.protocol)) return '';
+            return location.origin + location.pathname + vendorShopPath(vendorId);
+        }
+        function updateVendorShopBanner() {
+            const banner = $('vendorShopBanner');
+            if (!banner) return;
+            if (!referralVendorId) { banner.classList.add('hidden'); return; }
+            const fromProduct = products.find(p => p.vendorId === referralVendorId && p.vendor);
+            const fromVendor = vendors.find(v => v.id === referralVendorId && v.storeName);
+            const name = referralShopName || (fromProduct && fromProduct.vendor) || (fromVendor && fromVendor.storeName) || 'নির্বাচিত দোকান';
+            $('vendorShopName').textContent = name;
+            $('vendorShopSub').textContent = 'আপনি এখন শুধু এই দোকানের সক্রিয় পণ্য দেখছেন। অ্যাপ ইনস্টল করলেও এই দোকান মনে থাকবে।';
+            banner.classList.remove('hidden');
+            if (referralShopCheckedFor !== referralVendorId) {
+                referralShopCheckedFor = referralVendorId;
+                const wanted = referralVendorId;
+                fb().then(api => api.getPublicShop ? api.getPublicShop(wanted) : null)
+                    .then(shop => {
+                        if (!shop || referralVendorId !== wanted) return;
+                        if (shop.storeName) referralShopName = shop.storeName;
+                        updateVendorShopBanner();
+                    }).catch(() => {});
+            }
+        }
+        function clearVendorReferral() {
+            referralVendorId = null; referralShopName = ''; referralShopCheckedFor = '';
+            try { localStorage.removeItem(REFERRAL_KEY); } catch (e) {}
+            try {
+                const url = new URL(location.href);
+                url.searchParams.delete('vendor');
+                history.replaceState(null, '', url.pathname + url.search + url.hash);
+            } catch (e) {}
+            renderProducts();
+            toast('এখন সব দোকানের পণ্য দেখা যাবে');
+        }
+        async function installPocketBazarApp() {
+            if (appDownloadUrl) { window.open(appDownloadUrl, '_blank', 'noopener'); return; }
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+                deferredInstallPrompt = null;
+                if (choice && choice.outcome === 'accepted') return;
+            }
+            const help = $('appInstallHelp');
+            if (help) help.classList.remove('hidden');
+            toast('Chrome মেনু থেকে Install app / Add to Home screen চাপুন');
+        }
+
+        // Firebase module এই bridge দিয়ে realtime তথ্য UI-তে পাঠায়।
+        window.PBApp = {
+            getSeedProducts: () => seedProducts,
+            firebaseNotice: message => toast(message, 'error'),
+            applyData(data) {
+                if (Array.isArray(data.products) && data.products.length) products = data.products;
+                vendors = Array.isArray(data.vendors) ? data.vendors : vendors;
+                customers = Array.isArray(data.customers) ? data.customers : customers;
+                orders = Array.isArray(data.orders) ? data.orders : orders;
+                if (Array.isArray(data.auditLogs) && data.auditLogs.length) auditLogs = data.auditLogs;
+                currentSession = data.session || null;
+                currentProfile = data.profile || null;
+                admin = currentSession?.role === 'admin'
+                    ? { email: currentSession.email || currentProfile?.email || '' }
+                    : null;
+                updateRoleChip();
+                renderProducts();
+                updateAccountUI();
+                if (!$('tab-orders')?.classList.contains('hidden')) renderMyOrders();
+                if (!$('tab-vendor_dashboard')?.classList.contains('hidden')) renderVendorDashboard();
+                if (!$('tab-admin')?.classList.contains('hidden')) renderAdminDashboard();
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHomeCategories();
+            updateVendorShopBanner();
+            renderProducts();
+            fb().then(api => { appDownloadUrl = api.APP_DOWNLOAD_URL || ''; }).catch(() => {});
+            if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+            updateCartBadge();
+            populateCategoryDropdowns();
+            updateRoleChip();
+            updateAccountUI();
+        });
+
+        function updateRoleChip() {
+            const chip = $('roleChip');
+            if (!chip) return;
+            const s = getSession();
+            if (!s) { chip.textContent = 'অতিথি'; return; }
+            if (s.role === 'admin') chip.textContent = '🛡️ অ্যাডমিন';
+            else if (s.role === 'vendor') chip.textContent = '🏪 দোকানদার';
+            else chip.textContent = '🛒 ক্রেতা';
+        }
+
+        function toggleQuickMenu() { $('quickMenuModal').classList.toggle('hidden'); }
+
+        function openAccountPortal(portal) {
+            selectPortal(portal);
+            switchTab('account');
+        }
+
+        function switchTab(tabId) {
+            if (tabId === 'admin') {
+                const s = getSession();
+                if (!s || s.role !== 'admin') {
+                    toast('অ্যাডমিন পোর্টালে লগইন করুন', 'error');
+                    selectPortal('admin');
+                    tabId = 'account';
+                }
+            }
+            if (tabId === 'vendor_dashboard') {
+                const s = getSession();
+                if (!s || s.role !== 'vendor') {
+                    toast('দোকানদার পোর্টালে লগইন করুন', 'error');
+                    selectPortal('vendor');
+                    tabId = 'account';
+                }
+            }
+
+            ['home', 'details', 'cart', 'success', 'orders', 'vendor_reg', 'vendor_dashboard', 'admin', 'account'].forEach(t => {
+                const node = $('tab-' + t);
+                if (node) node.classList.add('hidden');
+            });
+            const target = $('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+            window.scrollTo(0, 0);
+
+            if (tabId === 'orders') renderMyOrders();
+            if (tabId === 'vendor_dashboard') renderVendorDashboard();
+            if (tabId === 'admin') renderAdminDashboard();
+            if (tabId === 'account') updateAccountUI();
+        }
+
+        async function logoutSession() {
+            const s = getSession();
+            if (s) logAudit(s.role, 'logout', 'সেশন সমাপ্ত');
+            try { await (await fb()).logout(); } catch (e) { /* local UI still clears */ }
+            clearSession();
+            toast('নিরাপদে লগআউট সম্পন্ন হয়েছে');
+            switchTab('home');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            $('langBtnText').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+            $('brandTitle').textContent = currentLang === 'bn' ? 'পকেট বাজার' : 'Pocket Bazar';
+            $('brandSub').textContent = currentLang === 'bn' ? 'মাল্টি-ভেন্ডর মার্কেটপ্লেস • ১০৫ ক্যাটাগরি' : 'Multi-Vendor Marketplace • 105 Categories';
+            $('allCatBtnText').textContent = currentLang === 'bn' ? 'সব বিভাগ দেখুন (১০৫)' : 'View All Categories (105)';
+            $('navHome').textContent = currentLang === 'bn' ? 'হোম' : 'Home';
+            $('navCat').textContent = currentLang === 'bn' ? 'ক্যাটাগরি' : 'Category';
+            $('navOrders').textContent = currentLang === 'bn' ? 'অর্ডার' : 'Orders';
+            $('navCare').textContent = currentLang === 'bn' ? 'হেল্পলাইন' : 'Helpline';
+            $('navAcc').textContent = currentLang === 'bn' ? 'অ্যাকাউন্ট' : 'Account';
+            renderHomeCategories();
+            renderProducts();
+        }
+
+        function formatPrice(amount) {
+            const grouped = Math.round(Number(amount) || 0).toLocaleString('en-US');
+            if (currentLang === 'en') return '৳' + grouped;
+            const bn = { '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯' };
+            return '৳' + grouped.replace(/[0-9]/g, d => bn[d] ?? d);
+        }
+
+        function selectCategory(catId) {
+            selectedCategory = catId;
+            $('pharmaNoticeBanner').classList.toggle('hidden', !PHARMA_CATS.has(catId));
+            renderHomeCategories();
+            renderProducts();
+        }
+
+        function renderHomeCategories() {
+            const container = $('homeCategoriesScroll');
+            container.innerHTML = '';
+            categories105.slice(0, 14).forEach(cat => {
+                const isActive = selectedCategory === cat.id;
+                const btn = document.createElement('button');
+                btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition border ${isActive ? 'bg-darkRed border-darkRed text-white shadow-md' : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'}`;
+                btn.innerHTML = `<span>${esc(cat.emoji)}</span> <span>${esc(currentLang === 'bn' ? cat.bn : cat.en)}</span>`;
+                btn.onclick = () => selectCategory(cat.id);
+                container.appendChild(btn);
+            });
+        }
+
+        function filterProducts() { renderProducts(); }
+
+        function renderProducts() {
+            const query = ($('searchInput').value || '').toLowerCase().trim();
+            const grid = $('productGrid');
+            grid.innerHTML = '';
+
+            updateVendorShopBanner();
+            const filtered = products.filter(item => {
+                if (item.status !== 'active') return false;
+                if (referralVendorId && item.vendorId !== referralVendorId) return false;
+                if (item.vendorStatus && !['approved', 'official'].includes(item.vendorStatus)) return false;
+                if (selectedCategory !== 'all' && item.categoryId !== selectedCategory) return false;
+                if (query) {
+                    const hay = [
+                        item.name,
+                        item.vendor,
+                        item.pharma && item.pharma.generic,
+                        item.pharma && item.pharma.manufacturer
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            $('prodCountBadge').textContent = `${filtered.length} ${currentLang === 'bn' ? 'টি পণ্য' : 'items'}`;
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-2 sm:col-span-3 text-center py-10 text-zinc-500 text-xs">${referralVendorId ? 'এই দোকানে এখনো কোনো সক্রিয় পণ্য নেই। দোকান অনুমোদিত হয়ে পণ্য যোগ করলে এখানে দেখা যাবে।' : 'এই বিভাগে কোনো সক্রিয় পণ্য পাওয়া যায়নি।'}</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-3 rounded-2xl flex flex-col justify-between border border-zinc-800 hover:border-darkRed/60 transition group cursor-pointer relative';
+                card.onclick = () => openProductDetails(item.id);
+                const rxTag = item.pharma && item.pharma.rx
+                    ? '<span class="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Rx</span>'
+                    : '';
+                card.innerHTML = `
+                    ${item.badge ? `<span class="absolute top-2.5 left-2.5 bg-darkRed text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow">${esc(item.badge)}</span>` : ''}
+                    ${rxTag}
+                    <div class="text-center py-4 text-4xl group-hover:scale-110 transition duration-300">${esc(item.emoji || '📦')}</div>
+                    <div class="space-y-1">
+                        <div class="text-[10px] text-zinc-400 truncate"><i class="fa-solid fa-store text-accentRed"></i> ${esc(item.vendor || 'পকেট বাজার')}</div>
+                        <h3 class="text-xs font-bold text-white line-clamp-2">${esc(item.name)}</h3>
+                        ${item.pharma && item.pharma.generic ? `<div class="text-[10px] text-emerald-400 truncate">${esc(item.pharma.generic)} ${esc(item.pharma.strength || '')}</div>` : ''}
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs font-extrabold text-accentRed">${formatPrice(item.price)}</span>
+                            ${item.oldPrice ? `<span class="text-[10px] text-zinc-500 line-through">${formatPrice(item.oldPrice)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openProductDetails(id) {
+            const p = products.find(x => x.id === id && x.status !== 'cancelled');
+            if (!p) return;
+            const cat = catMap[p.categoryId];
+            const pharmaHtml = p.pharma ? `
+                <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-xs space-y-1">
+                    <div class="font-bold text-emerald-400">💊 ফার্মাসিউটিক্যালস তথ্য</div>
+                    ${p.pharma.generic ? `<div>জেনেরিক: <strong class="text-white">${esc(p.pharma.generic)} ${esc(p.pharma.strength || '')}</strong></div>` : ''}
+                    ${p.pharma.manufacturer ? `<div>প্রস্তুতকারক: <strong class="text-white">${esc(p.pharma.manufacturer)}</strong></div>` : ''}
+                    ${p.pharma.expiry ? `<div>মেয়াদ: <strong class="text-white">${esc(p.pharma.expiry)}</strong></div>` : ''}
+                    <div>প্রেসক্রিপশন: <strong class="${p.pharma.rx ? 'text-amber-400' : 'text-emerald-400'}">${p.pharma.rx ? 'আবশ্যক (Rx)' : 'প্রয়োজন নেই (OTC)'}</strong></div>
+                </div>
+            ` : '';
+
+            $('detailsContent').innerHTML = `
+                <div class="text-center py-6 text-7xl bg-black/40 rounded-2xl border border-zinc-800 relative">
+                    ${p.badge ? `<span class="absolute top-3 left-3 bg-darkRed text-white text-xs font-bold px-2.5 py-1 rounded-full">${esc(p.badge)}</span>` : ''}
+                    ${esc(p.emoji || '📦')}
+                </div>
+                <div class="space-y-2">
+                    <div class="text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                        <span><i class="fa-solid fa-store text-accentRed"></i> <strong class="text-white">${esc(p.vendor || 'পকেট বাজার')}</strong></span>
+                        <span>• ${esc(cat ? cat.bn : p.categoryId)}</span>
+                    </div>
+                    <h1 class="text-lg font-bold text-white">${esc(p.name)}</h1>
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg font-extrabold text-accentRed">${formatPrice(p.price)}</span>
+                        ${p.oldPrice ? `<span class="text-sm text-zinc-500 line-through">${formatPrice(p.oldPrice)}</span>` : ''}
+                        <span class="text-[11px] text-zinc-400">স্টক: ${Number(p.stock ?? 0)}</span>
+                    </div>
+                    ${pharmaHtml}
+                    <p class="text-xs text-zinc-300 leading-relaxed pt-1">${esc(p.description || 'যাচাইকৃত পণ্য।')}</p>
+                </div>
+                <button id="addToCartDetailBtn" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cart-plus"></i> কার্টে যুক্ত করুন
+                </button>
+            `;
+            $('addToCartDetailBtn').onclick = () => addToCart(p.id);
+            switchTab('details');
+        }
+
+        /* ---------- কার্ট ও অর্ডার ---------- */
+        function addToCart(id) {
+            const prod = products.find(p => p.id === id && p.status !== 'cancelled');
+            if (!prod) return;
+            const existing = cart.find(c => c.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({
+                id: prod.id,
+                name: prod.name,
+                price: prod.price,
+                emoji: prod.emoji,
+                vendorId: prod.vendorId || 'official',
+                vendor: prod.vendor || 'পকেট বাজার অফিশিয়াল',
+                rx: !!(prod.pharma && prod.pharma.rx),
+                qty: 1
+            });
+            save(K.cart, cart);
+            updateCartBadge();
+            toast('পণ্যটি কার্টে যুক্ত হয়েছে', 'success');
+        }
+
+        function updateCartBadge() {
+            $('cartBadge').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+
+        function openCart() {
+            renderCartItems();
+            switchTab('cart');
+        }
+
+        function renderCartItems() {
+            const list = $('cartItemsList');
+            const formSection = $('checkoutFormSection');
+            list.innerHTML = '';
+
+            if (!cart.length) {
+                list.innerHTML = '<div class="text-center py-10 text-zinc-500 text-xs">আপনার কার্ট খালি রয়েছে।</div>';
+                formSection.classList.add('hidden');
+                return;
+            }
+
+            formSection.classList.remove('hidden');
+            const s = getSession();
+            if (s && s.role === 'customer') {
+                const u = customers.find(x => x.id === s.id);
+                if (u) {
+                    if (!$('custName').value) $('custName').value = u.name || '';
+                    if (!$('custPhone').value) $('custPhone').value = u.phone || '';
+                }
+            }
+
+            $('rxAckWrap').classList.toggle('hidden', !cart.some(i => i.rx));
+
+            let subtotal = 0;
+            cart.forEach((item, index) => {
+                subtotal += item.price * item.qty;
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-3 rounded-xl flex items-center justify-between border border-zinc-800 text-xs';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${esc(item.emoji || '📦')}</span>
+                        <div>
+                            <h4 class="font-bold text-white">${esc(item.name)}</h4>
+                            <div class="text-[10px] text-zinc-400">${formatPrice(item.price)} × ${item.qty}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-accentRed">${formatPrice(item.price * item.qty)}</span>
+                        <button class="rm-cart-btn text-zinc-500 hover:text-red-500 p-1"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                div.querySelector('.rm-cart-btn').onclick = () => {
+                    cart.splice(index, 1);
+                    save(K.cart, cart);
+                    updateCartBadge();
+                    renderCartItems();
+                };
+                list.appendChild(div);
+            });
+
+            const deliveryCharge = Number($('deliveryZone').value) || 80;
+            $('cartSummaryBox').innerHTML = `
+                <div class="flex justify-between text-zinc-400"><span>সাবটোটাল:</span> <span class="text-white">${formatPrice(subtotal)}</span></div>
+                <div class="flex justify-between text-zinc-400"><span>ডেলিভারি চার্জ:</span> <span class="text-white">${formatPrice(deliveryCharge)}</span></div>
+                <div class="flex justify-between font-bold text-white pt-1 border-t border-zinc-800 text-sm"><span>সর্বমোট বিল:</span> <span class="text-accentRed">${formatPrice(subtotal + deliveryCharge)}</span></div>
+            `;
+        }
+
+        async function confirmOrder() {
+            if (!cart.length) return;
+            const s = getSession();
+            if (!s || s.role !== 'customer') {
+                toast('অর্ডার করতে ক্রেতা পোর্টালে লগইন করুন', 'error');
+                openAccountPortal('customer');
+                return;
+            }
+            if (cart.some(i => i.rx) && !$('rxAckCheck').checked) {
+                return toast('Rx ঔষধের জন্য প্রেসক্রিপশন শর্তে টিক দিন', 'error');
+            }
+
+            const name = cap($('custName').value, 60);
+            const phoneRaw = $('custPhone').value;
+            const address = cap($('custAddress').value, 120);
+            const city = cap($('custCity').value, 40);
+            if (name.length < 2) return toast('সঠিক নাম দিন', 'error');
+            if (!isPhone(phoneRaw)) return toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', 'error');
+            if (address.length < 5) return toast('সঠিক ঠিকানা দিন', 'error');
+            if (city.length < 2) return toast('জেলা বা শহরের নাম দিন', 'error');
+
+            // অর্ডারের আগে বর্তমান realtime স্টক যাচাই করা হয়। নিরাপদ stock
+            // decrement-এর জন্য Cloud Function/ব্যাকএন্ড দরকার, তাই client থেকে
+            // স্টক কমানো হয় না।
+            for (const item of cart) {
+                const prod = products.find(x => x.id === item.id && x.status === 'active');
+                if (!prod) return toast(`পণ্যটি এখন পাওয়া যাচ্ছে না: ${item.name}`, 'error');
+                if (Number(prod.stock ?? 0) < item.qty) return toast(`পর্যাপ্ত স্টক নেই: ${item.name}`, 'error');
+                item.price = prod.price;
+                item.vendorId = prod.vendorId || 'official';
+                item.vendor = prod.vendor || 'পকেট বাজার অফিশিয়াল';
+            }
+
+            const deliveryCharge = Number($('deliveryZone').value) || 80;
+            const groupId = 'PB' + Date.now().toString(36).toUpperCase();
+            const byVendor = new Map();
+            cart.forEach(item => {
+                const key = item.vendorId || 'official';
+                if (!byVendor.has(key)) byVendor.set(key, []);
+                byVendor.get(key).push(item);
+            });
+
+            const orderDocs = [...byVendor.entries()].map(([vendorId, items], index) => {
+                const subtotal = items.reduce((sum, i) => sum + (i.price * i.qty), 0);
+                const charge = index === 0 ? deliveryCharge : 0;
+                return {
+                    orderCode: '#' + groupId + (byVendor.size > 1 ? '-' + (index + 1) : ''),
+                    groupId,
+                    customerId: s.id,
+                    customerEmail: currentProfile?.email || '',
+                    customer: { name, phone: normPhone(phoneRaw), address, city },
+                    vendorIds: [vendorId],
+                    ...(referralVendorId ? { referralVendorId } : {}),
+                    items: items.map(i => ({
+                        id: i.id,
+                        name: i.name,
+                        price: i.price,
+                        qty: i.qty,
+                        vendorId,
+                        vendor: i.vendor || 'পকেট বাজার অফিশিয়াল'
+                    })),
+                    subtotal,
+                    deliveryCharge: charge,
+                    total: subtotal + charge,
+                    paymentMethod: 'cash_on_delivery',
+                    date: new Date().toLocaleDateString('bn-BD')
+                };
+            });
+
+            try {
+                const ids = await (await fb()).createOrders(orderDocs);
+                logAudit('customer:' + s.id, 'order_create', orderDocs.map(o => o.orderCode).join(', '));
+                cart = [];
+                save(K.cart, cart);
+                updateCartBadge();
+                $('resOrderId').textContent = orderDocs.map(o => o.orderCode).join(', ');
+                switchTab('success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        function renderMyOrders() {
+            const list = $('myOrdersList');
+            const s = getSession();
+            if (!s || s.role !== 'customer') {
+                list.innerHTML = '<div class="text-center py-10 text-zinc-500 text-xs">নিজের অর্ডার দেখতে ক্রেতা পোর্টালে লগইন করুন।</div>';
+                return;
+            }
+
+            const mine = orders.filter(o => o.customerId === s.id);
+            if (!mine.length) {
+                list.innerHTML = '<div class="text-center py-10 text-zinc-500 text-xs">কোনো অর্ডার পাওয়া যায়নি।</div>';
+                return;
+            }
+
+            list.innerHTML = mine.map(o => `
+                <div class="glass-panel p-4 rounded-2xl border border-zinc-800 space-y-2 text-xs">
+                    <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
+                        <span class="font-mono font-bold text-white">${esc(o.orderCode || o.id)}</span>
+                        <span class="px-2 py-0.5 bg-darkRed/20 text-accentRed font-bold rounded-full text-[10px]">${esc(o.status)}</span>
+                    </div>
+                    <div class="space-y-1 text-[11px] text-zinc-300">
+                        ${(o.items || []).map(it => `<div>• ${esc(it.name)} × ${it.qty} (${formatPrice(it.price * it.qty)})</div>`).join('')}
+                    </div>
+                    <div class="text-zinc-400">ঠিকানা: ${esc(o.customer.address)}, ${esc(o.customer.city)}</div>
+                    <div class="flex justify-between pt-1 border-t border-zinc-800 font-bold">
+                        <span class="text-zinc-400">সর্বমোট:</span>
+                        <span class="text-accentRed">${formatPrice(o.total)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ---------- ফার্মা ফিল্ড টগল ও পেলোড ---------- */
+        function togglePharmaFields(prefix) {
+            const catId = $(prefix + 'Category').value;
+            $(prefix + 'PharmaBox').classList.toggle('hidden', !PHARMA_CATS.has(catId));
+        }
+
+        function readPharmaPayload(prefix, categoryId) {
+            if (!PHARMA_CATS.has(categoryId)) return null;
+            return {
+                generic: cap($(prefix + 'Generic').value, 60),
+                strength: cap($(prefix + 'Strength').value, 30),
+                manufacturer: cap($(prefix + 'Manufacturer').value, 50),
+                expiry: cap($(prefix + 'Expiry').value, 16),
+                rx: !!$(prefix + 'Rx').checked
+            };
+        }
+
+        function clearPharmaPayload(prefix) {
+            ['Generic', 'Strength', 'Manufacturer', 'Expiry'].forEach(k => {
+                const el = $(prefix + k);
+                if (el) el.value = '';
+            });
+            const rx = $(prefix + 'Rx');
+            if (rx) rx.checked = false;
+        }
+
+        /* ---------- দোকানদার নিবন্ধন ও ড্যাশবোর্ড ---------- */
+        const VENDOR_PAYMENT_METHODS = {
+            bkash: { label: 'বিকাশ পার্সোনাল', shortLabel: 'বিকাশ', number: '01915614130', ussd: '*247#', dialHref: 'tel:*247%23' },
+            nagad: { label: 'নগদ পার্সোনাল', shortLabel: 'নগদ', number: '01328446610', ussd: '*167#', dialHref: 'tel:*167%23' }
+        };
+        let selectedVendorPayment = null;
+
+        function selectVendorPayment(method) {
+            const info = VENDOR_PAYMENT_METHODS[method];
+            if (!info) return;
+            selectedVendorPayment = method;
+            [['bkash', 'payCardBkash', '#ec4899'], ['nagad', 'payCardNagad', '#f97316']].forEach(([key, id, color]) => {
+                const card = $(id);
+                const active = key === method;
+                card.setAttribute('aria-pressed', active ? 'true' : 'false');
+                card.style.borderColor = active ? color : '';
+                card.style.boxShadow = active ? `0 0 0 2px ${color}` : '';
+                card.style.background = active ? 'rgba(255,255,255,0.08)' : '';
+            });
+            $('payMethodTitle').textContent = `${info.label} — Send Money`;
+            $('payNumberDisplay').textContent = info.number;
+            const dial = $('payDialLink');
+            dial.href = info.dialHref;
+            $('payDialLabel').textContent = `${info.ussd} ডায়াল করুন`;
+            $('paySteps').innerHTML = [
+                `${info.shortLabel} অ্যাপ খুলুন অথবা ${info.ussd} ডায়াল করুন।`,
+                `<strong class="text-white">Send Money</strong> বেছে নিন।`,
+                `নম্বর দিন: <span class="font-mono font-bold text-white">${info.number}</span> (${info.label})।`,
+                `পরিমাণ দিন: <strong class="text-white">2000</strong> টাকা।`,
+                `আপনার ${info.shortLabel} পিন দিয়ে পেমেন্ট নিশ্চিত করুন।`,
+                `সফল হলে SMS/অ্যাপ থেকে <strong class="text-white">TrxID</strong> কপি করে নিচের ঘরে বসান।`
+            ].map(step => `<li>${step}</li>`).join('');
+            $('vTrxId').placeholder = `${info.shortLabel} TrxID (৬–২০ অক্ষর/সংখ্যা) *`;
+            const panel = $('vendorPaymentPanel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function copyVendorPaymentNumber() {
+            const info = VENDOR_PAYMENT_METHODS[selectedVendorPayment];
+            if (!info) return toast('প্রথমে বিকাশ বা নগদ বেছে নিন', 'error');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(info.number);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = info.number;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                toast(`${info.label} নম্বর কপি হয়েছে: ${info.number}`, 'success');
+            } catch (e) {
+                toast(`নম্বরটি হাতে লিখে নিন: ${info.number}`, 'error');
+            }
+        }
+
+        function resetVendorPaymentSelection() {
+            selectedVendorPayment = null;
+            ['payCardBkash', 'payCardNagad'].forEach(id => {
+                const card = $(id);
+                card.setAttribute('aria-pressed', 'false');
+                card.style.borderColor = '';
+                card.style.boxShadow = '';
+                card.style.background = '';
+            });
+            $('vendorPaymentPanel').classList.add('hidden');
+            $('vTrxId').placeholder = 'পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *';
+        }
+
+        async function registerVendor() {
+            const storeName = cap($('vStoreName').value, 50);
+            const owner = cap($('vOwnerName').value, 50);
+            const email = cap($('vEmail').value, 80).toLowerCase();
+            const phoneRaw = $('vPhone').value;
+            const pass = $('vPass').value;
+            const trxId = cap($('vTrxId').value, 20);
+            const drugLicense = cap($('vDrugLicense').value, 40);
+            const address = cap($('vAddress').value, 120);
+
+            if (storeName.length < 3) return toast('দোকানের নাম দিন', 'error');
+            if (owner.length < 3) return toast('মালিকের নাম দিন', 'error');
+            if (!isEmail(email)) return toast('সঠিক ইমেইল দিন', 'error');
+            if (!isPhone(phoneRaw)) return toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', 'error');
+            if (!isStrong(pass, 8)) return toast('পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন', 'error');
+            if (!selectedVendorPayment) return toast('প্রথমে বিকাশ বা নগদ পেমেন্ট মাধ্যম বেছে নিন', 'error');
+            if (!isTrxId(trxId)) return toast(`সঠিক ${VENDOR_PAYMENT_METHODS[selectedVendorPayment].shortLabel} TrxID দিন (৬–২০ অক্ষর/সংখ্যা)`, 'error');
+            if (address.length < 5) return toast('দোকানের পূর্ণ ঠিকানা দিন', 'error');
+
+            const phone = normPhone(phoneRaw);
+            try {
+                const created = await (await fb()).registerVendor(email, pass, {
+                    name: owner,
+                    owner,
+                    storeName,
+                    email,
+                    phone,
+                    paymentMethod: selectedVendorPayment,
+                    paymentNumber: VENDOR_PAYMENT_METHODS[selectedVendorPayment].number,
+                    registrationFee: 2000,
+                    trxId,
+                    drugLicense,
+                    address,
+                    feePaid: 2000,
+                    feeStatus: 'manual_verification_required'
+                });
+                const newVendor = {
+                    ...created,
+                    id: created.id,
+                    shopPath: created.shopPath || vendorShopPath(created.id),
+                    qrCode: created.qrCode || vendorShopPath(created.id)
+                };
+                ['vStoreName', 'vOwnerName', 'vEmail', 'vPhone', 'vPass', 'vTrxId', 'vDrugLicense', 'vAddress']
+                    .forEach(id => $(id).value = '');
+                resetVendorPaymentSelection();
+                toast('নিবন্ধন জমা হয়েছে। অ্যাডমিন অনুমোদনের পর লগইন করতে পারবেন।', 'success');
+                switchTab('home');
+                showVendorQrModal(newVendor);
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        function getActiveVendor() {
+            const s = getSession();
+            if (!s || s.role !== 'vendor') return null;
+            const me = vendors.find(v => v.id === s.id);
+            if (!me || me.status !== 'approved') return null;
+            return me;
+        }
+
+        function renderVendorDashboard() {
+            const me = getActiveVendor();
+            if (!me) {
+                clearSession();
+                toast('দোকান অনুমোদিত নয় বা সাময়িক বন্ধ', 'error');
+                openAccountPortal('vendor');
+                return;
+            }
+            $('vDashStoreName').textContent = me.storeName;
+            $('vDashMeta').textContent = `কমিশন: ৫% | বিক্রেতার আয়: ৯৫%${me.drugLicense ? ' | ড্রাগ লাইসেন্স: ' + me.drugLicense : ''}`;
+
+            const myProds = products.filter(p => p.vendorId === me.id && p.status !== 'cancelled');
+            let gross = 0;
+            orders.forEach(o => {
+                (o.items || []).forEach(it => {
+                    if (it.vendorId === me.id) gross += it.price * it.qty;
+                });
+            });
+            const net = Math.round(gross * 0.95);
+            $('vStatsRow').innerHTML = `
+                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">সক্রিয় পণ্য</div><div class="text-sm font-bold text-white">${myProds.length}</div></div>
+                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">মোট বিক্রি</div><div class="text-sm font-bold text-white">${formatPrice(gross)}</div></div>
+                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">নিট আয় (৯৫%)</div><div class="text-sm font-bold text-emerald-400">${formatPrice(net)}</div></div>
+            `;
+
+            const list = $('vendorMyProductsList');
+            list.innerHTML = '';
+            if (!myProds.length) {
+                list.innerHTML = '<div class="text-center py-6 text-zinc-500 text-xs">কোনো সক্রিয় পণ্য নেই।</div>';
+                return;
+            }
+
+            myProds.forEach(item => {
+                const inputId = 'v_price_' + item.id;
+                const cat = catMap[item.categoryId];
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2.5 text-xs';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${esc(item.emoji || '📦')}</span>
+                            <div>
+                                <h4 class="font-bold text-white">${esc(item.name)}</h4>
+                                <div class="text-[10px] text-zinc-400">${esc(cat ? cat.bn : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong></div>
+                            </div>
+                        </div>
+                        <button class="cancel-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-red-400 text-[11px] font-bold">বাতিল</button>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-zinc-800">
+                        <input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <button class="upd-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">দাম আপডেট</button>
+                    </div>
+                `;
+                div.querySelector('.cancel-btn').onclick = () => setProductStatus(item.id, 'cancelled');
+                div.querySelector('.upd-btn').onclick = () => updateProductPrice(item.id, inputId);
+                list.appendChild(div);
+            });
+        }
+
+        async function vendorAddProduct() {
+            const me = getActiveVendor();
+            if (!me) return toast('অনুমতি নেই', 'error');
+
+            const name = cap($('vpName').value, 80);
+            const price = Number($('vpPrice').value);
+            const oldPrice = Number($('vpOldPrice').value) || null;
+            const stock = Math.max(0, Number($('vpStock').value) || 0);
+            const categoryId = $('vpCategory').value;
+            if (!catMap[categoryId] || categoryId === 'all') return toast('সঠিক ক্যাটাগরি নির্বাচন করুন', 'error');
+            const emoji = cap($('vpEmoji').value, 4) || (catMap[categoryId].emoji || '📦');
+            const description = cap($('vpDesc').value, 500);
+            const pharma = readPharmaPayload('vp', categoryId);
+            if (name.length < 2) return toast('পণ্যের নাম দিন', 'error');
+            if (!(price > 0 && price <= 9999999)) return toast('সঠিক মূল্য দিন', 'error');
+
+            try {
+                await (await fb()).createProduct({
+                    categoryId,
+                    name,
+                    price,
+                    oldPrice,
+                    stock,
+                    emoji,
+                    description,
+                    badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'নতুন',
+                    vendorId: me.id,
+                    vendor: me.storeName,
+                    vendorStatus: 'approved',
+                    status: 'active',
+                    ...(pharma ? { pharma } : {})
+                });
+                logAudit('vendor:' + me.id, 'product_add', `${name} (${categoryId})`);
+                ['vpName', 'vpPrice', 'vpOldPrice', 'vpDesc'].forEach(id => $(id).value = '');
+                clearPharmaPayload('vp');
+                toast('পণ্যটি যুক্ত হয়েছে', 'success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        async function updateProductPrice(id, inputElementId) {
+            const newPrice = Number($(inputElementId)?.value);
+            if (!(newPrice > 0 && newPrice <= 9999999)) return toast('সঠিক মূল্য লিখুন', 'error');
+            const prod = products.find(p => p.id === id);
+            const s = getSession();
+            if (!prod || !s) return toast('অনুমতি নেই', 'error');
+            if (s.role === 'vendor') {
+                const me = getActiveVendor();
+                if (!me || prod.vendorId !== me.id) return toast('অনুমতি নেই', 'error');
+            } else if (s.role !== 'admin') {
+                return toast('অনুমতি নেই', 'error');
+            }
+            try {
+                await (await fb()).updateProduct(id, { oldPrice: prod.price, price: newPrice });
+                logAudit(s.role, 'price_update', `${prod.name} -> ৳${newPrice}`);
+                toast('মূল্য আপডেট হয়েছে', 'success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        async function setProductStatus(id, status) {
+            const prod = products.find(p => p.id === id);
+            const s = getSession();
+            if (!prod || !s) return toast('অনুমতি নেই', 'error');
+            if (s.role === 'vendor') {
+                const me = getActiveVendor();
+                if (!me || prod.vendorId !== me.id || status !== 'cancelled') return toast('অনুমতি নেই', 'error');
+            } else if (s.role !== 'admin') {
+                return toast('অনুমতি নেই', 'error');
+            }
+            try {
+                await (await fb()).updateProduct(id, { status });
+                logAudit(s.role, 'product_' + status, prod.name);
+                toast(status === 'cancelled' ? 'পণ্যটি বাতিল করা হয়েছে' : 'পণ্যটি পুনরায় চালু হয়েছে', 'success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        async function deleteProductPermanent(id) {
+            if (!requireAdmin()) return toast('অনুমতি নেই', 'error');
+            const prod = products.find(p => p.id === id);
+            if (!prod || !confirm('পণ্যটি স্থায়ীভাবে মুছে ফেলবেন?')) return;
+            try {
+                await (await fb()).deleteProduct(id);
+                logAudit('admin', 'product_delete', prod.name);
+                toast('পণ্য স্থায়ীভাবে মুছে ফেলা হয়েছে');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        function populateCategoryDropdowns() {
+            ['vpCategory', 'apCategory'].forEach(selectId => {
+                const select = $(selectId);
+                if (!select) return;
+                select.innerHTML = '';
+                categories105.forEach(c => {
+                    if (c.id === 'all') return;
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.emoji} ${c.bn}`;
+                    select.appendChild(opt);
+                });
+                togglePharmaFields(selectId.slice(0, 2));
+            });
+        }
+
+        /* ---------- আলাদা পোর্টাল: ক্রেতা / দোকানদার / অ্যাডমিন ---------- */
+        function selectPortal(portal) {
+            activePortal = portal;
+            ['customer', 'vendor', 'admin'].forEach(p => {
+                const capP = p.charAt(0).toUpperCase() + p.slice(1);
+                $('portal' + capP).classList.toggle('hidden', p !== portal);
+                $('portalBtn' + capP).className = 'py-2.5 px-2 rounded-xl text-xs font-bold ' +
+                    (p === portal ? 'bg-darkRed text-white' : 'bg-zinc-900 border border-zinc-800 text-zinc-300');
+            });
+            $('loginMsg').classList.add('hidden');
+            updateAccountUI();
+        }
+
+        function toggleCustomerAuthMode(mode) {
+            const isLogin = mode === 'login';
+            $('customerLoginForm').classList.toggle('hidden', !isLogin);
+            $('customerSignupForm').classList.toggle('hidden', isLogin);
+            $('tabBtnLogin').className = 'flex-1 py-2 rounded-xl text-xs font-bold ' + (isLogin ? 'bg-darkRed text-white' : 'bg-zinc-900 text-zinc-400');
+            $('tabBtnSignup').className = 'flex-1 py-2 rounded-xl text-xs font-bold ' + (isLogin ? 'bg-zinc-900 text-zinc-400' : 'bg-darkRed text-white');
+        }
+
+        function showAuthError(scope, text) {
+            pushPortalFail(scope);
+            const msg = $('loginMsg');
+            msg.textContent = text;
+            msg.classList.remove('hidden');
+            toast(text, 'error');
+        }
+
+        async function setupAdmin() {
+            const email = cap($('setupAdminEmail').value, 80).toLowerCase();
+            const pass = $('setupAdminPass').value;
+            if (!isEmail(email)) return toast('সঠিক ইমেইল দিন', 'error');
+            if (!isAdminStrong(pass)) return toast('১০+ অক্ষর, বড়/ছোট অক্ষর, সংখ্যা ও বিশেষ চিহ্ন দিন', 'error');
+            try {
+                const result = await (await fb()).setupAdmin(email, pass);
+                $('setupAdminPass').value = '';
+                toast(result.verified
+                    ? 'অ্যাডমিন ইমেইল আগেই যাচাই করা আছে। এখন লগইন করুন।'
+                    : 'Verification ইমেইল পাঠানো হয়েছে। লিংকে ক্লিক করে তারপর লগইন করুন।', 'success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        async function registerCustomer() {
+            const name = cap($('regUserName').value, 60);
+            const email = cap($('regUserEmail').value, 80).toLowerCase();
+            const phoneRaw = $('regUserPhone').value;
+            const pass = $('regUserPass').value;
+            if (name.length < 2) return toast('আপনার নাম দিন', 'error');
+            if (!isEmail(email)) return toast('সঠিক ইমেইল দিন', 'error');
+            if (!isPhone(phoneRaw)) return toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', 'error');
+            if (!isStrong(pass, 8)) return toast('পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন', 'error');
+            try {
+                await (await fb()).registerCustomer(email, pass, {
+                    name,
+                    email,
+                    phone: normPhone(phoneRaw)
+                });
+                ['regUserName', 'regUserEmail', 'regUserPhone', 'regUserPass']
+                    .forEach(id => $(id).value = '');
+                toast('ক্রেতা অ্যাকাউন্ট তৈরি হয়েছে', 'success');
+                updateAccountUI();
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        async function loginCustomer() {
+            if (isPortalLocked('customer')) return toast('অনেকবার ভুল চেষ্টা। ২ মিনিট পর চেষ্টা করুন।', 'error');
+            const email = cap($('custLoginEmail').value, 80).toLowerCase();
+            const pass = $('custLoginPass').value;
+            if (!isEmail(email) || !pass) return toast('ইমেইল ও পাসওয়ার্ড দিন', 'error');
+            try {
+                await (await fb()).login(email, pass, 'customer');
+                $('custLoginPass').value = '';
+                toast('ক্রেতা লগইন সফল', 'success');
+                updateAccountUI();
+            } catch (e) {
+                showAuthError('customer', fbError(e));
+            }
+        }
+
+        async function loginVendor() {
+            if (isPortalLocked('vendor')) return toast('অনেকবার ভুল চেষ্টা। ২ মিনিট পর চেষ্টা করুন।', 'error');
+            const email = cap($('vendorLoginEmail').value, 80).toLowerCase();
+            const pass = $('vendorLoginPass').value;
+            if (!isEmail(email) || !pass) return toast('ইমেইল ও পাসওয়ার্ড দিন', 'error');
+            try {
+                await (await fb()).login(email, pass, 'vendor');
+                $('vendorLoginPass').value = '';
+                toast('দোকানদার লগইন সফল', 'success');
+                switchTab('vendor_dashboard');
+            } catch (e) {
+                showAuthError('vendor', fbError(e));
+            }
+        }
+
+        async function loginAdmin() {
+            if (isPortalLocked('admin')) return toast('অ্যাডমিন পোর্টাল ২ মিনিটের জন্য লক', 'error');
+            const email = cap($('adminLoginEmail').value, 80).toLowerCase();
+            const pass = $('adminLoginPass').value;
+            if (!isEmail(email) || !pass) return toast('ইমেইল ও পাসওয়ার্ড দিন', 'error');
+            try {
+                await (await fb()).loginAdmin(email, pass);
+                $('adminLoginPass').value = '';
+                toast('অ্যাডমিন লগইন সফল', 'success');
+                switchTab('admin');
+            } catch (e) {
+                showAuthError('admin', fbError(e));
+            }
+        }
+
+        
+        function renderLoginAllCategories() {
+            const grid = $('loginAllCategoriesGrid');
+            const badge = $('loginCatCountBadge');
+            if (!grid) return;
+            const q = ($('loginCatFilterInput')?.value || '').toLowerCase().trim();
+            const list = categories105.filter(c => c.id !== 'all' && (!q || c.bn.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)));
+            if (badge) badge.textContent = `${list.length}টি বিভাগ`;
+            grid.innerHTML = '';
+            list.forEach(c => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-darkRed text-left flex items-center gap-1.5 transition';
+                btn.innerHTML = `<span class="text-sm">${esc(c.emoji)}</span> <span class="text-[11px] font-semibold text-zinc-200 truncate">${esc(currentLang === 'bn' ? c.bn : c.en)}</span>`;
+                btn.onclick = () => {
+                    selectCategory(c.id);
+                    switchTab('home');
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateAccountUI() {
+            const s = getSession();
+            const box = $('loggedInSessionBox');
+            const forms = $('authFormsBox');
+            const dashBtn = $('sessionDashboardBtn');
+
+            if (s) {
+                box.classList.remove('hidden');
+                forms.classList.add('hidden');
+                dashBtn.classList.add('hidden');
+
+                if (s.role === 'customer') {
+                    const u = customers.find(x => x.id === s.id);
+                    $('sessionIcon').textContent = '🛒';
+                    $('sessionTitle').textContent = u ? u.name : 'ক্রেতা';
+                    $('sessionSub').textContent = u ? u.phone : '';
+                    $('sessionRoleBadge').textContent = 'ক্রেতা অ্যাকাউন্ট';
+                    return;
+                }
+                if (s.role === 'vendor') {
+                    const v = vendors.find(x => x.id === s.id);
+                    $('sessionIcon').textContent = '🏪';
+                    $('sessionTitle').textContent = v ? v.storeName : 'দোকানদার';
+                    $('sessionSub').textContent = v ? v.phone : '';
+                    $('sessionRoleBadge').textContent = 'দোকানদার অ্যাকাউন্ট';
+                    dashBtn.classList.remove('hidden');
+                    dashBtn.textContent = 'দোকানদার ড্যাশবোর্ডে যান';
+                    dashBtn.onclick = () => switchTab('vendor_dashboard');
+                    return;
+                }
+                if (s.role === 'admin') {
+                    $('sessionIcon').textContent = '🛡️';
+                    $('sessionTitle').textContent = 'অ্যাডমিনিস্ট্রেটর';
+                    $('sessionSub').textContent = admin ? admin.email : '';
+                    $('sessionRoleBadge').textContent = 'অ্যাডমিন অ্যাকাউন্ট';
+                    dashBtn.classList.remove('hidden');
+                    dashBtn.textContent = 'অ্যাডমিন প্যানেলে যান';
+                    dashBtn.onclick = () => switchTab('admin');
+                    return;
+                }
+            }
+
+            box.classList.add('hidden');
+            forms.classList.remove('hidden');
+            renderLoginAllCategories();
+            $('adminLoginForm').classList.remove('hidden');
+            $('adminSetupWrap').classList.remove('hidden');
+
+            ['custLoginBtn', 'vendorLoginBtn'].forEach(id => {
+                const b = $(id);
+                if (b) b.disabled = false;
+            });
+        }
+
+        /* ---------- অ্যাডমিন প্যানেল ---------- */
+        function requireAdmin() {
+            const s = getSession();
+            return !!(s && s.role === 'admin');
+        }
+
+        function switchAdminSubTab(sub) {
+            ['Vendors', 'Users', 'Products', 'Orders', 'Audit'].forEach(s => {
+                $('admSub' + s).classList.add('hidden');
+                $('admBtn' + s).className = 'px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-semibold whitespace-nowrap';
+            });
+            $('admSub' + sub).classList.remove('hidden');
+            $('admBtn' + sub).className = 'px-3 py-2 rounded-xl bg-darkRed text-white text-xs font-bold whitespace-nowrap';
+
+            if (sub === 'Vendors') renderAdminVendors();
+            if (sub === 'Users') renderAdminUsers();
+            if (sub === 'Products') renderAdminProducts();
+            if (sub === 'Orders') renderAdminOrders();
+            if (sub === 'Audit') renderAdminAudit();
+        }
+
+        function renderAdminDashboard() {
+            if (!requireAdmin()) return;
+            $('adminEmailLabel').textContent = admin && admin.email ? admin.email : 'অ্যাডমিন সক্রিয়';
+            renderAdminVendors();
+        }
+
+        function renderAdminVendors() {
+            const list = $('adminVendorsList');
+            list.innerHTML = '';
+            if (!vendors.length) {
+                list.innerHTML = '<div class="text-center py-6 text-zinc-500 text-xs">কোনো দোকানদার আবেদন নেই।</div>';
+                return;
+            }
+            vendors.forEach((v, index) => {
+                let badgeClass = 'bg-amber-500/20 text-amber-400', statusText = 'পেন্ডিং';
+                if (v.status === 'approved') { badgeClass = 'bg-emerald-500/20 text-emerald-400'; statusText = 'চালু'; }
+                if (v.status === 'suspended') { badgeClass = 'bg-red-500/20 text-red-400'; statusText = 'সাময়িক বন্ধ'; }
+
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2 text-xs';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-white">${esc(v.storeName)}</h4>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${statusText}</span>
+                    </div>
+                    <div class="text-zinc-300">মালিক: ${esc(v.owner)} (${esc(v.phone)})</div>
+                    <div class="text-zinc-400">ইমেইল: ${esc(v.email || '')}</div>
+                    <div class="text-zinc-300">পেমেন্ট: <strong class="text-white">${esc(v.paymentMethod === 'bkash' ? 'বিকাশ পার্সোনাল' : v.paymentMethod === 'nagad' ? 'নগদ পার্সোনাল' : 'উল্লেখ নেই')}</strong>${v.paymentNumber ? ' <span class="font-mono">' + esc(v.paymentNumber) + '</span>' : ''} | ফি: ৳${esc(v.registrationFee || v.feePaid || 2000)}</div>
+                    <div class="text-zinc-400 font-mono text-[11px]">TrxID: <strong class="text-accentRed">${esc(v.trxId)}</strong>${v.drugLicense ? ' | DL: ' + esc(v.drugLicense) : ''}</div>
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-800">
+                        ${v.status !== 'approved' ? '<button class="act-approve px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">অনুমোদন করুন</button>' : ''}
+                        ${v.status !== 'suspended' ? '<button class="act-suspend px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-[11px]">সাময়িক বন্ধ</button>' : ''}
+                        <button class="act-qr px-3 py-1.5 rounded-lg bg-zinc-900 border border-pulseGold font-bold text-[11px]"><i class="fa-solid fa-qrcode"></i> QR কোড</button>
+                        <button class="act-delete px-3 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>
+                    </div>
+                `;
+                const appBtn = div.querySelector('.act-approve');
+                const susBtn = div.querySelector('.act-suspend');
+                if (appBtn) appBtn.onclick = async () => { try { await (await fb()).updateVendorStatus(v.id, 'approved', v.storeName); logAudit('admin', 'vendor_approve', v.storeName); toast('দোকান অনুমোদিত হয়েছে', 'success'); } catch (e) { toast(fbError(e), 'error'); } };
+                if (susBtn) susBtn.onclick = async () => { try { await (await fb()).updateVendorStatus(v.id, 'suspended', v.storeName); logAudit('admin', 'vendor_suspend', v.storeName); toast('দোকান সাময়িক বন্ধ করা হয়েছে', 'success'); } catch (e) { toast(fbError(e), 'error'); } };
+                div.querySelector('.act-qr').onclick = () => showVendorQrModal(v);
+                div.querySelector('.act-delete').onclick = async () => {
+                    if (!confirm('দোকানদারের Firestore প্রোফাইল মুছে ফেলবেন? Firebase Auth অ্যাকাউন্ট আলাদাভাবে Console থেকে মুছতে হবে।')) return;
+                    try {
+                        await (await fb()).deleteUserProfile(v.id);
+                        logAudit('admin', 'vendor_delete', v.storeName);
+                        toast('দোকানদারের প্রোফাইল মুছে ফেলা হয়েছে', 'success');
+                    } catch (e) { toast(fbError(e), 'error'); }
+                };
+                list.appendChild(div);
+            });
+        }
+
+        function renderAdminUsers() {
+            const list = $('adminUsersList');
+            list.innerHTML = '';
+            if (!customers.length) {
+                list.innerHTML = '<div class="text-center py-6 text-zinc-500 text-xs">কোনো নিবন্ধিত ক্রেতা নেই।</div>';
+                return;
+            }
+            customers.forEach((u, index) => {
+                const isSuspended = u.status === 'suspended';
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2 text-xs';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-white">${esc(u.name)}</h4>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSuspended ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">${isSuspended ? 'সাময়িক বন্ধ' : 'চালু'}</span>
+                    </div>
+                    <div class="text-zinc-400">মোবাইল: <strong class="text-zinc-200">${esc(u.phone)}</strong></div>
+                    <div class="text-zinc-400">ইমেইল: ${esc(u.email || '')}</div>
+                    <div class="flex gap-2 pt-2 border-t border-zinc-800">
+                        <button class="act-toggle px-3 py-1.5 rounded-lg ${isSuspended ? 'bg-emerald-600' : 'bg-amber-600'} text-white font-bold text-[11px]">${isSuspended ? 'চালু করুন' : 'সাময়িক বন্ধ'}</button>
+                        <button class="act-delete px-3 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>
+                    </div>
+                `;
+                div.querySelector('.act-toggle').onclick = async () => {
+                    const nextStatus = isSuspended ? 'active' : 'suspended';
+                    try {
+                        await (await fb()).updateUser(u.id, { status: nextStatus });
+                        logAudit('admin', 'customer_status', `${u.phone} -> ${nextStatus}`);
+                        toast('ক্রেতার অবস্থা আপডেট হয়েছে', 'success');
+                    } catch (e) { toast(fbError(e), 'error'); }
+                };
+                div.querySelector('.act-delete').onclick = async () => {
+                    if (!confirm('ক্রেতার Firestore প্রোফাইল ডিলিট করবেন? Firebase Auth অ্যাকাউন্ট আলাদাভাবে Console থেকে মুছতে হবে।')) return;
+                    try {
+                        await (await fb()).deleteUserProfile(u.id);
+                        logAudit('admin', 'customer_delete', u.phone);
+                        toast('ক্রেতার প্রোফাইল মুছে ফেলা হয়েছে', 'success');
+                    } catch (e) { toast(fbError(e), 'error'); }
+                };
+                list.appendChild(div);
+            });
+        }
+
+        async function adminAddProduct() {
+            if (!requireAdmin()) return toast('অনুমতি নেই', 'error');
+            const name = cap($('apName').value, 80);
+            const price = Number($('apPrice').value);
+            const oldPrice = Number($('apOldPrice').value) || null;
+            const stock = Math.max(0, Number($('apStock').value) || 0);
+            const categoryId = $('apCategory').value;
+            if (!catMap[categoryId] || categoryId === 'all') return toast('সঠিক ক্যাটাগরি দিন', 'error');
+            const emoji = cap($('apEmoji').value, 4) || (catMap[categoryId].emoji || '🎁');
+            const description = cap($('apDesc').value, 500);
+            const pharma = readPharmaPayload('ap', categoryId);
+            if (name.length < 2) return toast('পণ্যের নাম দিন', 'error');
+            if (!(price > 0 && price <= 9999999)) return toast('সঠিক মূল্য দিন', 'error');
+            try {
+                await (await fb()).createProduct({
+                    categoryId,
+                    name,
+                    price,
+                    oldPrice,
+                    stock,
+                    emoji,
+                    description,
+                    badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'অফিশিয়াল',
+                    vendorId: 'official',
+                    vendor: 'পকেট বাজার অফিশিয়াল',
+                    vendorStatus: 'official',
+                    status: 'active',
+                    ...(pharma ? { pharma } : {})
+                });
+                logAudit('admin', 'product_add', `${name} (${categoryId})`);
+                ['apName', 'apPrice', 'apOldPrice', 'apDesc'].forEach(id => $(id).value = '');
+                clearPharmaPayload('ap');
+                toast('অ্যাডমিন পণ্য পাবলিশ হয়েছে', 'success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        function renderAdminProducts() {
+            const list = $('adminProductsList');
+            list.innerHTML = '';
+            products.forEach(item => {
+                const inputId = 'adm_price_' + item.id;
+                const cancelled = item.status === 'cancelled';
+                const cat = catMap[item.categoryId];
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2.5 text-xs';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-2xl">${esc(item.emoji || '📦')}</span>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-white truncate">${esc(item.name)}</h4>
+                                <div class="text-[10px] text-zinc-400">${esc(item.vendor || 'পকেট বাজার')} • ${esc(cat ? cat.bn : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong></div>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cancelled ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">${cancelled ? 'বাতিল' : 'চালু'}</span>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-zinc-800">
+                        <input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <button class="upd-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">দাম</button>
+                        <button class="toggle-btn px-2.5 py-1.5 rounded-lg ${cancelled ? 'bg-sky-600' : 'bg-amber-600'} text-white font-bold text-[11px]">${cancelled ? 'পুনর্বহাল' : 'বাতিল'}</button>
+                        <button class="del-btn px-2.5 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>
+                    </div>
+                `;
+                div.querySelector('.upd-btn').onclick = () => updateProductPrice(item.id, inputId);
+                div.querySelector('.toggle-btn').onclick = () => setProductStatus(item.id, cancelled ? 'active' : 'cancelled');
+                div.querySelector('.del-btn').onclick = () => deleteProductPermanent(item.id);
+                list.appendChild(div);
+            });
+        }
+
+        const ORDER_STATUSES = [
+            'অর্ডার গৃহীত (Pending)',
+            'নিশ্চিতকৃত (Confirmed)',
+            'প্যাকিং সম্পন্ন (Packed)',
+            'ডেলিভারিতে পাঠানো হয়েছে (Shipped)',
+            'ডেলিভারি সম্পন্ন (Delivered)',
+            'বাতিল (Cancelled)'
+        ];
+
+        function renderAdminOrders() {
+            const list = $('adminOrdersList');
+            list.innerHTML = '';
+            if (!orders.length) {
+                list.innerHTML = '<div class="text-center py-6 text-zinc-500 text-xs">কোনো অর্ডার নেই।</div>';
+                return;
+            }
+            orders.forEach((o, index) => {
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2 text-xs';
+                const optionsHtml = ORDER_STATUSES.map(st =>
+                    `<option value="${esc(st)}" ${o.status === st ? 'selected' : ''}>${esc(st)}</option>`
+                ).join('');
+                div.innerHTML = `
+                    <div class="flex justify-between font-mono font-bold text-white">
+                        <span>${esc(o.orderCode || o.id)}</span>
+                        <span class="text-accentRed">${formatPrice(o.total)}</span>
+                    </div>
+                    <div class="text-zinc-300">ক্রেতা: <strong>${esc(o.customer.name)}</strong> (${esc(o.customer.phone)})</div>
+                    <div class="text-[11px] text-zinc-400">${(o.items || []).map(it => `${esc(it.name)} × ${it.qty}`).join(', ')}</div>
+                    <div class="flex justify-between items-center pt-2 border-t border-zinc-800">
+                        <span class="text-zinc-400">স্ট্যাটাস:</span>
+                        <select class="status-select bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white">${optionsHtml}</select>
+                    </div>
+                `;
+                div.querySelector('.status-select').onchange = async e => {
+                    if (!requireAdmin() || !ORDER_STATUSES.includes(e.target.value)) return;
+                    try {
+                        await (await fb()).updateOrder(o.id, e.target.value);
+                        logAudit('admin', 'order_status', `${o.orderCode || o.id} -> ${e.target.value}`);
+                        toast('অর্ডার স্ট্যাটাস আপডেট হয়েছে', 'success');
+                    } catch (err) {
+                        toast(fbError(err), 'error');
+                        renderAdminOrders();
+                    }
+                };
+                list.appendChild(div);
+            });
+        }
+
+        function renderAdminAudit() {
+            const list = $('adminAuditList');
+            if (!auditLogs.length) {
+                list.innerHTML = '<div class="text-center py-6 text-zinc-500 text-xs">কোনো লগ নেই।</div>';
+                return;
+            }
+            list.innerHTML = auditLogs.map(l => `
+                <div class="glass-panel p-3 rounded-xl border border-zinc-800 text-[11px] flex justify-between gap-2">
+                    <div>
+                        <strong class="text-white">${esc(l.action)}</strong>
+                        <span class="text-zinc-400">(${esc(l.actor)})</span>
+                        <div class="text-zinc-300">${esc(l.detail)}</div>
+                    </div>
+                    <span class="text-zinc-500 whitespace-nowrap">${esc(l.at)}</span>
+                </div>
+            `).join('');
+        }
+
+
+        /* ---------- বিক্রেতা নিজস্ব আসল QR কোড (js/qrcode.js, MIT) ---------- */
+        function renderQrCanvas(payload) {
+            const wrap = $('qrCanvasWrap');
+            if (!wrap) return null;
+            wrap.innerHTML = '';
+            if (typeof qrcode !== 'function') { wrap.textContent = 'QR তৈরি করা যায়নি'; return null; }
+            const qr = qrcode(0, 'M');
+            qr.addData(payload);
+            qr.make();
+            const count = qr.getModuleCount();
+            const quiet = 4;
+            const scale = Math.max(4, Math.floor(264 / (count + quiet * 2)));
+            const totalPx = (count + quiet * 2) * scale;
+            const canvas = document.createElement('canvas');
+            canvas.width = totalPx; canvas.height = totalPx;
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', 'দোকানের QR কোড');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, totalPx, totalPx);
+            ctx.fillStyle = '#0B0B0F';
+            for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+            }
+            wrap.appendChild(canvas);
+            return canvas;
+        }
+        let currentQrVendor = null;
+        let currentQrUrl = '';
+        function showVendorQrModal(v) {
+            if (!v || !v.id) return;
+            currentQrVendor = v;
+            const path = v.shopPath || vendorShopPath(v.id);
+            currentQrUrl = vendorShopUrl(v.id);
+            $('qrStoreName').textContent = v.storeName || 'আমার দোকান';
+            $('qrVendorMeta').textContent = v.status === 'approved'
+                ? 'স্ক্যান করলে ক্রেতা সরাসরি এই দোকানে ঢুকবেন'
+                : 'আপনার নিজস্ব QR তৈরি। অ্যাডমিন অনুমোদনের পর দোকানের পণ্য ক্রেতারা দেখতে পাবেন।';
+            $('qrPayloadText').textContent = currentQrUrl || path;
+            $('qrDomainWarning').classList.toggle('hidden', !!currentQrUrl);
+            renderQrCanvas(currentQrUrl || path);
+            $('vendorQrModal').classList.remove('hidden');
+        }
+        function closeVendorQrModal() { $('vendorQrModal').classList.add('hidden'); }
+        function openCurrentVendorQr() {
+            const me = getActiveVendor();
+            if (!me) return toast('দোকানদার ড্যাশবোর্ড পাওয়া যায়নি', 'error');
+            showVendorQrModal(me);
+        }
+        async function copyTextWithFallback(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return; }
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); ta.remove();
+        }
+        async function copyVendorShopLink() {
+            if (!currentQrVendor) return;
+            const text = currentQrUrl || vendorShopPath(currentQrVendor.id);
+            try { await copyTextWithFallback(text); toast('দোকানের লিংক কপি হয়েছে', 'success'); }
+            catch (e) { toast('লিংকটি হাতে কপি করুন: ' + text, 'error'); }
+        }
+        async function shareVendorShop() {
+            if (!currentQrVendor) return;
+            const url = currentQrUrl || vendorShopPath(currentQrVendor.id);
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: currentQrVendor.storeName || 'পকেট বাজার দোকান', text: 'স্ক্যান/ক্লিক করে সরাসরি আমার পকেট বাজার দোকানে ঢুকুন', url });
+                    return;
+                } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            await copyVendorShopLink();
+        }
+        function downloadVendorQr() {
+            const qrCanvas = $('qrCanvasWrap')?.querySelector('canvas');
+            if (!qrCanvas || !currentQrVendor) return;
+            const poster = document.createElement('canvas');
+            poster.width = 900; poster.height = 1240;
+            const ctx = poster.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, poster.width, poster.height);
+            ctx.fillStyle = '#0B0B0F'; ctx.fillRect(0, 0, poster.width, 170);
+            ctx.fillStyle = '#D4AF37'; ctx.fillRect(0, 170, poster.width, 8);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 54px sans-serif';
+            ctx.fillText('পকেট বাজার', poster.width / 2, 82);
+            ctx.font = '28px sans-serif'; ctx.fillStyle = '#F59E0B';
+            ctx.fillText('Pocket Bazar', poster.width / 2, 128);
+            ctx.fillStyle = '#0B0B0F'; ctx.font = 'bold 44px sans-serif';
+            const storeName = String(currentQrVendor.storeName || 'আমার দোকান');
+            ctx.fillText(storeName.length > 28 ? storeName.slice(0, 28) + '…' : storeName, poster.width / 2, 255);
+            ctx.font = '30px sans-serif'; ctx.fillStyle = '#DC2626';
+            ctx.fillText('স্ক্যান করে সরাসরি দোকানে ঢুকুন', poster.width / 2, 310);
+            const qrSize = 680;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(qrCanvas, (poster.width - qrSize) / 2, 350, qrSize, qrSize);
+            ctx.fillStyle = '#374151'; ctx.font = '24px monospace';
+            const link = currentQrUrl || vendorShopPath(currentQrVendor.id);
+            (link.match(/.{1,46}/g) || [link]).slice(0, 3).forEach((line, i) => ctx.fillText(line, poster.width / 2, 1085 + i * 34));
+            const a = document.createElement('a');
+            a.href = poster.toDataURL('image/png');
+            const safeName = storeName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'pocket-bazar-shop';
+            a.download = safeName + '-qr.png';
+            a.click();
+            toast('QR পোস্টার ডাউনলোড হয়েছে', 'success');
+        }
+
+        /* ---------- ক্যাটাগরি মডাল ও কাস্টমার কেয়ার ---------- */
+        function openCategoriesModal() {
+            $('categoriesModal').classList.remove('hidden');
+            renderCategoriesModalList(categories105);
+        }
+        function closeCategoriesModal() { $('categoriesModal').classList.add('hidden'); }
+        function filterCategoriesModal() {
+            const query = ($('catSearchInput').value || '').toLowerCase();
+            renderCategoriesModalList(categories105.filter(c => c.bn.toLowerCase().includes(query) || c.en.toLowerCase().includes(query)));
+        }
+        function renderCategoriesModalList(list) {
+            const grid = $('categoriesGridModal');
+            grid.innerHTML = '';
+            list.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'glass-panel p-3 rounded-xl border border-zinc-800 hover:border-darkRed text-left flex items-center gap-2.5 transition';
+                btn.innerHTML = `<span class="text-2xl">${esc(c.emoji)}</span> <span class="text-xs font-bold text-zinc-200 line-clamp-1">${esc(currentLang === 'bn' ? c.bn : c.en)}</span>`;
+                btn.onclick = () => {
+                    closeCategoriesModal();
+                    selectCategory(c.id);
+                    switchTab('home');
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function openCustomerCare() {
+            $('customerCareModal').classList.remove('hidden');
+            const chatBox = $('chatMessages');
+            if (!chatBox.children.length) {
+                appendChatMessage('support', 'স্বাগতম! পকেট বাজার কাস্টমার কেয়ারে আপনার প্রশ্ন লিখুন।');
+            }
+        }
+        function closeCustomerCare() { $('customerCareModal').classList.add('hidden'); }
+        function sendChatMessage() {
+            const input = $('chatInput');
+            const text = cap(input.value, 300);
+            if (!text) return;
+            appendChatMessage('user', text);
+            input.value = '';
+            setTimeout(() => {
+                appendChatMessage('support', 'আপনার বার্তাটি গৃহীত হয়েছে। আমাদের প্রতিনিধি দ্রুত যোগাযোগ করবেন।');
+            }, 700);
+        }
+        function appendChatMessage(sender, text) {
+            const chatBox = $('chatMessages');
+            const wrap = document.createElement('div');
+            wrap.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} mb-2`;
+            const bubble = document.createElement('div');
+            bubble.className = `max-w-[80%] p-3 rounded-2xl ${sender === 'user' ? 'bg-darkRed text-white rounded-br-none' : 'bg-zinc-800 border border-zinc-700 text-zinc-200 rounded-bl-none'}`;
+            bubble.textContent = text;
+            wrap.appendChild(bubble);
+            chatBox.appendChild(wrap);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
