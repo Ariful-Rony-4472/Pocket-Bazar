@@ -165,6 +165,11 @@
         @keyframes maPop{from{opacity:0;transform:scale(.5)}}
         @keyframes maWalk{from{left:-12%}to{left:78%}}
         @media (prefers-reduced-motion:reduce){#marketAnim *{animation:none!important}}
+
+        .pw-wrap{position:relative}
+        .pw-wrap input{padding-right:44px!important;width:100%}
+        .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;font-size:17px;opacity:.75}
+        .pw-eye:hover{opacity:1}
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -1008,6 +1013,26 @@
                 $('portalGrid')?.classList.replace('grid-cols-2', 'grid-cols-3');
                 openAccountPortal('admin');
             }
+
+            // Eye button to show/hide every password field
+            document.querySelectorAll('input[type="password"]').forEach(inp => {
+                const wrap = document.createElement('div');
+                wrap.className = 'pw-wrap';
+                inp.parentNode.insertBefore(wrap, inp);
+                wrap.appendChild(inp);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'pw-eye';
+                btn.textContent = '👁️';
+                btn.setAttribute('aria-label', 'পাসওয়ার্ড দেখুন/লুকান');
+                btn.onclick = () => {
+                    const show = inp.type === 'password';
+                    inp.type = show ? 'text' : 'password';
+                    btn.textContent = show ? '🙈' : '👁️';
+                    inp.focus();
+                };
+                wrap.appendChild(btn);
+            });
             renderHomeCategories();
             updateVendorShopBanner();
             renderProducts();
