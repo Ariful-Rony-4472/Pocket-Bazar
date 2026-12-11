@@ -1,6 +1,6 @@
 // Pocket Bazar service worker: শুধু app shell cache করে।
 // Firebase Auth/Firestore/API অনুরোধ কখনো cache করা হয় না।
-const CACHE_NAME = 'pocket-bazar-shell-v1';
+const CACHE_NAME = 'pocket-bazar-shell-v2';
 const SHELL_FILES = [
   './',
   './index.html',

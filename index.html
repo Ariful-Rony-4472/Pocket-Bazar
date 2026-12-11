@@ -1042,6 +1042,7 @@
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
             updateCartBadge();
+            showMarketAnimation(() => switchTab('home'));
             populateCategoryDropdowns();
             updateRoleChip();
             updateAccountUI();
@@ -1853,8 +1854,8 @@
             el.classList.remove('hidden', 'hide');
             // restart CSS animations
             el.querySelectorAll('*').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
-            setTimeout(() => { el.classList.add('hide'); done && done(); }, 1900);
-            setTimeout(() => el.classList.add('hidden'), 2300);
+            setTimeout(() => { el.classList.add('hide'); done && done(); }, 1600);
+            setTimeout(() => el.classList.add('hidden'), 1950);
         }
 
         async function loginCustomer() {
