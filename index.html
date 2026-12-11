@@ -970,6 +970,15 @@
         }
         async function installPocketBazarApp() {
             if (appDownloadUrl) { window.open(appDownloadUrl, '_blank', 'noopener'); return; }
+            // Chrome-এর install prompt পেজ খোলার একটু পরে তৈরি হতে পারে;
+            // সঙ্গে সঙ্গে চাপ দিলে কয়েক সেকেন্ড অপেক্ষা করে সরাসরি prompt দেখাই।
+            if (!deferredInstallPrompt && 'serviceWorker' in navigator) {
+                toast('ইনস্টল তৈরি হচ্ছে, এক মুহূর্ত…');
+                try { await navigator.serviceWorker.ready; } catch (e) {}
+                for (let i = 0; i < 20 && !deferredInstallPrompt; i++) {
+                    await new Promise(r => setTimeout(r, 250));
+                }
+            }
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
                 const choice = await deferredInstallPrompt.userChoice.catch(() => null);
