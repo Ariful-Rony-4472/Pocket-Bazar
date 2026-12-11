@@ -151,13 +151,13 @@ async function ensureAdminProfile(user) {
   return snap.data();
 }
 
-async function maybeSeedOfficialProducts() {
-  if (seedAttempted) return;
+async function maybeSeedOfficialProducts(force = false) {
+  if (seedAttempted && !force) return 0;
   seedAttempted = true;
   const existing = await getDocs(query(collection(db, 'products'), limit(1)));
-  if (!existing.empty) return;
+  if (!existing.empty) return 0;
   const seeds = window.PBApp?.getSeedProducts?.() || [];
-  if (!seeds.length) return;
+  if (!seeds.length) { seedAttempted = false; return 0; }
   const batch = writeBatch(db);
   for (const seed of seeds) {
     const { id, ...rest } = seed;
@@ -172,6 +172,7 @@ async function maybeSeedOfficialProducts() {
     });
   }
   await batch.commit();
+  return seeds.length;
 }
 
 async function handleAuthUser(user, generation) {
@@ -497,6 +498,10 @@ const api = {
 
   async logout() {
     await signOut(auth);
+  },
+
+  async seedOfficialProducts() {
+    return maybeSeedOfficialProducts(true);
   },
 
   async createProduct(product) {
