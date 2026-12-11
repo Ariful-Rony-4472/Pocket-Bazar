@@ -550,6 +550,7 @@
                 <p id="sessionSub" class="text-xs text-zinc-400">পরিচয়</p>
                 <div id="sessionRoleBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">সক্রিয়</div>
                 <div class="pt-2 space-y-2">
+                    <button onclick="switchTab('home')" class="w-full py-2.5 rounded-xl glossy-button text-white font-bold text-xs">🏠 হোমপেজে যান</button>
                     <button id="sessionDashboardBtn" class="hidden w-full py-2.5 rounded-xl glossy-button text-white font-bold text-xs">ড্যাশবোর্ডে যান</button>
                     <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-red-400 font-bold text-xs">লগআউট করুন</button>
                 </div>
@@ -1775,6 +1776,7 @@
                     .forEach(id => $(id).value = '');
                 toast('ক্রেতা অ্যাকাউন্ট তৈরি হয়েছে', 'success');
                 updateAccountUI();
+                switchTab('home');
             } catch (e) {
                 toast(fbError(e), 'error');
             }
@@ -1790,6 +1792,7 @@
                 $('custLoginPass').value = '';
                 toast('ক্রেতা লগইন সফল', 'success');
                 updateAccountUI();
+                switchTab('home');
             } catch (e) {
                 showAuthError('customer', fbError(e));
             }
