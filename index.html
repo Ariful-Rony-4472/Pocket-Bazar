@@ -146,12 +146,42 @@
         #customerCareModal #chatMessages { background-color: #F8F9FA; }
         #customerCareModal #chatInput { background-color: #FFFFFF; color: #0B0B0F; }
 
+
+        /* Market opening animation after login */
+        #marketAnim{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 35%,#3a0d16 0%,#0B0B0F 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;opacity:1;transition:opacity .35s}
+        #marketAnim.hide{opacity:0;pointer-events:none}
+        .ma-shop{position:relative;width:240px;height:210px}
+        .ma-roof{position:absolute;top:0;left:0;right:0;height:52px;background:repeating-linear-gradient(90deg,#DC2626 0 30px,#F5C518 30px 60px);border-radius:14px 14px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:maDrop .5s ease both}
+        .ma-sign{position:absolute;top:58px;left:20px;right:20px;text-align:center;color:#F5C518;font-weight:800;font-size:22px;animation:maFade .6s .25s ease both}
+        .ma-frame{position:absolute;top:92px;left:24px;right:24px;bottom:0;border:4px solid #D4AF37;border-bottom:none;border-radius:8px 8px 0 0;overflow:hidden;background:#FFF7E0}
+        .ma-shutter{position:absolute;inset:0;background:repeating-linear-gradient(180deg,#9CA3AF 0 10px,#6B7280 10px 20px);animation:maShutter 1.1s .55s cubic-bezier(.6,0,.3,1) both}
+        .ma-goods{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;animation:maPop .5s 1.15s ease both}
+        .ma-walker{position:absolute;bottom:24%;font-size:44px;animation:maWalk 1.5s ease both}
+        .ma-text{margin-top:26px;color:#fff;font-weight:800;font-size:24px;animation:maFade .5s .3s ease both}
+        .ma-sub{margin-top:6px;color:#F5C518;font-weight:700;font-size:15px;animation:maFade .5s 1s ease both}
+        @keyframes maShutter{to{transform:translateY(-96%)}}
+        @keyframes maDrop{from{transform:translateY(-40px);opacity:0}}
+        @keyframes maFade{from{opacity:0;transform:translateY(10px)}}
+        @keyframes maPop{from{opacity:0;transform:scale(.5)}}
+        @keyframes maWalk{from{left:-12%}to{left:78%}}
+        @media (prefers-reduced-motion:reduce){#marketAnim *{animation:none!important}}
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
 
+
+    <div id="marketAnim" class="hidden" aria-hidden="true">
+        <div class="ma-shop">
+            <div class="ma-roof"></div>
+            <div class="ma-sign">পকেট বাজার</div>
+            <div class="ma-frame"><div class="ma-goods">🛍️🧺🥦</div><div class="ma-shutter"></div></div>
+        </div>
+        <div class="ma-walker">🚶‍♂️</div>
+        <div class="ma-text">বাজারে যাচ্ছি…</div>
+        <div class="ma-sub">দোকান খুলছে, এক মুহূর্ত!</div>
+    </div>
     <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl max-w-[90vw] text-center"></div>
 
     <!-- Top Header -->
@@ -1784,10 +1814,21 @@
                     .forEach(id => $(id).value = '');
                 toast('ক্রেতা অ্যাকাউন্ট তৈরি হয়েছে', 'success');
                 updateAccountUI();
-                switchTab('home');
+                showMarketAnimation(() => switchTab('home'));
             } catch (e) {
                 toast(fbError(e), 'error');
             }
+        }
+
+
+        function showMarketAnimation(done) {
+            const el = $('marketAnim');
+            if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { done && done(); return; }
+            el.classList.remove('hidden', 'hide');
+            // restart CSS animations
+            el.querySelectorAll('*').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
+            setTimeout(() => { el.classList.add('hide'); done && done(); }, 1900);
+            setTimeout(() => el.classList.add('hidden'), 2300);
         }
 
         async function loginCustomer() {
@@ -1800,7 +1841,7 @@
                 $('custLoginPass').value = '';
                 toast('ক্রেতা লগইন সফল', 'success');
                 updateAccountUI();
-                switchTab('home');
+                showMarketAnimation(() => switchTab('home'));
             } catch (e) {
                 showAuthError('customer', fbError(e));
             }
@@ -1815,7 +1856,7 @@
                 await (await fb()).login(email, pass, 'vendor');
                 $('vendorLoginPass').value = '';
                 toast('দোকানদার লগইন সফল', 'success');
-                switchTab('vendor_dashboard');
+                showMarketAnimation(() => switchTab('vendor_dashboard'));
             } catch (e) {
                 showAuthError('vendor', fbError(e));
             }
