@@ -301,6 +301,14 @@
                     Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন।
                 </p>
             </div>
+            <button onclick="sharePocketBazarApp()" class="w-full glass-panel p-3.5 rounded-2xl border border-pulseGold flex items-center gap-3 text-left">
+                <span class="text-2xl">📤</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-extrabold text-white">অ্যাপ শেয়ার করুন</span>
+                    <span class="block text-[11px] text-zinc-400">বন্ধুদের কাছে পকেট বাজারের লিংক পাঠান</span>
+                </span>
+                <i class="fa-solid fa-share-nodes text-pulseGold text-sm"></i>
+            </button>
             <button onclick="openMarketDirectory()" class="w-full glass-panel p-3.5 rounded-2xl border border-pulseGold flex items-center gap-3 text-left">
                 <span class="text-2xl">🏬</span>
                 <span class="min-w-0 flex-1">
@@ -2538,6 +2546,18 @@
             const text = currentQrUrl || vendorShopPath(currentQrVendor.id);
             try { await copyTextWithFallback(text); toast('দোকানের লিংক কপি হয়েছে', 'success'); }
             catch (e) { toast('লিংকটি হাতে কপি করুন: ' + text, 'error'); }
+        }
+        async function sharePocketBazarApp() {
+            const url = location.origin + location.pathname;
+            const text = '🛍️ পকেট বাজার — বাজার তো এখন পকেটেই! মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান খুলুন, অথবা ঘরে বসে বাজার করুন।';
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'পকেট বাজার — Pocket Bazar', text, url });
+                    return;
+                } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            try { await copyTextWithFallback(text + '\n' + url); toast('শেয়ার লেখা ও লিংক কপি হয়েছে', 'success'); }
+            catch (e) { toast('লিংকটি হাতে কপি করুন: ' + url, 'error'); }
         }
         async function shareVendorShop() {
             if (!currentQrVendor) return;
