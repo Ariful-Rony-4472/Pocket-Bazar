@@ -117,9 +117,10 @@ service cloud.firestore {
     // QR স্ক্যানের পর ক্রেতা যাতে দোকানের নাম দেখতে পারেন। এখানে শুধু
     // দোকানের নাম ও অবস্থা থাকে; ফোন/ইমেইল/TrxID কখনো নয়।
     match /publicShops/{uid} {
-      allow read: if resource.data.status == 'approved'
-        || isAdmin()
-        || (signedIn() && request.auth.uid == uid);
+      // দোকানের নাম ও অবস্থা (pending/approved) প্রকাশ্যে পড়া যায়, যাতে
+      // নতুন ভেন্ডর নিবন্ধন হলেই মালিককে নোটিফিকেশন জানানো যায়।
+      // এখানে ফোন/ইমেইল/TrxID থাকে না, শুধু দোকানের নাম ও অবস্থা।
+      allow read: if true;
 
       allow create: if noSecrets(request.resource.data)
         && request.resource.data.keys().hasOnly(
