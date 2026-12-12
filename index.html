@@ -10,8 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Pocket Bazar">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-    <link rel="apple-touch-icon" href="./icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./api/icon?size=192">
+    <link rel="apple-touch-icon" sizes="192x192" href="./api/icon?size=192">
     <script src="./js/qrcode.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1001,7 +1001,7 @@
             if (!deferredInstallPrompt && 'serviceWorker' in navigator) {
                 toast('ইনস্টল তৈরি হচ্ছে, এক মুহূর্ত…');
                 try { await navigator.serviceWorker.ready; } catch (e) {}
-                for (let i = 0; i < 20 && !deferredInstallPrompt; i++) {
+                for (let i = 0; i < 40 && !deferredInstallPrompt; i++) {
                     await new Promise(r => setTimeout(r, 250));
                 }
             }
