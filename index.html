@@ -1187,6 +1187,7 @@
         const catMap = Object.fromEntries(categories105.map(c => [c.id, c]));
 
         let currentLang = 'bn';
+        try { if (localStorage.getItem('pb_lang') === 'en') currentLang = 'en'; } catch (e) {}
         let selectedCategory = 'all';
         let activePortal = 'customer';
 
@@ -1415,6 +1416,7 @@
             populateCategoryDropdowns();
             updateRoleChip();
             updateAccountUI();
+            applyLanguage(currentLang);
         });
 
         function updateRoleChip() {
@@ -1483,19 +1485,343 @@
             switchTab('home');
         }
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'bn' ? 'en' : 'bn';
-            $('langBtnText').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
-            $('brandTitle').textContent = currentLang === 'bn' ? 'পকেট বাজার' : 'Pocket Bazar';
-            $('brandSub').textContent = currentLang === 'bn' ? 'মাল্টি-ভেন্ডর মার্কেটপ্লেস • ১০৫ ক্যাটাগরি' : 'Multi-Vendor Marketplace • 105 Categories';
-            $('allCatBtnText').textContent = currentLang === 'bn' ? 'সব বিভাগ দেখুন (১০৫)' : 'View All Categories (105)';
-            $('navHome').textContent = currentLang === 'bn' ? 'হোম' : 'Home';
-            $('navCat').textContent = currentLang === 'bn' ? 'ক্যাটাগরি' : 'Category';
-            $('navOrders').textContent = currentLang === 'bn' ? 'অর্ডার' : 'Orders';
-            $('navCare').textContent = currentLang === 'bn' ? 'হেল্পলাইন' : 'Helpline';
-            $('navAcc').textContent = currentLang === 'bn' ? 'অ্যাকাউন্ট' : 'Account';
+        /* ---------- বাংলা / English অনুবাদ ----------
+           আগের toggle শুধু header/nav-এর কয়েকটি লেবেল বদলাত, তাই অ্যাডমিন
+           লগইনসহ বেশিরভাগ পর্দা বাংলাতেই থেকে যেত। এখন অভিধান দিয়ে পুরো
+           দৃশ্যমান UI (লেখা, placeholder, title, aria-label) অনুবাদ হয়,
+           মূল বাংলা সংরক্ষণ থাকে বলে ফিরে গেলে হুবহু আগের মতো হয়, আর
+           MutationObserver পরে যোগ হওয়া (ড্যাশবোর্ড/কার্ট/অর্ডার) লেখাও ধরে। */
+        const I18N_EXACT = {
+            'পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস': 'Pocket Bazar — International-Standard Multi-Vendor Marketplace',
+            'পকেট বাজার': 'Pocket Bazar', 'পকেট বাজার অফিশিয়াল': 'Pocket Bazar Official',
+            'বাজারে যাচ্ছি…': 'Going to the bazaar…', 'দোকান খুলছে, এক মুহূর্ত!': 'Opening the shop, one moment!',
+            'মাল্টি-ভেন্ডর মার্কেটপ্লেস • ১০৫ ক্যাটাগরি': 'Multi-Vendor Marketplace • 105 Categories',
+            'অতিথি': 'Guest', 'কুইক মেনু': 'Quick Menu', 'সব ক্যাটাগরি': 'All Categories',
+            '১০৫টি বিভাগ': '105 categories', 'ফার্মাসিউটিক্যালস': 'Pharmaceuticals',
+            'ঔষধ ও হেলথকেয়ার': 'Medicine & Healthcare', 'আমার অর্ডার': 'My Orders',
+            'লাইভ ট্র্যাকিং': 'Live Tracking', 'কাস্টমার কেয়ার': 'Customer Care',
+            'তাৎক্ষণিক সহায়তা': 'Instant Support', 'ক্রেতা পোর্টাল': 'Customer Portal',
+            'দোকানদার পোর্টাল': 'Vendor Portal', 'অ্যাডমিন পোর্টাল': 'Admin Portal',
+            'বিক্রেতা হন / দোকান খুলুন (২০০০৳)': 'Become a Seller / Open a Shop (৳2,000)',
+            '🏪 QR থেকে সরাসরি দোকান': '🏪 Shop via QR', 'দোকান': 'Shop',
+            'আপনি এখন এই দোকানের পণ্য দেখছেন।': 'You are now viewing products from this shop.',
+            'আপনি এখন শুধু এই দোকানের সক্রিয় পণ্য দেখছেন। অ্যাপ ইনস্টল করলেও এই দোকান মনে থাকবে।': 'You are viewing only this shop’s active products. This shop will be remembered even after installing the app.',
+            'নির্বাচিত দোকান': 'Selected Shop',
+            '📍 লোকেশন দেখুন': '📍 View Location', 'সব দোকান দেখুন': 'View All Shops',
+            'অ্যাপ ডাউনলোড / ইনস্টল করুন': 'Download / Install the App',
+            'Chrome-এ উপরের': 'In Chrome, open the top', '⋮ মেনু': '⋮ menu', 'খুলে': 'and tap',
+            'অথবা': 'or', 'চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।': 'After installing, the shop saved in this browser will open again.',
+            '📱 পকেট বাজার অ্যাপ': '📱 Pocket Bazar App',
+            'ফোনে ইনস্টল করে এক ট্যাপেই বাজারে ঢুকুন।': 'Install on your phone and enter the bazaar in one tap.',
+            'ডাউনলোড করুন': 'Download', 'চাপুন।': 'Tap it.',
+            'অ্যাপ শেয়ার করুন': 'Share the App', 'বন্ধুদের কাছে পকেট বাজারের লিংক পাঠান': 'Send the Pocket Bazar link to friends',
+            'মার্কেট ডিরেক্টরি': 'Market Directory', '🏬 মার্কেট ডিরেক্টরি': '🏬 Market Directory',
+            'সারা বাংলাদেশের মার্কেটের ঠিকানা ও লোকেশন': 'Market addresses and locations across Bangladesh',
+            'জনপ্রিয় ক্যাটাগরি:': 'Popular categories:', 'সব বিভাগ দেখুন (১০৫)': 'View All Categories (105)',
+            'ক্যাটাগরি': 'Category', '✕ সব দেখুন': '✕ View All',
+            'ফার্মাসিউটিক্যালস নির্দেশিকা:': 'Pharmaceuticals notice:',
+            'প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখানো আবশ্যক। ব্যাচ ও মেয়াদ দেখে গ্রহণ করুন।': 'For prescription-only (Rx) medicine, a valid prescription must be shown at delivery. Check the batch and expiry before accepting.',
+            'ট্রেন্ডিং পণ্যসমূহ': 'Trending Products', '0টি পণ্য': '0 items',
+            'মার্কেটপ্লেসে ফিরে যান': 'Back to Marketplace', 'আপনার শপিং কার্ট': 'Your Shopping Cart',
+            'কেনাকাটা চালিয়ে যান': 'Continue Shopping', 'ডেলিভারি ঠিকানা ও জোন': 'Delivery Address & Zone',
+            'ঢাকা সিটির ভেতরে (ডেলিভারি চার্জ ৳৮০)': 'Inside Dhaka City (delivery charge ৳80)',
+            'ঢাকার বাইরে সারাদেশ (ডেলিভারি চার্জ ৳১৬০)': 'Outside Dhaka, nationwide (delivery charge ৳160)',
+            'কার্টে প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ রয়েছে। ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখাব।': 'Your cart contains prescription-only (Rx) medicine. I will show a valid prescription at delivery.',
+            '💵 ক্যাশ অন ডেলিভারি (Cash on Delivery)': '💵 Cash on Delivery',
+            'পণ্য যাচাই করে ডেলিভারি ম্যানকে ক্যাশ পরিশোধ করুন।': 'Check the product, then pay the delivery person in cash.',
+            'অর্ডার কনফার্ম করুন': 'Confirm Order', 'অভিনন্দন! আপনার অর্ডার সফল হয়েছে': 'Congratulations! Your order was successful',
+            'আপনার অর্ডারটি গৃহীত হয়েছে। দ্রুতই নিশ্চিতকরণ কল পাবেন।': 'Your order has been received. You will get a confirmation call soon.',
+            'অর্ডার আইডি:': 'Order ID:', 'পেমেন্ট:': 'Payment:', 'ক্যাশ অন ডেলিভারি': 'Cash on Delivery',
+            'স্ট্যাটাস:': 'Status:', 'অর্ডার গৃহীত (Pending)': 'Order Received (Pending)',
+            'নিশ্চিতকৃত (Confirmed)': 'Confirmed', 'প্যাকিং সম্পন্ন (Packed)': 'Packed',
+            'ডেলিভারিতে পাঠানো হয়েছে (Shipped)': 'Shipped', 'ডেলিভারি সম্পন্ন (Delivered)': 'Delivered',
+            'বাতিল (Cancelled)': 'Cancelled',
+            'হোমে ফিরে যান': 'Back to Home', 'আমার অর্ডার ও লাইভ ট্র্যাকিং': 'My Orders & Live Tracking',
+            'পকেট বাজার দোকানদার নিবন্ধন': 'Pocket Bazar Vendor Registration',
+            'আপনার দোকান বা ফার্মেসি নিবন্ধন করুন। কমিশন মাত্র ৫%, আপনার আয় ৯৫%।': 'Register your shop or pharmacy. Commission is only 5%; you earn 95%.',
+            'নিবন্ধন ফি নির্দেশনা:': 'Registration fee instructions:', 'এককালীন নিবন্ধন ফি': 'One-time registration fee',
+            '। প্রথমে বিকাশ বা নগদ—যেকোনো একটি পেমেন্ট মাধ্যম বেছে নিন, তারপর সেই নম্বরে': '. First choose bKash or Nagad, then send money to that number and',
+            'করে TrxID দিন:': 'enter the TrxID:',
+            'বিকাশ পার্সোনাল': 'bKash Personal', 'নগদ পার্সোনাল': 'Nagad Personal',
+            'বেছে নিতে ট্যাপ করুন': 'Tap to select', 'Send Money করুন এই নম্বরে:': 'Send Money to this number:',
+            'পরিমাণ:': 'Amount:', 'নম্বর কপি করুন': 'Copy Number', 'মেনু ডায়াল করুন': 'Dial Menu',
+            'ডায়াল বাটনটি শুধু সার্ভিস মেনু খুলবে; পেমেন্ট নিজে সম্পন্ন করে নিচে TrxID বসাতে হবে। অ্যাডমিন TrxID ম্যানুয়ালি যাচাই করে দোকান অনুমোদন করবেন।': 'The dial button only opens the service menu; complete the payment yourself and enter the TrxID below. The admin will verify the TrxID manually and approve the shop.',
+            'আবেদন জমা দিন': 'Submit Application',
+            'ইতিমধ্যে অনুমোদিত? দোকানদার পোর্টালে লগইন করুন →': 'Already approved? Log in to the vendor portal →',
+            'ভেন্ডর ড্যাশবোর্ড': 'Vendor Dashboard', 'কমিশন: ৫% | বিক্রেতার নিট আয়: ৯৫%': 'Commission: 5% | Vendor net earning: 95%',
+            'আমার QR': 'My QR', 'লগআউট': 'Log Out',
+            '⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — অনুমোদন পেলেই বিক্রি শুরু হবে। এর মধ্যে দোকানের প্রোফাইল ও পণ্য সাজিয়ে রাখুন।': '⏳ Your shop is awaiting approval — selling starts once approved. Meanwhile, set up your shop profile and products.',
+            'দোকানের প্রোফাইল': 'Shop Profile',
+            'দোকানের ছবি, ঠিকানা ও লোকেশন দিলে QR স্ক্যান করা ক্রেতারা সেগুলো দেখতে পাবেন।': 'Add your shop photo, address and location so customers who scan your QR can see them.',
+            'প্রোফাইল সংরক্ষণ করুন': 'Save Profile', 'ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন': 'Add a New Product by Category',
+            '💊 ফার্মাসিউটিক্যালস তথ্য': '💊 Pharmaceuticals Information', 'প্রেসক্রিপশন আবশ্যক (Rx)': 'Prescription Required (Rx)',
+            'পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)': 'Add a real product photo (optional, builds buyer trust)',
+            'ছবি বাদ দিন': 'Remove Photo', 'পণ্য পাবলিশ করুন': 'Publish Product',
+            'আপনার দোকানের পণ্যসমূহ (দাম নিয়ন্ত্রণ ও বাতিল)': 'Your Shop Products (price control & remove)',
+            'এক্সক্লুসিভ অ্যাডমিন কন্ট্রোল': 'Exclusive Admin Control', 'অ্যাডমিন সেশন সক্রিয়': 'Admin session active',
+            'দোকানদার': 'Vendors', 'ক্রেতা': 'Customers', 'পণ্য যুক্ত ও বাতিল': 'Add & Remove Products',
+            'অর্ডার': 'Orders', 'সিকিউরিটি লগ': 'Security Log',
+            'দোকানদার অ্যাকাউন্ট অনুমোদন ও নিয়ন্ত্রণ': 'Vendor Account Approval & Control',
+            'ক্রেতা অ্যাকাউন্ট নিয়ন্ত্রণ': 'Customer Account Control',
+            'অ্যাডমিন থেকে যেকোনো ক্যাটাগরিতে পণ্য যুক্ত করুন': 'Add a Product to Any Category (Admin)',
+            'অ্যাডমিন পণ্য পাবলিশ করুন': 'Publish Admin Product',
+            'নমুনা পণ্য যোগ করুন (তালিকা খালি থাকলে)': 'Add Sample Products (if the list is empty)',
+            'মার্কেটপ্লেসের সকল পণ্য (দাম পরিবর্তন, বাতিল ও পুনর্বহাল)': 'All Marketplace Products (change price, remove & restore)',
+            'সকল অর্ডার ও ডেলিভারি স্ট্যাটাস': 'All Orders & Delivery Status',
+            'সিকিউরিটি অডিট লগ (সর্বশেষ ১০০টি ইভেন্ট)': 'Security Audit Log (latest 100 events)',
+            'নাম': 'Name', 'পরিচয়': 'Identity', 'সক্রিয়': 'Active',
+            'সংরক্ষিত ডেলিভারি ঠিকানা': 'Saved Delivery Address', 'ঠিকানা সংরক্ষণ করুন': 'Save Address',
+            'অর্ডারের সময় এই ঠিকানা নিজে থেকেই বসে যাবে।': 'This address will be filled in automatically when you order.',
+            '🏠 হোমপেজে যান': '🏠 Go to Homepage', 'ড্যাশবোর্ডে যান': 'Go to Dashboard', 'লগআউট করুন': 'Log Out',
+            'আলাদা অ্যাকাউন্ট পোর্টাল নির্বাচন করুন': 'Choose Your Account Portal',
+            'প্রতিটি পোর্টালের ডেটা, অনুমতি ও সেশন সম্পূর্ণ পৃথক।': 'Each portal has completely separate data, permissions and sessions.',
+            '🛒 ক্রেতা': '🛒 Customer', '🏪 দোকানদার': '🏪 Vendor', '🛡️ অ্যাডমিন': '🛡️ Admin',
+            'ক্রেতা লগইন': 'Customer Login', 'নতুন ক্রেতা সাইন আপ': 'New Customer Sign Up',
+            'ক্রেতা হিসেবে লগইন করুন': 'Log In as Customer', 'ক্রেতা অ্যাকাউন্ট তৈরি করুন': 'Create Customer Account',
+            'অনুমোদনের অপেক্ষায় থাকা দোকানদারও লগইন করে প্রোফাইল ও পণ্য সাজিয়ে রাখতে পারবেন।': 'Vendors awaiting approval can also log in and set up their profile and products.',
+            'দোকানদার ড্যাশবোর্ডে প্রবেশ করুন': 'Enter Vendor Dashboard',
+            'নতুন দোকান নিবন্ধন করুন →': 'Register a New Shop →',
+            'অ্যাডমিন লগইন Firebase Authentication দিয়ে হয়। নির্ধারিত অ্যাডমিন ইমেইলটি verified হলেই অ্যাডমিন প্যানেল খুলবে।': 'Admin login uses Firebase Authentication. The admin panel opens only when the designated admin email is verified.',
+            'অ্যাডমিন প্যানেলে প্রবেশ করুন': 'Enter Admin Panel',
+            'প্রথমবার: অ্যাডমিন অ্যাকাউন্ট তৈরি ও ইমেইল যাচাই': 'First time: create the admin account & verify email',
+            'নির্ধারিত অ্যাডমিন ইমেইল ও শক্তিশালী পাসওয়ার্ড দিন। Firebase থেকে verification ইমেইল যাবে; লিংকে ক্লিক করার পর উপরে লগইন করুন।': 'Enter the designated admin email and a strong password. Firebase will send a verification email; click the link, then log in above.',
+            'অ্যাডমিন অ্যাকাউন্ট তৈরি / যাচাই ইমেইল পাঠান': 'Create Admin Account / Send Verification Email',
+            'সকল ক্যাটাগরি': 'All Categories', 'হোম': 'Home', 'হেল্পলাইন': 'Helpline', 'অ্যাকাউন্ট': 'Account',
+            '১০৫টি ক্যাটাগরি (ফার্মাসিউটিক্যালস সহ)': '105 Categories (including Pharmaceuticals)',
+            'দোকানদার নিজস্ব QR কোড': 'Vendor’s Own QR Code', 'দোকানের নাম': 'Shop Name',
+            'স্ক্যান করলে ক্রেতা সরাসরি এই দোকানে ঢুকবেন': 'Scanning takes customers straight to this shop',
+            'সতর্কতা: QR ব্যবহারের জন্য ওয়েবসাইটটি লাইভ ডোমেইনে (https) থাকতে হবে। লাইভ সাইট থেকে QR আবার ডাউনলোড করে ছাপান।': 'Warning: the website must be on a live domain (https) to use the QR. Download the QR again from the live site before printing.',
+            'ক্রেতা স্ক্যান করলে এই দোকানের পেজ খুলবে এবং অ্যাপ ইনস্টলের অপশন দেখা যাবে।': 'When a customer scans, this shop’s page opens with an app-install option.',
+            'QR ডাউনলোড': 'Download QR', 'শেয়ার করুন': 'Share', 'লিংক কপি': 'Copy Link', 'বন্ধ করুন': 'Close',
+            'পকেট বাজার কাস্টমার কেয়ার': 'Pocket Bazar Customer Care', 'অনলাইনে আছেন': 'Online',
+            'হোয়াটসঅ্যাপ: +88 01328-446610': 'WhatsApp: +88 01328-446610',
+            'পণ্য, জেনেরিক নাম বা দোকান খুঁজুন...': 'Search products, generic names or shops...',
+            'আপনার পূর্ণ নাম *': 'Your Full Name *', 'মোবাইল নম্বর (01XXXXXXXXX) *': 'Mobile Number (01XXXXXXXXX) *',
+            'বাসা/রোড নং এবং এলাকার নাম *': 'House/Road No. and Area Name *',
+            'বাসা/রোড নং এবং এলাকার নাম': 'House/Road No. and Area Name',
+            'জেলা / শহরের নাম *': 'District / City Name *',
+            'প্রতিষ্ঠান / দোকান / ফার্মেসির নাম *': 'Business / Shop / Pharmacy Name *',
+            'মালিকের নাম *': 'Owner’s Name *', 'দোকানদারের ইমেইল *': 'Vendor Email *',
+            'পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *': 'Password (8+ characters, letters & numbers) *',
+            'পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *': 'Choose a payment method and enter the TrxID (6–20 letters/numbers) *',
+            'ড্রাগ লাইসেন্স নং (ফার্মাসিউটিক্যালস বিক্রির জন্য ঐচ্ছিক)': 'Drug Licence No. (optional, for selling pharmaceuticals)',
+            'দোকানের পূর্ণ ঠিকানা *': 'Full Shop Address *',
+            'দোকানের ঠিকানা (ক্রেতারা দেখতে পাবেন)': 'Shop Address (customers will see this)',
+            'এলাকা (যেমন: যাত্রাবাড়ী, ঢাকা)': 'Area (e.g. Jatrabari, Dhaka)',
+            'Google Maps লিংক (https://maps.app.goo.gl/...)': 'Google Maps Link (https://maps.app.goo.gl/...)',
+            'পণ্যের নাম *': 'Product Name *', 'মূল্য (৳) *': 'Price (৳) *', 'পূর্বের মূল্য': 'Previous Price',
+            'স্টক': 'Stock', 'জেনেরিক নাম (যেমন: Paracetamol)': 'Generic Name (e.g. Paracetamol)',
+            'মাত্রা (যেমন: 500mg)': 'Strength (e.g. 500mg)', 'প্রস্তুতকারক কোম্পানি': 'Manufacturer Company',
+            'পণ্যের ছবি': 'Product Photo', 'দোকানের ছবি': 'Shop Photo',
+            'ইমোজি (যেমন: 💊, 👗, 📱)': 'Emoji (e.g. 💊, 👗, 📱)', 'ইমোজি (যেমন: 💊, ⌚, 💻)': 'Emoji (e.g. 💊, ⌚, 💻)',
+            'পণ্যের বিস্তারিত বিবরণ...': 'Detailed product description...', 'জেনেরিক নাম': 'Generic Name',
+            'ক্রেতার ইমেইল *': 'Customer Email *', 'পাসওয়ার্ড *': 'Password *', 'আপনার ইমেইল *': 'Your Email *',
+            'অ্যাডমিন ইমেইল *': 'Admin Email *', 'অ্যাডমিন পাসওয়ার্ড *': 'Admin Password *',
+            'নির্ধারিত অ্যাডমিন ইমেইল *': 'Designated Admin Email *',
+            'পাসওয়ার্ড (১০+ অক্ষর, বড়/ছোট অক্ষর, সংখ্যা, চিহ্ন) *': 'Password (10+ characters, upper/lower case, number, symbol) *',
+            'লগইন পেজে ক্যাটাগরি খুঁজুন...': 'Search categories on the login page...',
+            'ক্যাটাগরি খুঁজুন (যেমন: ফার্মাসিউটিক্যালস, ঔষধ, কুর্তি)...': 'Search categories (e.g. pharmaceuticals, medicine, kurti)...',
+            'মার্কেট, এলাকা বা পণ্য খুঁজুন (যেমন: ইসলামপুর, পাইকারি কাপড়)...': 'Search markets, areas or products (e.g. Islampur, wholesale clothing)...',
+            'আপনার বার্তা লিখুন...': 'Write your message...', 'পরিমাণ কমান': 'Decrease quantity', 'পরিমাণ বাড়ান': 'Increase quantity',
+            'পাসওয়ার্ড দেখুন/লুকান': 'Show/hide password',
+            'জেনেরিক:': 'Generic:', 'প্রস্তুতকারক:': 'Manufacturer:', 'মেয়াদ:': 'Expiry:', 'প্রেসক্রিপশন:': 'Prescription:',
+            'আবশ্যক (Rx)': 'Required (Rx)', 'প্রয়োজন নেই (OTC)': 'Not required (OTC)',
+            'যাচাইকৃত পণ্য।': 'Verified product.', 'কার্টে যুক্ত করুন': 'Add to Cart',
+            'আপনার কার্ট খালি রয়েছে।': 'Your cart is empty.', 'সাবটোটাল:': 'Subtotal:',
+            'ডেলিভারি চার্জ:': 'Delivery Charge:', 'সর্বমোট বিল:': 'Total Bill:', 'সর্বমোট:': 'Total:',
+            'নিজের অর্ডার দেখতে ক্রেতা পোর্টালে লগইন করুন।': 'Log in to the customer portal to see your orders.',
+            'কোনো অর্ডার পাওয়া যায়নি।': 'No orders found.', 'কোনো অর্ডার নেই।': 'No orders.',
+            'ঠিকানা:': 'Address:', 'মোট বিক্রি': 'Total Sales', 'কোম্পানির কমিশন (৫%)': 'Company Commission (5%)',
+            'আপনার নিট আয় (৯৫%)': 'Your Net Earning (95%)', 'এখনো কোনো পণ্য যোগ করা হয়নি।': 'No products added yet.',
+            'সাজানো পণ্য': 'Prepared Products', 'সক্রিয় পণ্য': 'Active Products',
+            '⏳ অনুমোদনের অপেক্ষায়': '⏳ Awaiting Approval', 'বন্ধ': 'Off', 'বাতিল': 'Remove', 'দাম আপডেট': 'Update Price',
+            'কোনো দোকানদার আবেদন নেই।': 'No vendor applications.', 'মালিক:': 'Owner:', 'ইমেইল:': 'Email:',
+            'উল্লেখ নেই': 'Not mentioned', 'অনুমোদন করুন': 'Approve', 'সাময়িক বন্ধ': 'Suspend',
+            'QR কোড': 'QR Code', 'ডিলিট': 'Delete', 'কোনো নিবন্ধিত ক্রেতা নেই।': 'No registered customers.',
+            'চালু': 'Active', 'মোবাইল:': 'Mobile:', 'চালু করুন': 'Activate', 'দাম': 'Price', 'পুনর্বহাল': 'Restore',
+            '💰 কোম্পানির মোট কমিশন (৫%)': '💰 Total Company Commission (5%)',
+            'ডেলিভারি সম্পন্ন অর্ডার থেকে নিশ্চিত কমিশন': 'Confirmed commission from delivered orders',
+            'ক্রেতা:': 'Customer:', 'কোনো লগ নেই।': 'No logs.',
+            'সব': 'All', 'ঢাকা': 'Dhaka', 'নারায়ণগঞ্জ': 'Narayanganj', 'চট্টগ্রাম': 'Chattogram',
+            'খুলনা': 'Khulna', 'সিলেট': 'Sylhet', 'রাজশাহী': 'Rajshahi', 'বরিশাল': 'Barishal',
+            'রংপুর': 'Rangpur', 'ময়মনসিংহ': 'Mymensingh', 'কুমিল্লা': 'Cumilla',
+            'কোনো মার্কেট পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।': 'No market found. Try another name.',
+            'বিখ্যাত:': 'Known for:',
+            'ফার্মা': 'Pharma', 'জরুরি': 'Essential', 'জনপ্রিয়': 'Popular', 'অফার': 'Offer', 'সেরা বিক্রেতা': 'Best Seller',
+            'এই ক্যাটাগরিতে এখনো কোনো সক্রিয় পণ্য নেই।': 'No active products in this category yet.',
+            'এই দোকানে এখনো কোনো সক্রিয় পণ্য নেই।': 'This shop has no active products yet.',
+            'অর্ডার করুন': 'Order Now', 'এখনই কিনুন': 'Buy Now', 'বিস্তারিত দেখুন': 'View Details',
+            'এই দোকানে এখনো কোনো সক্রিয় পণ্য নেই। দোকান অনুমোদিত হয়ে পণ্য যোগ করলে এখানে দেখা যাবে।': 'This shop has no active products yet. They will appear here once the shop is approved and adds products.',
+            'কোনো পণ্য পাওয়া যায়নি — অন্য নামে খুঁজুন': 'No products found — try another name',
+            'এই ক্যাটাগরিতে এখনো কোনো পণ্য নেই। উপরের ✕ সব দেখুন চাপলে সব পণ্য দেখা যাবে।': 'No products in this category yet. Tap ✕ View All above to see everything.',
+            'এখনো কোনো পণ্য নেই।': 'No products yet.',
+            'অ্যাডমিন অ্যাকাউন্ট': 'Admin Account', 'ক্রেতা অ্যাকাউন্ট': 'Customer Account',
+            'দোকানদার অ্যাকাউন্ট': 'Vendor Account', 'দোকানদার অ্যাকাউন্ট — অনুমোদনের অপেক্ষায়': 'Vendor Account — Awaiting Approval',
+            'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'দোকানদার ড্যাশবোর্ডে যান': 'Go to Vendor Dashboard',
+            'আমার দোকান': 'My Shop', 'অফিশিয়াল': 'Official', 'পেন্ডিং': 'Pending', 'নতুন': 'New',
+            'অ্যাডমিনিস্ট্রেটর': 'Administrator', 'অ্যাডমিন সক্রিয়': 'Admin Active',
+            'স্বাগতম! পকেট বাজার কাস্টমার কেয়ারে আপনার প্রশ্ন লিখুন।': 'Welcome! Write your question to Pocket Bazar Customer Care.',
+            'আপনার বার্তাটি গৃহীত হয়েছে। আমাদের প্রতিনিধি দ্রুত যোগাযোগ করবেন।': 'Your message has been received. Our representative will contact you soon.'
+        };
+        // বাক্যাংশ: গতিশীল লেখার (যেমন "মালিক: নাম", "স্টক: ১২") ভেতরের অংশ।
+        const I18N_PHRASES = [
+            ['পকেট বাজার অফিশিয়াল', 'Pocket Bazar Official'], ['পকেট বাজার', 'Pocket Bazar'],
+            ['ক্যাটাগরি:', 'Category:'], ['অর্ডার আইডি:', 'Order ID:'], ['পণ্যের দাম:', 'Product price:'],
+            ['কমিশন ৫%:', 'Commission 5%:'], ['দোকানদারের পাওনা:', 'Vendor payable:'],
+            ['মালিক:', 'Owner:'], ['ইমেইল:', 'Email:'], ['মোবাইল:', 'Mobile:'], ['ক্রেতা:', 'Customer:'],
+            ['ঠিকানা:', 'Address:'], ['স্ট্যাটাস:', 'Status:'], ['স্টক:', 'Stock:'], ['ফি:', 'Fee:'],
+            ['জেনেরিক:', 'Generic:'], ['প্রস্তুতকারক:', 'Manufacturer:'], ['মেয়াদ:', 'Expiry:'],
+            ['প্রেসক্রিপশন:', 'Prescription:'], ['সাবটোটাল:', 'Subtotal:'], ['ডেলিভারি চার্জ:', 'Delivery charge:'],
+            ['সর্বমোট বিল:', 'Total bill:'], ['সর্বমোট:', 'Total:'], ['বিখ্যাত:', 'Known for:'],
+            ['টি পণ্য', 'items'], ['টি বিভাগ', 'categories'],
+            ['বেছে নিন।', 'Select it.'], ['নম্বর দিন:', 'Enter the number:'], ['পরিমাণ দিন:', 'Enter the amount:'],
+            ['টাকা।', 'Taka.'], ['ডায়াল করুন', 'Dial'], ['অ্যাপ খুলুন অথবা', 'Open the app or'],
+            ['পিন দিয়ে পেমেন্ট নিশ্চিত করুন।', 'PIN to confirm the payment.'],
+            ['সফল হলে SMS/অ্যাপ থেকে', 'If successful, from the SMS/app'],
+            ['কপি করে নিচের ঘরে বসান।', 'copy it and enter it in the box below.'],
+            ['কমিশন: ৫% | বিক্রেতার আয়: ৯৫%', 'Commission: 5% | Vendor earning: 95%'], ['অনুমোদনের অপেক্ষায়', 'Awaiting approval'],
+            ['পুরান ঢাকা', 'Old Dhaka'], ['ঢাকা', 'Dhaka'], ['নারায়ণগঞ্জ', 'Narayanganj'],
+            ['চট্টগ্রাম', 'Chattogram'], ['খুলনা', 'Khulna'], ['সিলেট', 'Sylhet'], ['রাজশাহী', 'Rajshahi'],
+            ['বরিশাল', 'Barishal'], ['রংপুর', 'Rangpur'], ['ময়মনসিংহ', 'Mymensingh'], ['কুমিল্লা', 'Cumilla'],
+            ['পাইকারি', 'Wholesale'], ['খুচরা', 'Retail'], ['নিত্যপণ্য', 'daily essentials'],
+            ['কাঁচাবাজার', 'fresh market'], ['বাজার', 'Bazaar'], ['মার্কেট', 'Market'],
+            ['দোকানদার', 'Vendor'], ['ক্রেতা', 'Customer'], ['অ্যাডমিন', 'Admin'],
+            ['ক্যাশ অন ডেলিভারি', 'Cash on Delivery'], ['বিকাশ পার্সোনাল', 'bKash Personal'],
+            ['নগদ পার্সোনাল', 'Nagad Personal'], ['কমিশন', 'Commission']
+        ].sort((a, b) => b[0].length - a[0].length);
+        const i18nTextOriginal = new WeakMap();
+        const i18nTextShown = new WeakMap();
+        const i18nAttrOriginal = new WeakMap();
+        const i18nAttrShown = new WeakMap();
+        let i18nObserver = null;
+        let i18nApplying = false;
+        const I18N_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+        function i18nTranslateString(value) {
+            if (!/[\u0980-\u09FF]/.test(value)) return value;
+            const trimmed = value.trim();
+            let out;
+            if (Object.prototype.hasOwnProperty.call(I18N_EXACT, trimmed)) {
+                out = value.replace(trimmed, I18N_EXACT[trimmed]);
+            } else {
+                out = value;
+                for (const [bn, en] of I18N_PHRASES) {
+                    if (out.includes(bn)) out = out.split(bn).join(en);
+                }
+            }
+            return out.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+        }
+        function i18nSkipped(node) {
+            const el = node.nodeType === 1 ? node : node.parentElement;
+            return !el || !!el.closest('script, style, #chatMessages, #langBtnText');
+        }
+        function i18nTranslateTextNode(node) {
+            if (i18nSkipped(node)) return;
+            if (!i18nTextOriginal.has(node)) i18nTextOriginal.set(node, node.nodeValue);
+            const shown = i18nTranslateString(i18nTextOriginal.get(node));
+            i18nTextShown.set(node, shown);
+            if (node.nodeValue !== shown) node.nodeValue = shown;
+        }
+        function i18nTranslateElementAttrs(el) {
+            if (i18nSkipped(el)) return;
+            let originals = i18nAttrOriginal.get(el);
+            let shownMap = i18nAttrShown.get(el);
+            if (!originals) { originals = {}; shownMap = {}; i18nAttrOriginal.set(el, originals); i18nAttrShown.set(el, shownMap); }
+            for (const attr of I18N_ATTRS) {
+                if (!el.hasAttribute(attr)) continue;
+                if (!(attr in originals)) originals[attr] = el.getAttribute(attr);
+                const shown = i18nTranslateString(originals[attr]);
+                shownMap[attr] = shown;
+                if (el.getAttribute(attr) !== shown) el.setAttribute(attr, shown);
+            }
+        }
+        function i18nWalk(root, fn) {
+            if (!root) return;
+            if (root.nodeType === 3) { fn(root); return; }
+            if (root.nodeType !== 1 && root.nodeType !== 9) return;
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(fn);
+            if (root.nodeType === 1) i18nTranslateElementAttrs(root);
+            root.querySelectorAll?.('*').forEach(i18nTranslateElementAttrs);
+        }
+        function i18nRestore(root) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(node => {
+                if (i18nTextOriginal.has(node) && node.nodeValue !== i18nTextOriginal.get(node)) {
+                    node.nodeValue = i18nTextOriginal.get(node);
+                }
+            });
+            root.querySelectorAll?.('*').forEach(el => {
+                const originals = i18nAttrOriginal.get(el);
+                if (!originals) return;
+                for (const attr of Object.keys(originals)) {
+                    if (el.getAttribute(attr) !== originals[attr]) el.setAttribute(attr, originals[attr]);
+                }
+            });
+        }
+        function i18nStartObserver() {
+            if (i18nObserver || typeof MutationObserver === 'undefined') return;
+            i18nObserver = new MutationObserver(mutations => {
+                if (i18nApplying || currentLang !== 'en') return;
+                i18nApplying = true;
+                try {
+                    for (const m of mutations) {
+                        if (m.type === 'childList') {
+                            m.addedNodes.forEach(n => i18nWalk(n, i18nTranslateTextNode));
+                        } else if (m.type === 'characterData') {
+                            // অ্যাপ নিজে নতুন বাংলা লেখা বসালে সেটাই নতুন মূল ধরে অনুবাদ।
+                            if (m.target.nodeValue !== i18nTextShown.get(m.target)) {
+                                i18nTextOriginal.set(m.target, m.target.nodeValue);
+                            }
+                            i18nTranslateTextNode(m.target);
+                        } else if (m.type === 'attributes') {
+                            const el = m.target;
+                            const shownMap = i18nAttrShown.get(el) || {};
+                            if (el.getAttribute(m.attributeName) !== shownMap[m.attributeName]) {
+                                let originals = i18nAttrOriginal.get(el);
+                                if (!originals) { originals = {}; i18nAttrOriginal.set(el, originals); }
+                                originals[m.attributeName] = el.getAttribute(m.attributeName);
+                            }
+                            i18nTranslateElementAttrs(el);
+                        }
+                    }
+                } finally { i18nApplying = false; }
+            });
+            i18nObserver.observe(document.body, {
+                childList: true, subtree: true, characterData: true,
+                attributes: true, attributeFilter: I18N_ATTRS
+            });
+        }
+        function applyLanguage(lang) {
+            currentLang = lang === 'en' ? 'en' : 'bn';
+            try { localStorage.setItem('pb_lang', currentLang); } catch (e) {}
+            document.documentElement.lang = currentLang;
+            document.title = i18nTranslateString('পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস');
+            if (currentLang === 'bn') document.title = 'পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস';
+            const btn = $('langBtnText');
+            if (btn) btn.textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+            i18nApplying = true;
+            try {
+                if (currentLang === 'en') i18nWalk(document.body, i18nTranslateTextNode);
+                else i18nRestore(document.body);
+            } finally { i18nApplying = false; }
+            if (currentLang === 'en') i18nStartObserver();
             renderHomeCategories();
             renderProducts();
+            if (typeof renderLoginAllCategories === 'function') renderLoginAllCategories();
+            if (typeof populateCategoryDropdowns === 'function') populateCategoryDropdowns();
+            // রি-রেন্ডারের পর নতুন লেখাগুলোও অনুবাদ/পুনরুদ্ধার নিশ্চিত করি।
+            i18nApplying = true;
+            try {
+                if (currentLang === 'en') i18nWalk(document.body, i18nTranslateTextNode);
+                else i18nRestore(document.body);
+            } finally { i18nApplying = false; }
+        }
+        function toggleLanguage() {
+            applyLanguage(currentLang === 'bn' ? 'en' : 'bn');
         }
 
         function formatPrice(amount) {
@@ -1710,7 +2036,7 @@
                 <div class="space-y-2">
                     <div class="text-xs text-zinc-400 flex flex-wrap items-center gap-2">
                         <span><i class="fa-solid fa-store text-accentRed"></i> <strong class="text-white">${esc(p.vendor || 'পকেট বাজার')}</strong></span>
-                        <span>• ${esc(cat ? cat.bn : p.categoryId)}</span>
+                        <span>• ${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : p.categoryId)}</span>
                     </div>
                     <h1 class="text-lg font-bold text-white">${esc(p.name)}</h1>
                     <div class="flex items-center gap-3">
@@ -2265,7 +2591,7 @@
                             <span class="text-2xl">${esc(item.emoji || '📦')}</span>
                             <div>
                                 <h4 class="font-bold text-white">${esc(item.name)}</h4>
-                                <div class="text-[10px] text-zinc-400">${esc(cat ? cat.bn : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong>${item.status === 'pending' ? ' • <span class="text-amber-400 font-bold">⏳ অনুমোদনের অপেক্ষায়</span>' : item.status === 'inactive' ? ' • <span class="text-zinc-500 font-bold">বন্ধ</span>' : ''}</div>
+                                <div class="text-[10px] text-zinc-400">${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong>${item.status === 'pending' ? ' • <span class="text-amber-400 font-bold">⏳ অনুমোদনের অপেক্ষায়</span>' : item.status === 'inactive' ? ' • <span class="text-zinc-500 font-bold">বন্ধ</span>' : ''}</div>
                             </div>
                         </div>
                         <button class="cancel-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-red-400 text-[11px] font-bold">বাতিল</button>
@@ -2385,14 +2711,16 @@
             ['vpCategory', 'apCategory'].forEach(selectId => {
                 const select = $(selectId);
                 if (!select) return;
+                const previousValue = select.value;
                 select.innerHTML = '';
                 categories105.forEach(c => {
                     if (c.id === 'all') return;
                     const opt = document.createElement('option');
                     opt.value = c.id;
-                    opt.textContent = `${c.emoji} ${c.bn}`;
+                    opt.textContent = `${c.emoji} ${currentLang === 'bn' ? c.bn : c.en}`;
                     select.appendChild(opt);
                 });
+                if (previousValue) select.value = previousValue;
                 togglePharmaFields(selectId.slice(0, 2));
             });
         }
@@ -2821,7 +3149,7 @@
                             <span class="text-2xl">${esc(item.emoji || '📦')}</span>
                             <div class="min-w-0">
                                 <h4 class="font-bold text-white truncate">${esc(item.name)}</h4>
-                                <div class="text-[10px] text-zinc-400">${esc(item.vendor || 'পকেট বাজার')} • ${esc(cat ? cat.bn : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong></div>
+                                <div class="text-[10px] text-zinc-400">${esc(item.vendor || 'পকেট বাজার')} • ${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong></div>
                             </div>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cancelled ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">${cancelled ? 'বাতিল' : 'চালু'}</span>
