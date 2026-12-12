@@ -716,12 +716,13 @@
                     <p id="vDashMeta" class="text-[11px] text-zinc-400">কমিশন: ৫% | বিক্রেতার নিট আয়: ৯৫%</p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button onclick="switchTab('home')" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-bold text-white">🏠 হোমপেজ ঘুরে দেখুন</button>
                     <button onclick="openCurrentVendorQr()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-pulseGold text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-qrcode text-darkRed"></i> <span>আমার QR</span></button>
                     <button onclick="logoutSession()" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-xs text-zinc-300 hover:text-white">লগআউট</button>
                 </div>
             </div>
 
-            <div id="vPendingBanner" class="hidden glass-panel p-3.5 rounded-2xl border border-amber-500/50 text-[12px] leading-relaxed text-amber-200">⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন।</div>
+            <div id="vPendingBanner" class="hidden glass-panel p-3.5 rounded-2xl border border-amber-500/50 text-[12px] leading-relaxed text-amber-200">⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন, আর হোমপেজে পুরো প্ল্যাটফর্ম ঘুরে দেখুন।</div>
 
             <div id="vStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
 
@@ -1685,7 +1686,8 @@
             'ইতিমধ্যে অনুমোদিত? দোকানদার পোর্টালে লগইন করুন →': 'Already approved? Log in to the vendor portal →',
             'ভেন্ডর ড্যাশবোর্ড': 'Vendor Dashboard', 'কমিশন: ৫% | বিক্রেতার নিট আয়: ৯৫%': 'Commission: 5% | Vendor net earning: 95%',
             'আমার QR': 'My QR', 'লগআউট': 'Log Out',
-            '⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন।': '⏳ Your shop is awaiting approval — you can add products after payment verification and admin approval. Meanwhile, set up your shop profile.',
+            '⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন, আর হোমপেজে পুরো প্ল্যাটফর্ম ঘুরে দেখুন।': '⏳ Your shop is awaiting approval — you can add products after payment verification and admin approval. Meanwhile, set up your shop profile and browse the whole platform from the homepage.',
+            '🏠 হোমপেজ ঘুরে দেখুন': '🏠 Browse Homepage',
             'পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।': 'You can add products after payment verification and admin approval.',
             'নিবন্ধনের পেমেন্টের TrxID যাচাই করে অ্যাডমিন দোকান অনুমোদন করলেই পণ্য যোগ করার অপশন খুলবে।': 'Product adding will unlock once the admin verifies your registration payment TrxID and approves the shop.',
             'দোকানের প্রোফাইল': 'Shop Profile',
