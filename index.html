@@ -301,6 +301,14 @@
                     Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন।
                 </p>
             </div>
+            <button onclick="openMarketDirectory()" class="w-full glass-panel p-3.5 rounded-2xl border border-pulseGold flex items-center gap-3 text-left">
+                <span class="text-2xl">🏬</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-extrabold text-white">মার্কেট ডিরেক্টরি</span>
+                    <span class="block text-[11px] text-zinc-400">সারা বাংলাদেশের মার্কেটের ঠিকানা ও লোকেশন</span>
+                </span>
+                <i class="fa-solid fa-chevron-right text-pulseGold text-sm"></i>
+            </button>
             <div class="glass-panel p-3.5 rounded-2xl space-y-3">
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-zinc-400 text-sm"></i>
@@ -740,6 +748,21 @@
     </div>
 
     
+    <!-- MARKET DIRECTORY MODAL -->
+    <div id="marketDirectoryModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg max-h-[88vh] rounded-2xl flex flex-col border border-zinc-700 shadow-2xl">
+            <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">🏬 মার্কেট ডিরেক্টরি</h3>
+                <button onclick="closeMarketDirectory()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-3 border-b border-zinc-800 space-y-2.5">
+                <input type="text" id="marketSearchInput" oninput="renderMarketDirectory()" placeholder="মার্কেট, এলাকা বা পণ্য খুঁজুন (যেমন: ইসলামপুর, পাইকারি কাপড়)..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div id="marketRegionChips" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
+            </div>
+            <div id="marketDirectoryList" class="p-3 space-y-2.5 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
     <!-- VENDOR QR CODE MODAL -->
     <div id="vendorQrModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-sm rounded-2xl p-5 border border-zinc-700 shadow-2xl space-y-4 text-center">
@@ -2614,6 +2637,128 @@
             wrap.appendChild(bubble);
             chatBox.appendChild(wrap);
             chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        /* ---------- মার্কেট ডিরেক্টরি (স্থির তালিকা) ---------- */
+        const MARKET_REGIONS = ['সব', 'ঢাকা', 'নারায়ণগঞ্জ', 'চট্টগ্রাম', 'খুলনা', 'সিলেট', 'রাজশাহী', 'বরিশাল', 'রংপুর', 'ময়মনসিংহ', 'কুমিল্লা'];
+        const MARKETS = [
+            { n: 'জুরাইন বাজার', r: 'ঢাকা', a: 'জুরাইন, ঢাকা', f: 'নিত্যপণ্য, কাঁচাবাজার ও খুচরা দোকান' },
+            { n: 'পোস্তগোলা বাজার', r: 'ঢাকা', a: 'পোস্তগোলা, ঢাকা', f: 'পাইকারি ও খুচরা নিত্যপণ্য' },
+            { n: 'পাগলা বাজার', r: 'নারায়ণগঞ্জ', a: 'পাগলা, ফতুল্লা, নারায়ণগঞ্জ', f: 'নিত্যপণ্য ও খুচরা বাজার' },
+            { n: 'ফতুল্লা বাজার', r: 'নারায়ণগঞ্জ', a: 'ফতুল্লা, নারায়ণগঞ্জ', f: 'কাঁচাবাজার ও নিত্যপণ্য' },
+            { n: 'টানবাজার', r: 'নারায়ণগঞ্জ', a: 'টানবাজার, নারায়ণগঞ্জ সদর', f: 'পাইকারি হোসিয়ারি ও কাপড়' },
+            { n: 'ডেমরা বাজার', r: 'ঢাকা', a: 'ডেমরা, ঢাকা', f: 'কাঁচাবাজার ও নিত্যপণ্য' },
+            { n: 'শনির আখড়া বাজার', r: 'ঢাকা', a: 'শনির আখড়া, যাত্রাবাড়ী, ঢাকা', f: 'খুচরা দোকান ও নিত্যপণ্য' },
+            { n: 'যাত্রাবাড়ী বাজার', r: 'ঢাকা', a: 'যাত্রাবাড়ী, ঢাকা', f: 'পাইকারি কাঁচাবাজার ও মাছ' },
+            { n: 'গুলিস্তান মার্কেট', r: 'ঢাকা', a: 'গুলিস্তান, ঢাকা', f: 'খুচরা কাপড়, জুতা ও নিত্যপণ্য' },
+            { n: 'ইসলামপুর মার্কেট', r: 'ঢাকা', a: 'ইসলামপুর, পুরান ঢাকা', f: 'পাইকারি কাপড়ের সবচেয়ে বড় বাজার' },
+            { n: 'সদরঘাট মার্কেট', r: 'ঢাকা', a: 'সদরঘাট, পুরান ঢাকা', f: 'পাইকারি নিত্যপণ্য ও লঞ্চঘাট এলাকা' },
+            { n: 'মিটফোর্ড মার্কেট', r: 'ঢাকা', a: 'মিটফোর্ড, পুরান ঢাকা', f: 'পাইকারি ঔষধ ও সার্জিক্যাল পণ্য' },
+            { n: 'চকবাজার', r: 'ঢাকা', a: 'চকবাজার, পুরান ঢাকা', f: 'পাইকারি প্লাস্টিক, খেলনা ও নিত্যপণ্য' },
+            { n: 'লালবাগ বাজার', r: 'ঢাকা', a: 'লালবাগ, ঢাকা', f: 'কাঁচাবাজার ও খুচরা দোকান' },
+            { n: 'ঢাকা নিউ মার্কেট', r: 'ঢাকা', a: 'নিউ মার্কেট, ঢাকা', f: 'কাপড়, জুতা, বই ও খুচরা কেনাকাটা' },
+            { n: 'বসুন্ধরা সিটি', r: 'ঢাকা', a: 'পান্থপথ, ঢাকা', f: 'ব্র্যান্ডের দোকান ও আধুনিক শপিং মল' },
+            { n: 'যমুনা ফিউচার পার্ক', r: 'ঢাকা', a: 'কুড়িল, ঢাকা', f: 'বড় শপিং মল ও ব্র্যান্ড আউটলেট' },
+            { n: 'মিরপুর ১০ মার্কেট', r: 'ঢাকা', a: 'মিরপুর ১০, ঢাকা', f: 'খুচরা কাপড় ও নিত্যপণ্য' },
+            { n: 'উত্তরা রাজলক্ষ্মী মার্কেট', r: 'ঢাকা', a: 'উত্তরা, ঢাকা', f: 'খুচরা কেনাকাটা ও ব্র্যান্ড দোকান' },
+            { n: 'বনানী মার্কেট', r: 'ঢাকা', a: 'বনানী, ঢাকা', f: 'ব্র্যান্ড আউটলেট ও রেস্তোরাঁ' },
+            { n: 'ধানমন্ডি হকার্স মার্কেট', r: 'ঢাকা', a: 'ধানমন্ডি, ঢাকা', f: 'কাপড় ও খুচরা কেনাকাটা' },
+            { n: 'কারওয়ান বাজার', r: 'ঢাকা', a: 'কারওয়ান বাজার, ঢাকা', f: 'পাইকারি কাঁচাবাজার ও মাছ-মাংস' },
+            { n: 'শাহবাগ মার্কেট', r: 'ঢাকা', a: 'শাহবাগ, ঢাকা', f: 'ফুলের বাজার ও বই' },
+            { n: 'বঙ্গবাজার', r: 'ঢাকা', a: 'বঙ্গবাজার, গুলিস্তান, ঢাকা', f: 'সাশ্রয়ী তৈরি পোশাক' },
+            { n: 'গাউছিয়া মার্কেট', r: 'ঢাকা', a: 'নিউ মার্কেট এলাকা, ঢাকা', f: 'কাপড় ও খুচরা কেনাকাটা' },
+            { n: 'চাঁদনী চক', r: 'ঢাকা', a: 'নিউ মার্কেট এলাকা, ঢাকা', f: 'কাপড় ও প্রসাধনী' },
+            { n: 'নবাবপুর মার্কেট', r: 'ঢাকা', a: 'নবাবপুর, পুরান ঢাকা', f: 'পাইকারি হার্ডওয়্যার ও যন্ত্রপাতি' },
+            { n: 'ধোলাইখাল মার্কেট', r: 'ঢাকা', a: 'ধোলাইখাল, পুরান ঢাকা', f: 'গাড়ির যন্ত্রাংশ ও পুরনো মেশিন' },
+            { n: 'বায়তুল মোকাররম মার্কেট', r: 'ঢাকা', a: 'বায়তুল মোকাররম, ঢাকা', f: 'স্বর্ণ, কাপড় ও খুচরা দোকান' },
+            { n: 'স্টেডিয়াম মার্কেট', r: 'ঢাকা', a: 'গুলিস্তান স্টেডিয়াম, ঢাকা', f: 'খেলাধুলার সরঞ্জাম ও কাপড়' },
+            { n: 'গাজীপুর চৌরাস্তা বাজার', r: 'ঢাকা', a: 'চৌরাস্তা, গাজীপুর', f: 'নিত্যপণ্য ও খুচরা বাজার' },
+            { n: 'টঙ্গী বাজার', r: 'ঢাকা', a: 'টঙ্গী, গাজীপুর', f: 'কাঁচাবাজার ও নিত্যপণ্য' },
+            { n: 'সাভার বাজার', r: 'ঢাকা', a: 'সাভার, ঢাকা', f: 'কাঁচাবাজার ও খুচরা দোকান' },
+            { n: 'কেরানীগঞ্জ বাজার', r: 'ঢাকা', a: 'কেরানীগঞ্জ, ঢাকা', f: 'নিত্যপণ্য ও পাইকারি বাজার' },
+            { n: 'মুন্সীগঞ্জ বাজার', r: 'ঢাকা', a: 'মুন্সীগঞ্জ সদর', f: 'কাঁচাবাজার ও নিত্যপণ্য' },
+            { n: 'ফরিদপুর নিউ মার্কেট', r: 'ঢাকা', a: 'ফরিদপুর সদর', f: 'খুচরা কাপড় ও নিত্যপণ্য' },
+            { n: 'টাঙ্গাইল বড় বাজার', r: 'ঢাকা', a: 'টাঙ্গাইল সদর', f: 'তাঁতের শাড়ি ও নিত্যপণ্য' },
+            { n: 'রিয়াজউদ্দিন বাজার', r: 'চট্টগ্রাম', a: 'রিয়াজউদ্দিন বাজার, চট্টগ্রাম', f: 'পাইকারি কাপড় ও নিত্যপণ্য' },
+            { n: 'টেরিবাজার', r: 'চট্টগ্রাম', a: 'টেরিবাজার, চট্টগ্রাম', f: 'পাইকারি কাপড়ের বাজার' },
+            { n: 'খাতুনগঞ্জ', r: 'চট্টগ্রাম', a: 'খাতুনগঞ্জ, চট্টগ্রাম', f: 'পাইকারি ভোগ্যপণ্য ও মসলা' },
+            { n: 'আগ্রাবাদ মার্কেট', r: 'চট্টগ্রাম', a: 'আগ্রাবাদ, চট্টগ্রাম', f: 'খুচরা কেনাকাটা ও অফিস এলাকা' },
+            { n: 'কক্সবাজার বার্মিজ মার্কেট', r: 'চট্টগ্রাম', a: 'বার্মিজ মার্কেট, কক্সবাজার', f: 'বার্মিজ পণ্য, শুঁটকি ও স্মারক' },
+            { n: 'খুলনা নিউ মার্কেট', r: 'খুলনা', a: 'নিউ মার্কেট, খুলনা', f: 'কাপড় ও খুচরা কেনাকাটা' },
+            { n: 'ডাকবাংলা বাজার', r: 'খুলনা', a: 'ডাকবাংলা, খুলনা', f: 'খুচরা দোকান ও নিত্যপণ্য' },
+            { n: 'যশোর বড় বাজার', r: 'খুলনা', a: 'যশোর সদর', f: 'পাইকারি ও খুচরা নিত্যপণ্য' },
+            { n: 'কুষ্টিয়া বড় বাজার', r: 'খুলনা', a: 'কুষ্টিয়া সদর', f: 'নিত্যপণ্য ও খুচরা বাজার' },
+            { n: 'জিন্দাবাজার', r: 'সিলেট', a: 'জিন্দাবাজার, সিলেট', f: 'খুচরা কেনাকাটা ও ব্র্যান্ড দোকান' },
+            { n: 'সাহেব বাজার', r: 'রাজশাহী', a: 'সাহেব বাজার, রাজশাহী', f: 'খুচরা কাপড় ও নিত্যপণ্য' },
+            { n: 'বগুড়া সাতমাথা বাজার', r: 'রাজশাহী', a: 'সাতমাথা, বগুড়া', f: 'খুচরা ও পাইকারি নিত্যপণ্য' },
+            { n: 'বরিশাল সদর রোড মার্কেট', r: 'বরিশাল', a: 'সদর রোড, বরিশাল', f: 'খুচরা কেনাকাটা ও নিত্যপণ্য' },
+            { n: 'জাহাজ কোম্পানি মোড় বাজার', r: 'রংপুর', a: 'জাহাজ কোম্পানি মোড়, রংপুর', f: 'খুচরা দোকান ও নিত্যপণ্য' },
+            { n: 'গাঙ্গিনার পাড় বাজার', r: 'ময়মনসিংহ', a: 'গাঙ্গিনার পাড়, ময়মনসিংহ', f: 'খুচরা কাপড় ও নিত্যপণ্য' },
+            { n: 'কান্দিরপাড় মার্কেট', r: 'কুমিল্লা', a: 'কান্দিরপাড়, কুমিল্লা', f: 'খুচরা কেনাকাটা ও ব্র্যান্ড দোকান' },
+            { n: 'মোহাম্মদপুর টাউন হল মার্কেট', r: 'ঢাকা', a: 'মোহাম্মদপুর, ঢাকা', f: 'কাঁচাবাজার ও নিত্যপণ্য' },
+            { n: 'বাড্ডা বাজার', r: 'ঢাকা', a: 'বাড্ডা, ঢাকা', f: 'কাঁচাবাজার ও খুচরা দোকান' },
+            { n: 'রামপুরা বাজার', r: 'ঢাকা', a: 'রামপুরা, ঢাকা', f: 'নিত্যপণ্য ও খুচরা বাজার' },
+            { n: 'খিলগাঁও বাজার', r: 'ঢাকা', a: 'খিলগাঁও, ঢাকা', f: 'কাঁচাবাজার ও খাবারের দোকান' },
+            { n: 'চাষাড়া বাজার', r: 'নারায়ণগঞ্জ', a: 'চাষাড়া, নারায়ণগঞ্জ', f: 'খুচরা দোকান ও নিত্যপণ্য' },
+            { n: 'চট্টগ্রাম নিউ মার্কেট', r: 'চট্টগ্রাম', a: 'নিউ মার্কেট, চট্টগ্রাম', f: 'কাপড় ও খুচরা কেনাকাটা' },
+            { n: 'রাজগঞ্জ বাজার', r: 'কুমিল্লা', a: 'রাজগঞ্জ, কুমিল্লা', f: 'পাইকারি ও খুচরা নিত্যপণ্য' },
+            { n: 'বাহাদুর বাজার', r: 'রংপুর', a: 'বাহাদুর বাজার, দিনাজপুর', f: 'পাইকারি ও খুচরা নিত্যপণ্য' },
+            { n: 'পাবনা বড় বাজার', r: 'রাজশাহী', a: 'পাবনা সদর', f: 'নিত্যপণ্য ও খুচরা বাজার' },
+            { n: 'মাইজদী বাজার', r: 'চট্টগ্রাম', a: 'মাইজদী, নোয়াখালী', f: 'খুচরা দোকান ও নিত্যপণ্য' },
+        ];
+        let marketRegionFilter = 'সব';
+        function openMarketDirectory() {
+            $('marketDirectoryModal').classList.remove('hidden');
+            renderMarketRegionChips();
+            renderMarketDirectory();
+        }
+        function closeMarketDirectory() { $('marketDirectoryModal').classList.add('hidden'); }
+        function renderMarketRegionChips() {
+            const wrap = $('marketRegionChips');
+            wrap.innerHTML = '';
+            MARKET_REGIONS.forEach(region => {
+                const chip = document.createElement('button');
+                chip.className = 'shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ' + (region === marketRegionFilter ? 'bg-darkRed text-white border-darkRed' : 'bg-zinc-900 text-zinc-300 border-zinc-700');
+                chip.textContent = region;
+                chip.onclick = () => { marketRegionFilter = region; renderMarketRegionChips(); renderMarketDirectory(); };
+                wrap.appendChild(chip);
+            });
+        }
+        function renderMarketDirectory() {
+            const query = ($('marketSearchInput').value || '').trim().toLowerCase();
+            const list = MARKETS.filter(m =>
+                (marketRegionFilter === 'সব' || m.r === marketRegionFilter) &&
+                (!query || (m.n + ' ' + m.a + ' ' + m.f + ' ' + m.r).toLowerCase().includes(query)));
+            const wrap = $('marketDirectoryList');
+            wrap.innerHTML = '';
+            if (!list.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-xs text-zinc-400 text-center py-8';
+                empty.textContent = 'কোনো মার্কেট পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।';
+                wrap.appendChild(empty);
+                return;
+            }
+            list.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel p-3.5 rounded-2xl border border-zinc-800 space-y-1';
+                const title = document.createElement('div');
+                title.className = 'text-sm font-extrabold text-white';
+                title.textContent = '🏬 ' + m.n;
+                const addr = document.createElement('p');
+                addr.className = 'text-[11px] text-zinc-300';
+                addr.textContent = 'ঠিকানা: ' + m.a;
+                const famous = document.createElement('p');
+                famous.className = 'text-[11px] text-zinc-400';
+                famous.textContent = 'বিখ্যাত: ' + m.f;
+                const link = document.createElement('a');
+                link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.n + ', ' + m.a + ', Bangladesh');
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.className = 'mt-1.5 inline-flex px-3 py-1.5 rounded-lg bg-zinc-800 border border-pulseGold text-[11px] font-bold text-white';
+                link.textContent = '📍 লোকেশন দেখুন';
+                card.append(title, addr, famous, link);
+                wrap.appendChild(card);
+            });
         }
     </script>
 </body>
