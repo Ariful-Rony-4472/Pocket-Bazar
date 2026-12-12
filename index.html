@@ -903,6 +903,9 @@
 
         /* ---------- QR দোকান রেফারেল ও PWA ইনস্টল ---------- */
         const REFERRAL_KEY = 'pb_referral_vendor';
+        // স্থায়ী নিয়ম (মালিকের নির্দেশ, 2026-12-12): কোম্পানির কমিশন সবসময় ৫%।
+        // মালিকের স্পষ্ট নির্দেশ ছাড়া এই হার কখনো বদলানো যাবে না।
+        const COMPANY_COMMISSION_RATE = 0.05;
         let referralVendorId = null;
         let referralShopName = '';
         let referralShopCheckedFor = '';
@@ -1390,7 +1393,7 @@
                 const charge = index === 0 ? deliveryCharge : 0;
                 // কোম্পানির কমিশন: পণ্যের দামের ৫% (ডেলিভারি চার্জের ওপর নয়)।
                 // অফিশিয়াল দোকানের বিক্রিতে কমিশন নেই, পুরোটাই কোম্পানির।
-                const commissionRate = vendorId === 'official' ? 0 : 0.05;
+                const commissionRate = vendorId === 'official' ? 0 : COMPANY_COMMISSION_RATE;
                 const commissionAmount = Math.round(subtotal * commissionRate);
                 return {
                     orderCode: '#' + groupId + (byVendor.size > 1 ? '-' + (index + 1) : ''),
@@ -1643,7 +1646,7 @@
                     if (it.vendorId === me.id) gross += it.price * it.qty;
                 });
             });
-            const commission = Math.round(gross * 0.05);
+            const commission = Math.round(gross * COMPANY_COMMISSION_RATE);
             const net = gross - commission;
             $('vStatsRow').innerHTML = `
                 <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">সক্রিয় পণ্য</div><div class="text-sm font-bold text-white">${myProds.length}</div></div>
@@ -2213,7 +2216,7 @@
             }
             // কোম্পানির কমিশন হিসাব: দোকানদারের বিক্রির ৫% (বাতিল অর্ডার বাদে)।
             const commissionOf = o => (o.vendorIds && o.vendorIds[0] === 'official')
-                ? 0 : Math.round((Number(o.subtotal) || 0) * 0.05);
+                ? 0 : Math.round((Number(o.subtotal) || 0) * COMPANY_COMMISSION_RATE);
             const liveOrders = orders.filter(o => o.status !== 'বাতিল (Cancelled)');
             const totalCommission = liveOrders.reduce((s, o) => s + commissionOf(o), 0);
             const deliveredCommission = liveOrders
