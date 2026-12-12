@@ -11,6 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="Pocket Bazar">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="./api/icon?size=192">
+    <link rel="apple-touch-icon" sizes="180x180" href="./api/icon?size=180">
     <link rel="apple-touch-icon" sizes="192x192" href="./api/icon?size=192">
     <script src="./js/qrcode.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -390,6 +391,18 @@
         <div class="ma-sub">দোকান খুলছে, এক মুহূর্ত!</div>
     </div>
     <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl max-w-[90vw] text-center"></div>
+
+    <div id="iosInstallModal" class="hidden" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.82);display:none;align-items:flex-end;justify-content:center;padding:16px">
+        <div style="background:#10233F;border:2px solid #D4AF37;border-radius:24px;max-width:480px;width:100%;padding:24px;color:#fff;max-height:92vh;overflow:auto">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                <h2 style="font-size:20px;font-weight:800;margin:0">📱 আইফোনে অ্যাপ ইনস্টল</h2>
+                <button onclick="closeIosInstallModal()" aria-label="বন্ধ করুন" style="background:#1E3A5F;color:#fff;border:1px solid #D4AF37;border-radius:12px;width:40px;height:40px;font-size:18px">✕</button>
+            </div>
+            <div id="iosInstallSteps" style="font-size:16px;line-height:1.8;margin-top:16px"></div>
+            <button onclick="copyPocketBazarLink()" style="width:100%;margin-top:18px;padding:14px;border-radius:14px;background:#DC2626;color:#fff;font-weight:800;font-size:15px;border:none">🔗 অ্যাপের লিংক কপি করুন</button>
+            <button onclick="closeIosInstallModal()" style="width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#1E3A5F;color:#fff;font-weight:700;font-size:15px;border:1px solid #3B5B8C">বুঝেছি, বন্ধ করুন</button>
+        </div>
+    </div>
 
     <!-- Top Header -->
     <header class="sticky top-0 z-50 glass-panel border-b border-glossyBorder px-4 py-3 flex items-center justify-between shadow-lg">
@@ -1273,6 +1286,36 @@
             return 'Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে '
                 + '<strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন।';
         }
+
+        function iosInstallStepsHtml() {
+            const step = (n,t)=>'<div style="display:flex;gap:12px;margin:12px 0"><span style="background:#DC2626;color:#fff;border-radius:999px;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800">'+n+'</span><span>'+t+'</span></div>';
+            if (isIosDevice() && isInAppBrowser()) return step(1,'প্রথমে এই পেজটি <strong>Safari</strong>-তে খুলুন — উপরে/নিচে মেনু থেকে <strong>Open in Safari</strong> বেছে নিন। না পেলে নিচের বোতামে লিংক কপি করে Safari-তে বসান।')
+                + step(2,'Safari-র নিচে <strong>Share ⬆️</strong> বোতামে চাপ দিন।')
+                + step(3,'তালিকা থেকে <strong>Add to Home Screen</strong> বেছে নিন।')
+                + step(4,'উপরে ডানদিকে <strong>Add</strong> চাপুন — হোম স্ক্রিনে পকেট বাজার আইকন এসে যাবে।');
+            if (isIosDevice()) return step(1,'Safari-র নিচে <strong>Share ⬆️</strong> বোতামে চাপ দিন। (শেয়ার বোতাম না দেখলে পেজে একবার চাপ দিন)')
+                + step(2,'তালিকা নিচে টেনে <strong>Add to Home Screen</strong> বেছে নিন।')
+                + step(3,'উপরে ডানদিকে <strong>Add</strong> চাপুন।')
+                + step(4,'হোম স্ক্রিনে <strong>পকেট বাজার</strong> আইকন এসে যাবে — সেখান থেকে অ্যাপ খুলুন।');
+            if (isInAppBrowser()) return step(1,'প্রথমে এই লিংকটি <strong>Chrome</strong>-এ খুলুন — মেনু থেকে <strong>Open in Chrome</strong> বেছে নিন, অথবা নিচে লিংক কপি করে Chrome-এ বসান।')
+                + step(2,'Chrome-এর <strong>⋮ মেনু</strong> খুলুন।')
+                + step(3,'<strong>Install app</strong> অথবা <strong>Add to Home screen</strong> চাপুন।');
+            return step(1,'Chrome-এর উপরে <strong>⋮ মেনু</strong> খুলুন।')
+                + step(2,'<strong>Install app</strong> অথবা <strong>Add to Home screen</strong> চাপুন।');
+        }
+        function showIosInstallModal() {
+            const m = $('iosInstallModal'); if (!m) { showInstallHelp(); return; }
+            $('iosInstallSteps').innerHTML = iosInstallStepsHtml();
+            m.classList.remove('hidden'); m.style.display = 'flex';
+        }
+        function closeIosInstallModal() {
+            const m = $('iosInstallModal'); if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+        }
+        async function copyPocketBazarLink() {
+            const url = location.origin + location.pathname + (referralVendorId ? '?vendor=' + encodeURIComponent(referralVendorId) : '');
+            try { await navigator.clipboard.writeText(url); toast('লিংক কপি হয়েছে — Safari-তে বসান', 'success'); }
+            catch (e) { toast(url); }
+        }
         function showInstallHelp() {
             const html = installHelpHtml();
             const help = $('appInstallHelp');
@@ -1378,10 +1421,7 @@
             // iPhone/iPad-এ install prompt কখনো আসে না, অপেক্ষা না করে
             // সঙ্গে সঙ্গে Safari-র নির্দেশ দেখাই। ইন-অ্যাপ ব্রাউজারেও একই।
             if (isIosDevice() || isInAppBrowser()) {
-                showInstallHelp();
-                toast(isIosDevice()
-                    ? 'Safari-র Share ⬆️ বোতাম থেকে Add to Home Screen চাপুন'
-                    : 'প্রথমে লিংকটি Chrome/Safari-তে খুলুন');
+                showIosInstallModal();
                 return;
             }
             // Chrome-এর install prompt পেজ খোলার একটু পরে তৈরি হতে পারে;
@@ -1399,8 +1439,7 @@
                 deferredInstallPrompt = null;
                 if (choice && choice.outcome === 'accepted') return;
             }
-            showInstallHelp();
-            toast('Chrome মেনু থেকে Install app / Add to Home screen চাপুন');
+            showIosInstallModal();
         }
 
         // Firebase module এই bridge দিয়ে realtime তথ্য UI-তে পাঠায়।
