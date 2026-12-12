@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com;">
     <title>পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস</title>
-    <meta name="theme-color" content="#0B0B0F">
+    <meta name="theme-color" content="#0A1628">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Pocket Bazar">
@@ -271,6 +271,109 @@
             #brandSub{display:none}
         }
         @media (prefers-reduced-motion:reduce){.pb-product-card,.pb-media img,.pb-emoji{transition:none!important}}
+
+        /* ===== Navy blue theme (visual only; brand red/gold kept) ===== */
+        :root{
+            color-scheme:dark;
+            --pb-navy-950:#071222; --pb-navy-900:#0A1628; --pb-navy-800:#10233F; --pb-navy-700:#17335C;
+            --pb-ink:#F4F7FF; --pb-muted:#AEC2E0; --pb-line:rgba(130,172,245,.20);
+            --pb-surface:rgba(18,40,72,.88); --pb-surface-soft:rgba(13,31,58,.85);
+            --pb-shadow-sm:0 2px 8px rgba(2,8,20,.35),0 10px 26px rgba(2,8,20,.28);
+            --pb-shadow-md:0 4px 12px rgba(2,8,20,.40),0 18px 38px rgba(2,8,20,.38);
+            --pb-shadow-lg:0 24px 54px rgba(2,8,20,.55);
+        }
+        html{background:var(--pb-navy-900)}
+        body{
+            background:radial-gradient(circle at top right,rgba(212,175,55,.13),transparent 36%),
+                       radial-gradient(circle at bottom left,rgba(220,38,38,.10),transparent 42%),
+                       linear-gradient(180deg,#0A1628 0%,#10233F 46%,#0A1830 100%);
+            background-attachment:fixed;
+            color:#F4F7FF;
+        }
+        /* navy-tinted surfaces */
+        .glass-panel,main .glass-panel{
+            background:linear-gradient(160deg,rgba(26,52,92,.88) 0%,rgba(14,33,61,.94) 100%);
+            border:1px solid rgba(130,172,245,.22);
+            box-shadow:var(--pb-shadow-sm);
+            color:#F4F7FF;
+        }
+        header.glass-panel{
+            background:linear-gradient(135deg,#081426 0%,#10233F 62%,#1A1430 100%);
+            border-bottom:1.5px solid #D4AF37;
+            box-shadow:0 8px 24px rgba(2,8,20,.45);
+        }
+        nav.glass-panel{
+            background:rgba(8,20,40,.97);
+            border-top:1.5px solid #D4AF37;
+            box-shadow:0 -8px 28px rgba(2,8,20,.50);
+        }
+        nav.glass-panel button{color:#AEC2E0!important}
+        #brandSub{color:#AEC2E0!important}
+        /* text contrast on navy */
+        main .text-white,#quickMenuModal .text-white,#categoriesModal .text-white,
+        #marketDirectoryModal .text-white,#vendorQrModal .text-white,#customerCareModal .text-white{color:#FFFFFF}
+        body .text-zinc-200{color:#E6EEFB}
+        body .text-zinc-300{color:#C9D8F0}
+        body .text-zinc-400{color:#AEC2E0}
+        body .text-zinc-500{color:#9DB2D1}
+        main .glossy-button,main .glossy-button *,main .bg-darkRed,main .bg-darkRed *,
+        main .bg-emerald-600,main .bg-amber-600,main .bg-sky-600,main .bg-red-700{color:#FFFFFF!important}
+        /* inset panels / chips / buttons that used zinc */
+        body .bg-zinc-900,body .bg-zinc-900\/80{background-color:rgba(9,22,44,.78);color:#EAF1FD}
+        body .bg-zinc-800{background-color:rgba(38,68,114,.62);color:#EAF1FD}
+        body .bg-zinc-700{background-color:rgba(52,88,140,.70);color:#FFFFFF}
+        body .hover\:bg-zinc-700:hover{background-color:rgba(52,88,140,.85)}
+        body .bg-black\/40,body .bg-black\/50{background-color:rgba(5,13,28,.72);color:#FDE68A}
+        body .border-zinc-800{border-color:rgba(130,172,245,.16)}
+        body .border-zinc-700{border-color:rgba(150,190,250,.34)}
+        /* forms */
+        main input,main select,main textarea{
+            background-color:rgba(8,20,40,.85)!important;
+            color:#F4F7FF!important;
+            border-color:rgba(150,190,250,.32)!important;
+        }
+        main input::placeholder,main textarea::placeholder{color:#8FA6C6!important}
+        main input:focus,main select:focus,main textarea:focus{
+            border-color:#D4AF37!important;
+            box-shadow:0 0 0 3px rgba(212,175,55,.24);
+        }
+        main input[type="file"]{background:rgba(13,31,58,.85)!important;border-color:rgba(212,175,55,.55)}
+        .pw-eye{color:#F5C518}
+        /* banners */
+        #appInstallBanner,#vendorShopBanner{
+            background:linear-gradient(135deg,rgba(28,56,99,.94) 0%,rgba(16,36,66,.96) 70%,rgba(58,44,10,.55) 100%);
+            border:1.5px solid rgba(212,175,55,.65)!important;
+        }
+        #prodCountBadge{background:rgba(212,175,55,.16)!important;border-color:rgba(212,175,55,.55)!important;color:#F5C518!important}
+        /* product cards + media */
+        .pb-product-card{background:linear-gradient(165deg,rgba(26,52,92,.92),rgba(13,31,58,.96));border:1px solid rgba(130,172,245,.22)!important;color:#F4F7FF}
+        .pb-product-card:hover{border-color:rgba(212,175,55,.75)!important}
+        .pb-media,.pb-detail-media{
+            background:radial-gradient(circle at 50% 32%,rgba(212,175,55,.16),transparent 58%),
+                       linear-gradient(145deg,#1B3866 0%,#0D2142 100%);
+            border-color:rgba(130,172,245,.20);
+        }
+        .pb-media .pb-emoji,.pb-detail-media .pb-emoji{filter:drop-shadow(0 10px 18px rgba(2,8,20,.55))}
+        .pb-price{color:#FF7070}
+        .pb-detail-price{color:#FF7070!important}
+        .pb-old-price{color:#93A9C9}
+        .pb-discount{background:#0A1830;color:#F5C518}
+        .pb-empty{background:rgba(13,31,58,.85);border-color:rgba(130,172,245,.28);color:var(--pb-muted)}
+        /* modals */
+        #quickMenuModal .glass-panel,#categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,
+        #vendorQrModal .glass-panel,#customerCareModal .glass-panel{
+            background:linear-gradient(165deg,#16305A 0%,#0C1F3D 100%);
+            color:#F4F7FF;
+            border:1.5px solid rgba(212,175,55,.65);
+        }
+        #quickMenuModal .bg-zinc-900,#categoriesModal .bg-zinc-900,
+        #marketDirectoryModal .bg-zinc-900,#vendorQrModal .bg-zinc-900{background-color:rgba(9,22,44,.78);border-color:rgba(130,172,245,.20)}
+        #quickMenuModal .text-zinc-200,#categoriesModal .text-zinc-200{color:#E6EEFB}
+        #customerCareModal .bg-zinc-900{background-color:rgba(9,22,44,.90);color:#FFFFFF}
+        #customerCareModal #chatMessages{background-color:rgba(7,18,36,.92)}
+        #customerCareModal #chatInput{background-color:rgba(8,20,40,.92);color:#F4F7FF}
+        /* bazaar-entry animation backdrop follows the navy theme */
+        #marketAnim{background:radial-gradient(circle at 50% 35%,#17335C 0%,#0A1628 64%)}
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
