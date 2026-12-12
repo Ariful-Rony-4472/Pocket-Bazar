@@ -270,10 +270,13 @@
         <div id="tab-home" class="space-y-4">
             <div id="vendorShopBanner" class="hidden glass-panel p-4 rounded-2xl border border-pulseGold space-y-3">
                 <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
+                    <img id="vendorShopPhoto" alt="দোকানের ছবি" class="hidden w-16 h-16 rounded-xl object-cover border border-zinc-700 shrink-0">
+                    <div class="min-w-0 flex-1">
                         <div class="text-[11px] font-bold text-accentRed">🏪 QR থেকে সরাসরি দোকান</div>
                         <h2 id="vendorShopName" class="text-base font-extrabold text-white truncate">দোকান</h2>
+                        <p id="vendorShopAddress" class="hidden text-[11px] text-zinc-300"></p>
                         <p id="vendorShopSub" class="text-[11px] text-zinc-400">আপনি এখন এই দোকানের পণ্য দেখছেন।</p>
+                        <a id="vendorShopMapBtn" href="#" target="_blank" rel="noopener" class="hidden mt-2 inline-flex px-3 py-1.5 rounded-lg bg-zinc-800 border border-pulseGold text-[11px] font-bold text-white">📍 লোকেশন দেখুন</a>
                     </div>
                     <button onclick="clearVendorReferral()" class="shrink-0 px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200">সব দোকান দেখুন</button>
                 </div>
@@ -477,6 +480,19 @@
             </div>
 
             <div id="vStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
+
+            <div class="glass-panel p-4 rounded-2xl space-y-3">
+                <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-store text-accentRed"></i> দোকানের প্রোফাইল</h3>
+                <p class="text-[11px] text-zinc-400">দোকানের ছবি, ঠিকানা ও লোকেশন দিলে QR স্ক্যান করা ক্রেতারা সেগুলো দেখতে পাবেন।</p>
+                <div class="flex items-center gap-3">
+                    <img id="spPhotoPreview" alt="দোকানের ছবি" class="hidden w-16 h-16 rounded-xl object-cover border border-zinc-700 shrink-0">
+                    <input type="file" id="spPhotoFile" accept="image/*" onchange="onShopPhotoChange(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                </div>
+                <input type="text" id="spAddress" maxlength="200" placeholder="দোকানের ঠিকানা (ক্রেতারা দেখতে পাবেন)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <input type="text" id="spArea" maxlength="80" placeholder="এলাকা (যেমন: যাত্রাবাড়ী, ঢাকা)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <input type="url" id="spMapUrl" maxlength="500" placeholder="Google Maps লিংক (https://maps.app.goo.gl/...)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <button onclick="saveShopProfile()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">প্রোফাইল সংরক্ষণ করুন</button>
+            </div>
 
             <div class="glass-panel p-4 rounded-2xl space-y-3">
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-circle-plus text-accentRed"></i> ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন</h3>
@@ -922,6 +938,7 @@
         const COMPANY_COMMISSION_RATE = 0.05;
         let referralVendorId = null;
         let referralShopName = '';
+        let referralShopProfile = null;
         let referralShopCheckedFor = '';
         let deferredInstallPrompt = null;
         let appDownloadUrl = '';
@@ -962,6 +979,19 @@
             if (!/^https?:$/.test(location.protocol)) return '';
             return location.origin + location.pathname + vendorShopPath(vendorId);
         }
+        function isValidShopMapUrl(url) {
+            if (!url) return true;
+            try {
+                const u = new URL(url);
+                if (u.protocol !== 'https:') return false;
+                const host = u.hostname.toLowerCase();
+                return host === 'maps.app.goo.gl'
+                    || (host === 'goo.gl' && u.pathname.startsWith('/maps'))
+                    || host.startsWith('maps.google.')
+                    || ((host === 'google.com' || host.startsWith('www.google.'))
+                        && u.pathname.startsWith('/maps'));
+            } catch (e) { return false; }
+        }
         function updateVendorShopBanner() {
             const banner = $('vendorShopBanner');
             if (!banner) return;
@@ -971,6 +1001,34 @@
             const name = referralShopName || (fromProduct && fromProduct.vendor) || (fromVendor && fromVendor.storeName) || 'নির্বাচিত দোকান';
             $('vendorShopName').textContent = name;
             $('vendorShopSub').textContent = 'আপনি এখন শুধু এই দোকানের সক্রিয় পণ্য দেখছেন। অ্যাপ ইনস্টল করলেও এই দোকান মনে থাকবে।';
+            const prof = referralShopProfile || fromVendor || {};
+            const photoEl = $('vendorShopPhoto');
+            if (photoEl) {
+                if (typeof prof.shopPhoto === 'string' && prof.shopPhoto.startsWith('data:image/')) {
+                    photoEl.src = prof.shopPhoto;
+                    photoEl.classList.remove('hidden');
+                } else {
+                    photoEl.removeAttribute('src');
+                    photoEl.classList.add('hidden');
+                }
+            }
+            const addrEl = $('vendorShopAddress');
+            if (addrEl) {
+                const addrText = [prof.shopAddress || prof.address || '', prof.shopArea || '']
+                    .filter(Boolean).join(' • ');
+                addrEl.textContent = addrText ? '📍 ' + addrText : '';
+                addrEl.classList.toggle('hidden', !addrText);
+            }
+            const mapBtn = $('vendorShopMapBtn');
+            if (mapBtn) {
+                if (prof.shopMapUrl && isValidShopMapUrl(prof.shopMapUrl)) {
+                    mapBtn.href = prof.shopMapUrl;
+                    mapBtn.classList.remove('hidden');
+                } else {
+                    mapBtn.removeAttribute('href');
+                    mapBtn.classList.add('hidden');
+                }
+            }
             banner.classList.remove('hidden');
             if (referralShopCheckedFor !== referralVendorId) {
                 referralShopCheckedFor = referralVendorId;
@@ -979,12 +1037,13 @@
                     .then(shop => {
                         if (!shop || referralVendorId !== wanted) return;
                         if (shop.storeName) referralShopName = shop.storeName;
+                        referralShopProfile = shop;
                         updateVendorShopBanner();
                     }).catch(() => {});
             }
         }
         function clearVendorReferral() {
-            referralVendorId = null; referralShopName = ''; referralShopCheckedFor = '';
+            referralVendorId = null; referralShopName = ''; referralShopProfile = null; referralShopCheckedFor = '';
             try { localStorage.removeItem(REFERRAL_KEY); } catch (e) {}
             try {
                 const url = new URL(location.href);
@@ -1652,6 +1711,94 @@
             return me;
         }
 
+        /* ---------- দোকানের প্রোফাইল (ছবি, ঠিকানা, লোকেশন) ---------- */
+        let shopPhotoDataUrl = '';
+        let shopProfileFormFor = '';
+        function prefillShopProfileForm(me) {
+            if (shopProfileFormFor === me.id) return;
+            shopProfileFormFor = me.id;
+            shopPhotoDataUrl = typeof me.shopPhoto === 'string' ? me.shopPhoto : '';
+            const preview = $('spPhotoPreview');
+            if (preview) {
+                if (shopPhotoDataUrl.startsWith('data:image/')) {
+                    preview.src = shopPhotoDataUrl;
+                    preview.classList.remove('hidden');
+                } else {
+                    preview.removeAttribute('src');
+                    preview.classList.add('hidden');
+                }
+            }
+            if ($('spAddress')) $('spAddress').value = me.shopAddress || me.address || '';
+            if ($('spArea')) $('spArea').value = me.shopArea || '';
+            if ($('spMapUrl')) $('spMapUrl').value = me.shopMapUrl || '';
+        }
+        function onShopPhotoChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) return toast('ছবির ফাইল বেছে নিন', 'error');
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(objectUrl);
+                const maxSide = 800;
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                let quality = 0.82;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                while (dataUrl.length > 340000 && quality > 0.35) {
+                    quality -= 0.12;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+                if (dataUrl.length > 390000) return toast('ছবিটি অনেক বড়, ছোট ছবি দিন', 'error');
+                shopPhotoDataUrl = dataUrl;
+                const preview = $('spPhotoPreview');
+                if (preview) {
+                    preview.src = dataUrl;
+                    preview.classList.remove('hidden');
+                }
+                toast('ছবি তৈরি, এবার সংরক্ষণ করুন', 'success');
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                toast('ছবিটি পড়া যায়নি', 'error');
+            };
+            img.src = objectUrl;
+        }
+        async function saveShopProfile() {
+            const me = getActiveVendor();
+            if (!me) return toast('অনুমতি নেই', 'error');
+            const shopAddress = cap($('spAddress').value, 200);
+            const shopArea = cap($('spArea').value, 80);
+            const shopMapUrl = cap($('spMapUrl').value, 500);
+            if (shopMapUrl && !isValidShopMapUrl(shopMapUrl)) {
+                return toast('সঠিক Google Maps লিংক দিন (https://maps.app.goo.gl/...)', 'error');
+            }
+            try {
+                await (await fb()).updateShopProfile(me.id, {
+                    shopPhoto: shopPhotoDataUrl || '',
+                    shopAddress,
+                    shopArea,
+                    shopMapUrl
+                });
+                me.shopPhoto = shopPhotoDataUrl || '';
+                me.shopAddress = shopAddress;
+                me.shopArea = shopArea;
+                me.shopMapUrl = shopMapUrl;
+                if (currentProfile && currentProfile.id === me.id) Object.assign(currentProfile, me);
+                if (referralVendorId === me.id) {
+                    referralShopProfile = { ...(referralShopProfile || {}), shopPhoto: me.shopPhoto, shopAddress, shopArea, shopMapUrl };
+                    updateVendorShopBanner();
+                }
+                logAudit('vendor:' + me.id, 'shop_profile_update', me.storeName || '');
+                toast('দোকানের প্রোফাইল সংরক্ষণ হয়েছে', 'success');
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
         function renderVendorDashboard() {
             const me = getActiveVendor();
             if (!me) {
@@ -1662,6 +1809,7 @@
             }
             $('vDashStoreName').textContent = me.storeName;
             $('vDashMeta').textContent = `কমিশন: ৫% | বিক্রেতার আয়: ৯৫%${me.drugLicense ? ' | ড্রাগ লাইসেন্স: ' + me.drugLicense : ''}`;
+            prefillShopProfileForm(me);
 
             const myProds = products.filter(p => p.vendorId === me.id && p.status !== 'cancelled');
             let gross = 0;

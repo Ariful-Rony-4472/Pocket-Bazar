@@ -57,6 +57,21 @@ service cloud.firestore {
         && data.trxId.size() <= 20;
     }
 
+    // দোকানের প্রকাশ্য প্রোফাইল: ছবি (data URL), ঠিকানা, এলাকা, ম্যাপ লিংক।
+    function validShopProfile(data) {
+      return (!('shopPhoto' in data)
+          || (data.shopPhoto is string && data.shopPhoto.size() < 400000))
+        && (!('shopAddress' in data)
+          || (data.shopAddress is string && data.shopAddress.size() <= 200))
+        && (!('shopArea' in data)
+          || (data.shopArea is string && data.shopArea.size() <= 80))
+        && (!('shopMapUrl' in data)
+          || (data.shopMapUrl is string && data.shopMapUrl.size() <= 500
+            && (data.shopMapUrl == ''
+              || data.shopMapUrl.matches(
+                'https://(www\\.)?(google\\.[a-z.]+/maps|maps\\.google\\.[a-z.]+|goo\\.gl/maps|maps\\.app\\.goo\\.gl)(/.*)?'))));
+    }
+
     function noSecrets(data) {
       return !('password' in data)
         && !('passHash' in data)
@@ -123,8 +138,10 @@ service cloud.firestore {
       allow read: if true;
 
       allow create: if noSecrets(request.resource.data)
+        && validShopProfile(request.resource.data)
         && request.resource.data.keys().hasOnly(
-          ['vendorId', 'storeName', 'status', 'shopPath', 'createdAt', 'updatedAt'])
+          ['vendorId', 'storeName', 'status', 'shopPath', 'shopPhoto',
+           'shopAddress', 'shopArea', 'shopMapUrl', 'createdAt', 'updatedAt'])
         && request.resource.data.vendorId == uid
         && request.resource.data.shopPath == '?vendor=' + uid
         && request.resource.data.storeName is string
@@ -133,16 +150,27 @@ service cloud.firestore {
         && (
           isAdmin()
           || (signedIn() && request.auth.uid == uid
-            && request.resource.data.status == 'pending')
+            && (request.resource.data.status == 'pending'
+              || (request.resource.data.status == 'approved' && isApprovedVendor())))
         );
 
       // অনুমোদন/বন্ধ করার সময় অ্যাডমিন অবস্থা বদলান। পুরোনো বিক্রেতার
       // publicShops না থাকলে admin set(merge) create হিসেবে গণ্য হতে পারে।
-      allow update: if isAdmin()
-        && noSecrets(request.resource.data)
+      // দোকানদার নিজে শুধু প্রোফাইলের তথ্য (ছবি/ঠিকানা/এলাকা/ম্যাপ) বদলাতে
+      // পারবেন; status/vendorId/shopPath বদলাতে পারবেন না।
+      allow update: if noSecrets(request.resource.data)
+        && validShopProfile(request.resource.data)
         && request.resource.data.vendorId == uid
         && request.resource.data.shopPath == '?vendor=' + uid
-        && request.resource.data.status in ['pending', 'approved', 'suspended'];
+        && (
+          (isAdmin()
+            && request.resource.data.status in ['pending', 'approved', 'suspended'])
+          || (signedIn() && request.auth.uid == uid
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+              ['shopPhoto', 'shopAddress', 'shopArea', 'shopMapUrl',
+               'storeName', 'updatedAt']))
+        );
 
       allow delete: if isAdmin();
     }

@@ -389,6 +389,7 @@ const api = {
         storeName: String(profileData.storeName || '').slice(0, 50),
         status: 'pending',
         shopPath,
+        shopAddress: String(profileData.address || '').slice(0, 200),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -529,6 +530,37 @@ const api = {
       ...clean(fields),
       updatedAt: serverTimestamp(),
     });
+  },
+
+  // দোকানের প্রোফাইল (ছবি, ঠিকানা, এলাকা, ম্যাপ লিংক) ক্রেতাদের দেখানোর জন্য
+  // users ও publicShops দুই জায়গাতেই সংরক্ষণ করা হয়।
+  async updateShopProfile(uid, fields) {
+    const shopPhoto = String(fields.shopPhoto || '');
+    const shopAddress = String(fields.shopAddress || '').slice(0, 200);
+    const shopArea = String(fields.shopArea || '').slice(0, 80);
+    const shopMapUrl = String(fields.shopMapUrl || '').slice(0, 500);
+    const profileSnap = await getDoc(doc(db, 'users', uid));
+    const profileData = profileSnap.exists() ? profileSnap.data() : {};
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'users', uid), {
+      shopPhoto,
+      shopAddress,
+      shopArea,
+      shopMapUrl,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'publicShops', uid), {
+      vendorId: uid,
+      storeName: String(profileData.storeName || '').slice(0, 50),
+      status: profileData.status || 'pending',
+      shopPath: `?vendor=${uid}`,
+      shopPhoto,
+      shopAddress,
+      shopArea,
+      shopMapUrl,
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    await batch.commit();
   },
 
   async updateVendorStatus(id, status, storeName = '') {
