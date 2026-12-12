@@ -173,6 +173,104 @@
         .pw-eye:hover{opacity:1}
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ===== International professional design polish (visual only) ===== */
+        :root{
+            --pb-space-1:4px; --pb-space-2:8px; --pb-space-3:12px; --pb-space-4:16px; --pb-space-5:20px; --pb-space-6:24px;
+            --pb-radius-sm:10px; --pb-radius-md:14px; --pb-radius-lg:18px; --pb-radius-xl:22px;
+            --pb-shadow-sm:0 1px 3px rgba(11,11,15,.06),0 4px 14px rgba(11,11,15,.05);
+            --pb-shadow-md:0 2px 6px rgba(11,11,15,.07),0 12px 28px rgba(11,11,15,.08);
+            --pb-shadow-lg:0 18px 44px rgba(11,11,15,.16);
+            --pb-ink:#111116; --pb-muted:#5B5B66; --pb-line:#E7E7EC; --pb-surface:#FFFFFF; --pb-surface-soft:#FAFAFB;
+        }
+        html{scroll-behavior:smooth}
+        body{font-size:15px;line-height:1.55;color:var(--pb-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+        main{width:100%;padding-left:14px!important;padding-right:14px!important;padding-top:16px!important;padding-bottom:104px!important}
+        main>div{scroll-margin-top:84px}
+        h1,h2,h3,h4{line-height:1.3;letter-spacing:.1px}
+        p,span,div,button,input,select,textarea{overflow-wrap:break-word}
+        /* readable minimum sizes for legacy tiny utility text */
+        [class*="text-[9px]"]{font-size:11px!important;line-height:1.35!important}
+        [class*="text-[10px]"]{font-size:11.5px!important;line-height:1.4!important}
+        [class*="text-[11px]"]{font-size:12.5px!important;line-height:1.45!important}
+        .text-xs{font-size:13px!important;line-height:1.5!important}
+        .text-sm{font-size:14.5px!important;line-height:1.5!important}
+        .text-base{font-size:16px!important;line-height:1.45!important}
+        .text-lg{font-size:19px!important;line-height:1.35!important}
+        /* surfaces */
+        .glass-panel{background:var(--pb-surface);border:1px solid var(--pb-line);border-radius:var(--pb-radius-lg);box-shadow:var(--pb-shadow-sm)}
+        main .glass-panel{border-color:var(--pb-line)}
+        #tab-home>.glass-panel,#tab-home>button.glass-panel{padding:16px!important}
+        #tab-home{--tw-space-y-reverse:0}
+        #tab-home>*+*{margin-top:14px!important}
+        /* header + bottom nav */
+        header.glass-panel{border-radius:0;padding:10px 14px!important;backdrop-filter:blur(16px) saturate(1.15)}
+        header img{width:46px!important;height:46px!important;border-radius:13px!important;box-shadow:0 4px 14px rgba(212,175,55,.28)}
+        header button{min-width:44px;min-height:44px;border-radius:12px!important}
+        #brandTitle{font-size:19px!important;font-weight:800!important}
+        #brandSub{font-size:11.5px!important;color:#C9C9D1!important}
+        nav.glass-panel{border-radius:20px 20px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+        nav.glass-panel button{flex:1;min-height:52px;border-radius:14px;padding:6px 2px;gap:3px!important;color:#B9B9C4!important;transition:background .18s ease,color .18s ease,transform .18s ease}
+        nav.glass-panel button:active{transform:scale(.96)}
+        nav.glass-panel button:hover,nav.glass-panel button:focus-visible{color:#F5C518!important;background:rgba(212,175,55,.12)}
+        nav.glass-panel button i{font-size:19px!important}
+        nav.glass-panel button span{font-size:11.5px!important;font-weight:600}
+        /* buttons + touch targets */
+        button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+        main button{min-height:44px}
+        main button:active{transform:scale(.985)}
+        .glossy-button{border-radius:14px!important;font-weight:800!important;letter-spacing:.2px;box-shadow:0 8px 20px rgba(220,38,38,.26),inset 0 1px 0 rgba(255,230,150,.5)}
+        .glossy-button:active{transform:translateY(1px) scale(.99)}
+        button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(212,175,55,.55);outline-offset:2px}
+        /* forms */
+        main input:not([type="checkbox"]):not([type="file"]),main select{min-height:48px;padding-top:11px!important;padding-bottom:11px!important;border-radius:13px!important;font-size:14.5px!important}
+        main textarea{min-height:84px;padding:12px 14px!important;border-radius:13px!important;font-size:14.5px!important;line-height:1.55}
+        main input::placeholder,main textarea::placeholder{color:#8A8A95!important}
+        main input[type="file"]{min-height:48px;padding:8px;border:1px dashed rgba(212,175,55,.65);border-radius:13px;background:var(--pb-surface-soft)!important}
+        .pw-eye{width:40px;height:40px;border-radius:10px}
+        /* section headings + banners */
+        #recentProdTitle{font-size:17px!important;font-weight:800!important}
+        #prodCountBadge{padding:4px 10px!important;border-radius:999px!important;background:#FFF7E0!important;border-color:rgba(212,175,55,.5)!important;color:#7A5B00!important;font-weight:700}
+        #appInstallBanner,#vendorShopBanner{border:1.5px solid rgba(212,175,55,.65)!important;background:linear-gradient(135deg,#FFFFFF 0%,#FFFBEB 100%)}
+        /* product grid + cards */
+        #productGrid{gap:14px!important}
+        .pb-product-card{padding:0!important;overflow:hidden;border-radius:18px!important;background:#fff;border:1px solid var(--pb-line)!important;box-shadow:var(--pb-shadow-sm);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+        .pb-product-card:hover{transform:translateY(-3px);box-shadow:var(--pb-shadow-md);border-color:rgba(212,175,55,.7)!important}
+        .pb-product-card:active{transform:scale(.99)}
+        .pb-media{position:relative;aspect-ratio:4/3;background:linear-gradient(145deg,#FFF9E8,#F4F4F6);display:flex;align-items:center;justify-content:center;overflow:hidden}
+        .pb-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+        .pb-product-card:hover .pb-media img{transform:scale(1.05)}
+        .pb-media .pb-emoji{font-size:54px;line-height:1;filter:drop-shadow(0 8px 14px rgba(11,11,15,.14));transition:transform .3s ease}
+        .pb-product-card:hover .pb-emoji{transform:scale(1.1)}
+        .pb-card-body{padding:12px 13px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+        .pb-vendor{font-size:11.5px;color:var(--pb-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .pb-name{font-size:14px!important;font-weight:700!important;line-height:1.45!important;min-height:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .pb-price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:5px}
+        .pb-price{font-size:17px;font-weight:800;color:#B91C1C;letter-spacing:.1px}
+        .pb-old-price{font-size:12.5px;color:#8A8A95;text-decoration:line-through}
+        .pb-badge{position:absolute;top:10px;left:10px;z-index:2;background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;box-shadow:0 5px 14px rgba(220,38,38,.35)}
+        .pb-discount{position:absolute;top:10px;right:10px;z-index:2;background:#0B0B0F;color:#F5C518;border:1px solid rgba(212,175,55,.75);font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px}
+        .pb-rx{position:absolute;bottom:10px;right:10px;z-index:2;background:#059669;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+        .pb-empty{grid-column:1/-1;text-align:center;padding:44px 20px;color:var(--pb-muted);font-size:14px;background:#fff;border:1px dashed var(--pb-line);border-radius:18px}
+        /* product details */
+        #detailsContent{padding:18px!important;border-radius:22px!important;box-shadow:var(--pb-shadow-md)}
+        .pb-detail-media{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#FFF9E8,#F4F4F6);display:flex;align-items:center;justify-content:center;border:1px solid var(--pb-line)}
+        .pb-detail-media img{width:100%;height:100%;object-fit:cover;display:block}
+        .pb-detail-media .pb-emoji{font-size:92px;line-height:1;filter:drop-shadow(0 14px 22px rgba(11,11,15,.16))}
+        .pb-detail-price{font-size:24px!important;font-weight:800!important;color:#B91C1C!important}
+        /* photo upload preview */
+        .pb-photo-preview{width:76px;height:76px;border-radius:14px;object-fit:cover;border:1.5px solid rgba(212,175,55,.7);box-shadow:var(--pb-shadow-sm);flex-shrink:0}
+        /* modals + toast */
+        #categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,#vendorQrModal .glass-panel,#customerCareModal .glass-panel,#quickMenuModal .glass-panel{border-radius:22px!important;box-shadow:var(--pb-shadow-lg)}
+        #toast{font-size:13.5px!important;padding:13px 18px!important;border-radius:14px!important;line-height:1.5}
+        @media (max-width:400px){
+            main{padding-left:11px!important;padding-right:11px!important}
+            #productGrid{gap:11px!important}
+            .pb-card-body{padding:10px 11px 12px}
+            .pb-price{font-size:15.5px}
+            #brandSub{display:none}
+        }
+        @media (prefers-reduced-motion:reduce){.pb-product-card,.pb-media img,.pb-emoji{transition:none!important}}
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
@@ -536,6 +634,17 @@
                     </label>
                 </div>
 
+
+                <div class="flex items-center gap-3">
+                    <img id="vpPhotoPreview" alt="পণ্যের ছবি" class="hidden pb-photo-preview">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <input type="file" id="vpPhotoFile" accept="image/*" onchange="onProductPhotoChange(event, 'vp')" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)</span>
+                            <button type="button" id="vpPhotoClear" onclick="clearProductPhoto('vp')" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-red-400">ছবি বাদ দিন</button>
+                        </div>
+                    </div>
+                </div>
                 <input type="text" id="vpEmoji" maxlength="4" placeholder="ইমোজি (যেমন: 💊, 👗, 📱)" value="📦" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                 <textarea id="vpDesc" maxlength="500" placeholder="পণ্যের বিস্তারিত বিবরণ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none h-20"></textarea>
 
@@ -603,6 +712,17 @@
                         </label>
                     </div>
 
+
+                    <div class="flex items-center gap-3">
+                        <img id="apPhotoPreview" alt="পণ্যের ছবি" class="hidden pb-photo-preview">
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <input type="file" id="apPhotoFile" accept="image/*" onchange="onProductPhotoChange(event, 'ap')" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)</span>
+                                <button type="button" id="apPhotoClear" onclick="clearProductPhoto('ap')" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-red-400">ছবি বাদ দিন</button>
+                            </div>
+                        </div>
+                    </div>
                     <input type="text" id="apEmoji" maxlength="4" placeholder="ইমোজি (যেমন: 💊, ⌚, 💻)" value="🎁" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <textarea id="apDesc" maxlength="500" placeholder="পণ্যের বিস্তারিত বিবরণ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none h-16"></textarea>
                     <button onclick="adminAddProduct()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">অ্যাডমিন পণ্য পাবলিশ করুন</button>
@@ -1277,6 +1397,56 @@
 
         function filterProducts() { renderProducts(); }
 
+
+        /* ---------- পণ্যের ছবি (ঐচ্ছিক, ইমোজি ফলব্যাক থাকে) ---------- */
+        const productPhotoDataUrl = { vp: '', ap: '' };
+        function isSafeProductImage(v) {
+            return typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+        }
+        function onProductPhotoChange(event, prefix) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) return toast('ছবির ফাইল বেছে নিন', 'error');
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(objectUrl);
+                const maxSide = 800;
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                let quality = 0.82;
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                while (dataUrl.length > 340000 && quality > 0.35) {
+                    quality -= 0.12;
+                    dataUrl = canvas.toDataURL('image/jpeg', quality);
+                }
+                if (dataUrl.length > 390000) return toast('ছবিটি অনেক বড়, ছোট ছবি দিন', 'error');
+                productPhotoDataUrl[prefix] = dataUrl;
+                const preview = $(prefix + 'PhotoPreview');
+                if (preview) { preview.src = dataUrl; preview.classList.remove('hidden'); }
+                const clearBtn = $(prefix + 'PhotoClear');
+                if (clearBtn) clearBtn.classList.remove('hidden');
+                toast('পণ্যের ছবি তৈরি হয়েছে', 'success');
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                toast('ছবিটি পড়া যায়নি', 'error');
+            };
+            img.src = objectUrl;
+        }
+        function clearProductPhoto(prefix) {
+            productPhotoDataUrl[prefix] = '';
+            const preview = $(prefix + 'PhotoPreview');
+            if (preview) { preview.removeAttribute('src'); preview.classList.add('hidden'); }
+            const fileInput = $(prefix + 'PhotoFile');
+            if (fileInput) fileInput.value = '';
+            const clearBtn = $(prefix + 'PhotoClear');
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
         function renderProducts() {
             const query = ($('searchInput').value || '').toLowerCase().trim();
             const grid = $('productGrid');
@@ -1303,28 +1473,34 @@
             $('prodCountBadge').textContent = `${filtered.length} ${currentLang === 'bn' ? 'টি পণ্য' : 'items'}`;
 
             if (!filtered.length) {
-                grid.innerHTML = `<div class="col-span-2 sm:col-span-3 text-center py-10 text-zinc-500 text-xs">${referralVendorId ? 'এই দোকানে এখনো কোনো সক্রিয় পণ্য নেই। দোকান অনুমোদিত হয়ে পণ্য যোগ করলে এখানে দেখা যাবে।' : 'এই বিভাগে কোনো সক্রিয় পণ্য পাওয়া যায়নি।'}</div>`;
+                grid.innerHTML = `<div class="pb-empty">${referralVendorId ? 'এই দোকানে এখনো কোনো সক্রিয় পণ্য নেই। দোকান অনুমোদিত হয়ে পণ্য যোগ করলে এখানে দেখা যাবে।' : 'এই বিভাগে কোনো সক্রিয় পণ্য পাওয়া যায়নি।'}</div>`;
                 return;
             }
 
             filtered.forEach(item => {
                 const card = document.createElement('div');
-                card.className = 'glass-panel p-3 rounded-2xl flex flex-col justify-between border border-zinc-800 hover:border-darkRed/60 transition group cursor-pointer relative';
+                card.className = 'glass-panel pb-product-card flex flex-col cursor-pointer relative';
                 card.onclick = () => openProductDetails(item.id);
                 const rxTag = item.pharma && item.pharma.rx
-                    ? '<span class="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Rx</span>'
+                    ? '<span class="pb-rx">Rx</span>'
                     : '';
+                const discountPct = item.oldPrice && Number(item.oldPrice) > Number(item.price)
+                    ? Math.round((1 - Number(item.price) / Number(item.oldPrice)) * 100)
+                    : 0;
                 card.innerHTML = `
-                    ${item.badge ? `<span class="absolute top-2.5 left-2.5 bg-darkRed text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow">${esc(item.badge)}</span>` : ''}
-                    ${rxTag}
-                    <div class="text-center py-4 text-4xl group-hover:scale-110 transition duration-300">${esc(item.emoji || '📦')}</div>
-                    <div class="space-y-1">
-                        <div class="text-[10px] text-zinc-400 truncate"><i class="fa-solid fa-store text-accentRed"></i> ${esc(item.vendor || 'পকেট বাজার')}</div>
-                        <h3 class="text-xs font-bold text-white line-clamp-2">${esc(item.name)}</h3>
-                        ${item.pharma && item.pharma.generic ? `<div class="text-[10px] text-emerald-400 truncate">${esc(item.pharma.generic)} ${esc(item.pharma.strength || '')}</div>` : ''}
-                        <div class="flex items-center justify-between pt-1">
-                            <span class="text-xs font-extrabold text-accentRed">${formatPrice(item.price)}</span>
-                            ${item.oldPrice ? `<span class="text-[10px] text-zinc-500 line-through">${formatPrice(item.oldPrice)}</span>` : ''}
+                    <div class="pb-media">
+                        ${item.badge ? `<span class="pb-badge">${esc(item.badge)}</span>` : ''}
+                        ${discountPct > 0 ? `<span class="pb-discount">-${discountPct}%</span>` : ''}
+                        ${rxTag}
+                        ${isSafeProductImage(item.image) ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy">` : `<span class="pb-emoji">${esc(item.emoji || '📦')}</span>`}
+                    </div>
+                    <div class="pb-card-body">
+                        <div class="pb-vendor"><i class="fa-solid fa-store text-accentRed"></i> ${esc(item.vendor || 'পকেট বাজার')}</div>
+                        <h3 class="pb-name text-white">${esc(item.name)}</h3>
+                        ${item.pharma && item.pharma.generic ? `<div class="text-[11px] text-emerald-600 truncate">${esc(item.pharma.generic)} ${esc(item.pharma.strength || '')}</div>` : ''}
+                        <div class="pb-price-row">
+                            <span class="pb-price">${formatPrice(item.price)}</span>
+                            ${item.oldPrice ? `<span class="pb-old-price">${formatPrice(item.oldPrice)}</span>` : ''}
                         </div>
                     </div>
                 `;
@@ -1347,9 +1523,10 @@
             ` : '';
 
             $('detailsContent').innerHTML = `
-                <div class="text-center py-6 text-7xl bg-black/40 rounded-2xl border border-zinc-800 relative">
-                    ${p.badge ? `<span class="absolute top-3 left-3 bg-darkRed text-white text-xs font-bold px-2.5 py-1 rounded-full">${esc(p.badge)}</span>` : ''}
-                    ${esc(p.emoji || '📦')}
+                <div class="pb-detail-media">
+                    ${p.badge ? `<span class="pb-badge">${esc(p.badge)}</span>` : ''}
+                    ${p.oldPrice && Number(p.oldPrice) > Number(p.price) ? `<span class="pb-discount">-${Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100)}%</span>` : ''}
+                    ${isSafeProductImage(p.image) ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<span class="pb-emoji">${esc(p.emoji || '📦')}</span>`}
                 </div>
                 <div class="space-y-2">
                     <div class="text-xs text-zinc-400 flex flex-wrap items-center gap-2">
@@ -1358,7 +1535,7 @@
                     </div>
                     <h1 class="text-lg font-bold text-white">${esc(p.name)}</h1>
                     <div class="flex items-center gap-3">
-                        <span class="text-lg font-extrabold text-accentRed">${formatPrice(p.price)}</span>
+                        <span class="pb-detail-price">${formatPrice(p.price)}</span>
                         ${p.oldPrice ? `<span class="text-sm text-zinc-500 line-through">${formatPrice(p.oldPrice)}</span>` : ''}
                         <span class="text-[11px] text-zinc-400">স্টক: ${Number(p.stock ?? 0)}</span>
                     </div>
@@ -1917,6 +2094,7 @@
                     oldPrice,
                     stock,
                     emoji,
+                    ...(isSafeProductImage(productPhotoDataUrl.vp) ? { image: productPhotoDataUrl.vp } : {}),
                     description,
                     badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'নতুন',
                     vendorId: me.id,
@@ -1927,6 +2105,7 @@
                 });
                 logAudit('vendor:' + me.id, 'product_add', `${name} (${categoryId})`);
                 ['vpName', 'vpPrice', 'vpOldPrice', 'vpDesc'].forEach(id => $(id).value = '');
+                clearProductPhoto('vp');
                 clearPharmaPayload('vp');
                 toast('পণ্যটি যুক্ত হয়েছে', 'success');
             } catch (e) {
@@ -2351,6 +2530,7 @@
                     oldPrice,
                     stock,
                     emoji,
+                    ...(isSafeProductImage(productPhotoDataUrl.ap) ? { image: productPhotoDataUrl.ap } : {}),
                     description,
                     badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'অফিশিয়াল',
                     vendorId: 'official',
@@ -2361,6 +2541,7 @@
                 });
                 logAudit('admin', 'product_add', `${name} (${categoryId})`);
                 ['apName', 'apPrice', 'apOldPrice', 'apDesc'].forEach(id => $(id).value = '');
+                clearProductPhoto('ap');
                 clearPharmaPayload('ap');
                 toast('অ্যাডমিন পণ্য পাবলিশ হয়েছে', 'success');
             } catch (e) {
