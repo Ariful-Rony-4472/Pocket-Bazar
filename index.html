@@ -284,6 +284,20 @@
                     Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।
                 </p>
             </div>
+            <div id="appInstallBanner" class="glass-panel p-3.5 rounded-2xl border border-pulseGold space-y-2.5">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-sm font-extrabold text-white">📱 পকেট বাজার অ্যাপ</div>
+                        <p class="text-[11px] text-zinc-400">ফোনে ইনস্টল করে এক ট্যাপেই বাজারে ঢুকুন।</p>
+                    </div>
+                    <button onclick="installPocketBazarApp()" class="shrink-0 px-4 py-2.5 rounded-xl glossy-button text-white text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> ডাউনলোড করুন
+                    </button>
+                </div>
+                <p id="appInstallHelpHome" class="hidden text-[11px] leading-relaxed text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+                    Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন।
+                </p>
+            </div>
             <div class="glass-panel p-3.5 rounded-2xl space-y-3">
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-zinc-400 text-sm"></i>
@@ -932,7 +946,16 @@
             deferredInstallPrompt = null;
             const help = $('appInstallHelp');
             if (help) help.classList.add('hidden');
+            const banner = $('appInstallBanner');
+            if (banner) banner.classList.add('hidden');
             toast('পকেট বাজার অ্যাপ ইনস্টল হয়েছে', 'success');
+        });
+        // অ্যাপ হিসেবে খোলা থাকলে (ইনস্টল করা) ডাউনলোড ব্যানার দেখানোর দরকার নেই।
+        document.addEventListener('DOMContentLoaded', () => {
+            const standalone = window.matchMedia('(display-mode: standalone)').matches
+                || window.navigator.standalone === true;
+            const banner = $('appInstallBanner');
+            if (standalone && banner) banner.classList.add('hidden');
         });
         function vendorShopPath(vendorId) { return '?vendor=' + encodeURIComponent(vendorId); }
         function vendorShopUrl(vendorId) {
@@ -990,6 +1013,8 @@
             }
             const help = $('appInstallHelp');
             if (help) help.classList.remove('hidden');
+            const helpHome = $('appInstallHelpHome');
+            if (helpHome) helpHome.classList.remove('hidden');
             toast('Chrome মেনু থেকে Install app / Add to Home screen চাপুন');
         }
 
