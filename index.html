@@ -462,7 +462,7 @@
                 </div>
             </div>
 
-            <div id="vStatsRow" class="grid grid-cols-3 gap-2 text-center"></div>
+            <div id="vStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
 
             <div class="glass-panel p-4 rounded-2xl space-y-3">
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-circle-plus text-accentRed"></i> ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন</h3>
@@ -1388,6 +1388,10 @@
             const orderDocs = [...byVendor.entries()].map(([vendorId, items], index) => {
                 const subtotal = items.reduce((sum, i) => sum + (i.price * i.qty), 0);
                 const charge = index === 0 ? deliveryCharge : 0;
+                // কোম্পানির কমিশন: পণ্যের দামের ৫% (ডেলিভারি চার্জের ওপর নয়)।
+                // অফিশিয়াল দোকানের বিক্রিতে কমিশন নেই, পুরোটাই কোম্পানির।
+                const commissionRate = vendorId === 'official' ? 0 : 0.05;
+                const commissionAmount = Math.round(subtotal * commissionRate);
                 return {
                     orderCode: '#' + groupId + (byVendor.size > 1 ? '-' + (index + 1) : ''),
                     groupId,
@@ -1407,6 +1411,9 @@
                     subtotal,
                     deliveryCharge: charge,
                     total: subtotal + charge,
+                    commissionRate,
+                    commissionAmount,
+                    vendorEarning: subtotal - commissionAmount,
                     paymentMethod: 'cash_on_delivery',
                     date: new Date().toLocaleDateString('bn-BD')
                 };
@@ -1631,15 +1638,18 @@
             const myProds = products.filter(p => p.vendorId === me.id && p.status !== 'cancelled');
             let gross = 0;
             orders.forEach(o => {
+                if (o.status === 'cancelled' || o.status === 'বাতিল (Cancelled)') return;
                 (o.items || []).forEach(it => {
                     if (it.vendorId === me.id) gross += it.price * it.qty;
                 });
             });
-            const net = Math.round(gross * 0.95);
+            const commission = Math.round(gross * 0.05);
+            const net = gross - commission;
             $('vStatsRow').innerHTML = `
                 <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">সক্রিয় পণ্য</div><div class="text-sm font-bold text-white">${myProds.length}</div></div>
                 <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">মোট বিক্রি</div><div class="text-sm font-bold text-white">${formatPrice(gross)}</div></div>
-                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">নিট আয় (৯৫%)</div><div class="text-sm font-bold text-emerald-400">${formatPrice(net)}</div></div>
+                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">কোম্পানির কমিশন (৫%)</div><div class="text-sm font-bold text-amber-400">${formatPrice(commission)}</div></div>
+                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">আপনার নিট আয় (৯৫%)</div><div class="text-sm font-bold text-emerald-400">${formatPrice(net)}</div></div>
             `;
 
             const list = $('vendorMyProductsList');
@@ -2201,6 +2211,21 @@
                 list.innerHTML = '<div class="text-center py-6 text-zinc-500 text-xs">কোনো অর্ডার নেই।</div>';
                 return;
             }
+            // কোম্পানির কমিশন হিসাব: দোকানদারের বিক্রির ৫% (বাতিল অর্ডার বাদে)।
+            const commissionOf = o => (o.vendorIds && o.vendorIds[0] === 'official')
+                ? 0 : Math.round((Number(o.subtotal) || 0) * 0.05);
+            const liveOrders = orders.filter(o => o.status !== 'বাতিল (Cancelled)');
+            const totalCommission = liveOrders.reduce((s, o) => s + commissionOf(o), 0);
+            const deliveredCommission = liveOrders
+                .filter(o => o.status === 'ডেলিভারি সম্পন্ন (Delivered)')
+                .reduce((s, o) => s + commissionOf(o), 0);
+            const summary = document.createElement('div');
+            summary.className = 'glass-panel p-3.5 rounded-xl border border-amber-500/40 text-xs space-y-1';
+            summary.innerHTML = `
+                <div class="flex justify-between"><span class="text-zinc-300">💰 কোম্পানির মোট কমিশন (৫%)</span><strong class="text-amber-400">${formatPrice(totalCommission)}</strong></div>
+                <div class="flex justify-between text-[11px]"><span class="text-zinc-400">ডেলিভারি সম্পন্ন অর্ডার থেকে নিশ্চিত কমিশন</span><span class="text-emerald-400">${formatPrice(deliveredCommission)}</span></div>
+            `;
+            list.appendChild(summary);
             orders.forEach((o, index) => {
                 const div = document.createElement('div');
                 div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2 text-xs';
@@ -2214,6 +2239,7 @@
                     </div>
                     <div class="text-zinc-300">ক্রেতা: <strong>${esc(o.customer.name)}</strong> (${esc(o.customer.phone)})</div>
                     <div class="text-[11px] text-zinc-400">${(o.items || []).map(it => `${esc(it.name)} × ${it.qty}`).join(', ')}</div>
+                    <div class="flex justify-between text-[11px]"><span class="text-zinc-400">পণ্যের দাম: ${formatPrice(o.subtotal)}</span><span class="text-amber-400">কমিশন ৫%: ${formatPrice(commissionOf(o))}</span><span class="text-emerald-400">দোকানদারের পাওনা: ${formatPrice((Number(o.subtotal) || 0) - commissionOf(o))}</span></div>
                     <div class="flex justify-between items-center pt-2 border-t border-zinc-800">
                         <span class="text-zinc-400">স্ট্যাটাস:</span>
                         <select class="status-select bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white">${optionsHtml}</select>
