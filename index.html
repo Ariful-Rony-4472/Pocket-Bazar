@@ -1241,12 +1241,58 @@
             if (banner) banner.classList.add('hidden');
             toast('পকেট বাজার অ্যাপ ইনস্টল হয়েছে', 'success');
         });
+        // iPhone/iPad-এ Chrome-এর install prompt আসে না; Safari-র
+        // Share > Add to Home Screen দিয়েই ইনস্টল করতে হয়।
+        function isIosDevice() {
+            const ua = navigator.userAgent || '';
+            return /iPhone|iPad|iPod/i.test(ua)
+                || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+        function isInAppBrowser() {
+            return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|Line\/|MicroMessenger/i
+                .test(navigator.userAgent || '');
+        }
+        function installHelpHtml() {
+            if (isIosDevice()) {
+                if (isInAppBrowser()) {
+                    return 'আইফোনে ইনস্টল করতে প্রথমে এই লিংকটি <strong class="text-white">Safari</strong>-তে খুলুন '
+                        + '(মেনু থেকে <strong class="text-white">Open in Safari</strong> বেছে নিন, অথবা লিংক কপি করে Safari-তে বসান)। '
+                        + 'তারপর Safari-র <strong class="text-white">Share ⬆️</strong> বোতাম চেপে '
+                        + '<strong class="text-white">Add to Home Screen</strong> বেছে <strong class="text-white">Add</strong> চাপুন।';
+                }
+                return 'আইফোনে ইনস্টল করতে Safari-র নিচে/উপরে <strong class="text-white">Share ⬆️</strong> বোতাম চাপুন, '
+                    + 'তারপর <strong class="text-white">Add to Home Screen</strong> বেছে <strong class="text-white">Add</strong> চাপুন। '
+                    + 'হোম স্ক্রিনে পকেট বাজার অ্যাপের আইকন এসে যাবে।';
+            }
+            if (isInAppBrowser()) {
+                return 'ইনস্টল করতে প্রথমে এই লিংকটি <strong class="text-white">Chrome</strong>-এ খুলুন '
+                    + '(মেনু থেকে <strong class="text-white">Open in Chrome</strong> বেছে নিন, অথবা লিংক কপি করে Chrome-এ বসান)। '
+                    + 'তারপর Chrome-এর <strong class="text-white">⋮ মেনু</strong> খুলে '
+                    + '<strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন।';
+            }
+            return 'Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে '
+                + '<strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন।';
+        }
+        function showInstallHelp() {
+            const html = installHelpHtml();
+            const help = $('appInstallHelp');
+            if (help) { help.innerHTML = html; help.classList.remove('hidden'); }
+            const helpHome = $('appInstallHelpHome');
+            if (helpHome) { helpHome.innerHTML = html; helpHome.classList.remove('hidden'); }
+        }
         // অ্যাপ হিসেবে খোলা থাকলে (ইনস্টল করা) ডাউনলোড ব্যানার দেখানোর দরকার নেই।
         document.addEventListener('DOMContentLoaded', () => {
             const standalone = window.matchMedia('(display-mode: standalone)').matches
                 || window.navigator.standalone === true;
             const banner = $('appInstallBanner');
             if (standalone && banner) banner.classList.add('hidden');
+            // প্ল্যাটফর্ম অনুযায়ী সাহায্যের লেখা আগেই বসিয়ে রাখি, যাতে
+            // আইফোনে কখনো Chrome-এর নির্দেশ না দেখায়।
+            const html = installHelpHtml();
+            const help = $('appInstallHelp');
+            if (help) help.innerHTML = html;
+            const helpHome = $('appInstallHelpHome');
+            if (helpHome) helpHome.innerHTML = html;
         });
         function vendorShopPath(vendorId) { return '?vendor=' + encodeURIComponent(vendorId); }
         function vendorShopUrl(vendorId) {
@@ -1329,6 +1375,15 @@
         }
         async function installPocketBazarApp() {
             if (appDownloadUrl) { window.open(appDownloadUrl, '_blank', 'noopener'); return; }
+            // iPhone/iPad-এ install prompt কখনো আসে না, অপেক্ষা না করে
+            // সঙ্গে সঙ্গে Safari-র নির্দেশ দেখাই। ইন-অ্যাপ ব্রাউজারেও একই।
+            if (isIosDevice() || isInAppBrowser()) {
+                showInstallHelp();
+                toast(isIosDevice()
+                    ? 'Safari-র Share ⬆️ বোতাম থেকে Add to Home Screen চাপুন'
+                    : 'প্রথমে লিংকটি Chrome/Safari-তে খুলুন');
+                return;
+            }
             // Chrome-এর install prompt পেজ খোলার একটু পরে তৈরি হতে পারে;
             // সঙ্গে সঙ্গে চাপ দিলে কয়েক সেকেন্ড অপেক্ষা করে সরাসরি prompt দেখাই।
             if (!deferredInstallPrompt && 'serviceWorker' in navigator) {
@@ -1344,10 +1399,7 @@
                 deferredInstallPrompt = null;
                 if (choice && choice.outcome === 'accepted') return;
             }
-            const help = $('appInstallHelp');
-            if (help) help.classList.remove('hidden');
-            const helpHome = $('appInstallHelpHome');
-            if (helpHome) helpHome.classList.remove('hidden');
+            showInstallHelp();
             toast('Chrome মেনু থেকে Install app / Add to Home screen চাপুন');
         }
 
