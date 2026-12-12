@@ -237,14 +237,12 @@ async function handleAuthUser(user, generation) {
   profile = { ...snap.data(), id: user.uid };
   const allowed =
     (profile.role === 'customer' && profile.status === 'active')
-    || (profile.role === 'vendor' && profile.status === 'approved');
+    || (profile.role === 'vendor' && ['pending', 'approved'].includes(profile.status));
 
   if (!allowed) {
     if (authOperationDepth > 0) return;
     if (!suppressAuthNotice) {
-      const message = profile.role === 'vendor' && profile.status === 'pending'
-        ? 'দোকানের আবেদন এখনো অ্যাডমিন অনুমোদন করেননি।'
-        : 'অ্যাকাউন্টটি সাময়িক বন্ধ আছে।';
+      const message = 'অ্যাকাউন্টটি সাময়িক বন্ধ আছে।';
       window.PBApp?.firebaseNotice?.(message);
     }
     profile = null;
@@ -277,7 +275,11 @@ async function handleAuthUser(user, generation) {
         },
         'vendor products',
       ),
-      listen(
+    );
+    // অনুমোদনের আগে অর্ডার আসতে পারে না; orders rules-ও শুধু approved
+    // vendor-কে পড়তে দেয়, তাই pending অবস্থায় এই subscription নয়।
+    if (profile.status === 'approved') {
+      roleUnsubscribers.push(listen(
         query(collection(db, 'orders'), where('vendorIds', 'array-contains', user.uid)),
         (snap) => {
           orders = snap.docs.map(orderData)
@@ -285,8 +287,8 @@ async function handleAuthUser(user, generation) {
           publish();
         },
         'vendor orders',
-      ),
-    );
+      ));
+    }
   }
   publish();
 }
@@ -418,13 +420,11 @@ const api = {
       const allowed = found
         && found.role === expectedRole
         && ((expectedRole === 'customer' && found.status === 'active')
-          || (expectedRole === 'vendor' && found.status === 'approved'));
+          || (expectedRole === 'vendor' && ['pending', 'approved'].includes(found.status)));
       if (!allowed) {
         await signOut(auth);
         const error = new Error('role-or-status-mismatch');
-        error.code = found?.role === 'vendor' && found?.status === 'pending'
-          ? 'pocket-bazar/vendor-pending'
-          : 'pocket-bazar/account-not-allowed';
+        error.code = 'pocket-bazar/account-not-allowed';
         throw error;
       }
       return found;
@@ -580,10 +580,15 @@ const api = {
       query(collection(db, 'products'), where('vendorId', '==', id)),
     );
     vendorProducts.forEach((product) => {
-      batch.update(product.ref, {
+      const fields = {
         vendorStatus: status,
         updatedAt: serverTimestamp(),
-      });
+      };
+      // অনুমোদনের অপেক্ষায় সাজিয়ে রাখা পণ্য অনুমোদন পেলেই লাইভ হবে।
+      if (status === 'approved' && product.data().status === 'pending') {
+        fields.status = 'active';
+      }
+      batch.update(product.ref, fields);
     });
     await batch.commit();
   },

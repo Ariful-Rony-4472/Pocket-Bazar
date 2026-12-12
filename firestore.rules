@@ -40,6 +40,12 @@ service cloud.firestore {
       return hasRole('vendor') && userProfile().status == 'approved';
     }
 
+    // অনুমোদনের অপেক্ষায় থাকা দোকানদার: ড্যাশবোর্ডে ঢুকে প্রোফাইল ও
+    // পণ্য সাজিয়ে রাখতে পারবেন, কিন্তু পণ্য প্রকাশ্যে যাবে না।
+    function isPendingVendor() {
+      return hasRole('vendor') && userProfile().status == 'pending';
+    }
+
     function isActiveCustomer() {
       return hasRole('customer') && userProfile().status == 'active';
     }
@@ -188,6 +194,14 @@ service cloud.firestore {
           && request.resource.data.vendorStatus == 'approved'
           && request.resource.data.status in ['active', 'pending']
         )
+        || (
+          // pending দোকানদারের পণ্য শুধু 'pending' অবস্থাতেই তৈরি হবে;
+          // প্রকাশ্য read শুধু status == 'active', তাই ক্রেতা দেখবেন না।
+          isPendingVendor()
+          && request.resource.data.vendorId == request.auth.uid
+          && request.resource.data.vendorStatus == 'pending'
+          && request.resource.data.status == 'pending'
+        )
       );
 
       allow update: if noSecrets(request.resource.data) && (
@@ -199,10 +213,20 @@ service cloud.firestore {
           && request.resource.data.vendorStatus == 'approved'
           && request.resource.data.status in ['active', 'pending', 'inactive', 'cancelled']
         )
+        || (
+          // pending দোকানদার নিজের পণ্য বদলাতে/বাতিল করতে পারবেন,
+          // কিন্তু নিজে নিজে 'active' করে প্রকাশ্যে আনতে পারবেন না।
+          isPendingVendor()
+          && resource.data.vendorId == request.auth.uid
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.vendorStatus == 'pending'
+          && request.resource.data.status in ['pending', 'inactive', 'cancelled']
+        )
       );
 
       allow delete: if isAdmin()
-        || (isApprovedVendor() && resource.data.vendorId == request.auth.uid);
+        || ((isApprovedVendor() || isPendingVendor())
+          && resource.data.vendorId == request.auth.uid);
     }
 
     // কার্টে একাধিক দোকানের পণ্য থাকলে client প্রতি দোকানের জন্য
