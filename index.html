@@ -721,7 +721,7 @@
                 </div>
             </div>
 
-            <div id="vPendingBanner" class="hidden glass-panel p-3.5 rounded-2xl border border-amber-500/50 text-[12px] leading-relaxed text-amber-200">⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — অনুমোদন পেলেই বিক্রি শুরু হবে। এর মধ্যে দোকানের প্রোফাইল ও পণ্য সাজিয়ে রাখুন।</div>
+            <div id="vPendingBanner" class="hidden glass-panel p-3.5 rounded-2xl border border-amber-500/50 text-[12px] leading-relaxed text-amber-200">⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন।</div>
 
             <div id="vStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
 
@@ -738,7 +738,13 @@
                 <button onclick="saveShopProfile()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">প্রোফাইল সংরক্ষণ করুন</button>
             </div>
 
-            <div class="glass-panel p-4 rounded-2xl space-y-3">
+            <div id="vProductLocked" class="hidden glass-panel p-4 rounded-2xl border border-amber-500/50 text-center space-y-1">
+                <div class="text-2xl">🔒</div>
+                <p class="text-[13px] font-bold text-amber-200">পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।</p>
+                <p class="text-[11px] text-zinc-400">নিবন্ধনের পেমেন্টের TrxID যাচাই করে অ্যাডমিন দোকান অনুমোদন করলেই পণ্য যোগ করার অপশন খুলবে।</p>
+            </div>
+
+            <div id="vendorProductPanel" class="glass-panel p-4 rounded-2xl space-y-3">
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-circle-plus text-accentRed"></i> ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন</h3>
                 <input type="text" id="vpName" maxlength="80" placeholder="পণ্যের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                 <div class="grid grid-cols-3 gap-2">
@@ -932,7 +938,7 @@
 
                 <!-- PORTAL: VENDOR -->
                 <div id="portalVendor" class="space-y-3 hidden">
-                    <p class="text-[11px] text-zinc-400">অনুমোদনের অপেক্ষায় থাকা দোকানদারও লগইন করে প্রোফাইল ও পণ্য সাজিয়ে রাখতে পারবেন।</p>
+                    <p class="text-[11px] text-zinc-400">অনুমোদনের অপেক্ষায় থাকা দোকানদার লগইন করে প্রোফাইল সাজাতে পারবেন; পেমেন্ট যাচাই ও অনুমোদনের পর পণ্য যোগ করতে পারবেন।</p>
                     <input type="email" id="vendorLoginEmail" maxlength="80" placeholder="দোকানদারের ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="password" id="vendorLoginPass" maxlength="64" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <button id="vendorLoginBtn" onclick="loginVendor()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">দোকানদার ড্যাশবোর্ডে প্রবেশ করুন</button>
@@ -1679,7 +1685,9 @@
             'ইতিমধ্যে অনুমোদিত? দোকানদার পোর্টালে লগইন করুন →': 'Already approved? Log in to the vendor portal →',
             'ভেন্ডর ড্যাশবোর্ড': 'Vendor Dashboard', 'কমিশন: ৫% | বিক্রেতার নিট আয়: ৯৫%': 'Commission: 5% | Vendor net earning: 95%',
             'আমার QR': 'My QR', 'লগআউট': 'Log Out',
-            '⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — অনুমোদন পেলেই বিক্রি শুরু হবে। এর মধ্যে দোকানের প্রোফাইল ও পণ্য সাজিয়ে রাখুন।': '⏳ Your shop is awaiting approval — selling starts once approved. Meanwhile, set up your shop profile and products.',
+            '⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন।': '⏳ Your shop is awaiting approval — you can add products after payment verification and admin approval. Meanwhile, set up your shop profile.',
+            'পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।': 'You can add products after payment verification and admin approval.',
+            'নিবন্ধনের পেমেন্টের TrxID যাচাই করে অ্যাডমিন দোকান অনুমোদন করলেই পণ্য যোগ করার অপশন খুলবে।': 'Product adding will unlock once the admin verifies your registration payment TrxID and approves the shop.',
             'দোকানের প্রোফাইল': 'Shop Profile',
             'দোকানের ছবি, ঠিকানা ও লোকেশন দিলে QR স্ক্যান করা ক্রেতারা সেগুলো দেখতে পাবেন।': 'Add your shop photo, address and location so customers who scan your QR can see them.',
             'প্রোফাইল সংরক্ষণ করুন': 'Save Profile', 'ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন': 'Add a New Product by Category',
@@ -1707,7 +1715,7 @@
             '🛒 ক্রেতা': '🛒 Customer', '🏪 দোকানদার': '🏪 Vendor', '🛡️ অ্যাডমিন': '🛡️ Admin',
             'ক্রেতা লগইন': 'Customer Login', 'নতুন ক্রেতা সাইন আপ': 'New Customer Sign Up',
             'ক্রেতা হিসেবে লগইন করুন': 'Log In as Customer', 'ক্রেতা অ্যাকাউন্ট তৈরি করুন': 'Create Customer Account',
-            'অনুমোদনের অপেক্ষায় থাকা দোকানদারও লগইন করে প্রোফাইল ও পণ্য সাজিয়ে রাখতে পারবেন।': 'Vendors awaiting approval can also log in and set up their profile and products.',
+            'অনুমোদনের অপেক্ষায় থাকা দোকানদার লগইন করে প্রোফাইল সাজাতে পারবেন; পেমেন্ট যাচাই ও অনুমোদনের পর পণ্য যোগ করতে পারবেন।': 'Vendors awaiting approval can log in and set up their profile; products can be added after payment verification and approval.',
             'দোকানদার ড্যাশবোর্ডে প্রবেশ করুন': 'Enter Vendor Dashboard',
             'নতুন দোকান নিবন্ধন করুন →': 'Register a New Shop →',
             'অ্যাডমিন লগইন Firebase Authentication দিয়ে হয়। নির্ধারিত অ্যাডমিন ইমেইলটি verified হলেই অ্যাডমিন প্যানেল খুলবে।': 'Admin login uses Firebase Authentication. The admin panel opens only when the designated admin email is verified.',
@@ -2566,7 +2574,7 @@
                 ['vStoreName', 'vOwnerName', 'vEmail', 'vPhone', 'vPass', 'vTrxId', 'vDrugLicense', 'vAddress']
                     .forEach(id => $(id).value = '');
                 resetVendorPaymentSelection();
-                toast('নিবন্ধন জমা হয়েছে। এখন লগইন করে দোকানের প্রোফাইল ও পণ্য সাজিয়ে রাখুন; অনুমোদন পেলেই বিক্রি শুরু হবে।', 'success');
+                toast('নিবন্ধন জমা হয়েছে। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।', 'success');
                 switchTab('home');
                 showVendorQrModal(newVendor);
             } catch (e) {
@@ -2681,6 +2689,10 @@
                 return;
             }
             $('vPendingBanner')?.classList.toggle('hidden', me.status !== 'pending');
+            // মালিকের নিয়ম (২০২৬-১২-১৩): পেমেন্ট TrxID যাচাই ও অ্যাডমিন
+            // অনুমোদনের আগে পণ্য যোগের কোনো অ্যাক্সেস নেই।
+            $('vendorProductPanel')?.classList.toggle('hidden', me.status !== 'approved');
+            $('vProductLocked')?.classList.toggle('hidden', me.status === 'approved');
             $('vDashStoreName').textContent = me.storeName;
             $('vDashMeta').textContent = `কমিশন: ৫% | বিক্রেতার আয়: ৯৫%${me.drugLicense ? ' | ড্রাগ লাইসেন্স: ' + me.drugLicense : ''}`;
             prefillShopProfileForm(me);
@@ -2696,7 +2708,7 @@
             const commission = Math.round(gross * COMPANY_COMMISSION_RATE);
             const net = gross - commission;
             $('vStatsRow').innerHTML = `
-                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">${me.status === 'pending' ? 'সাজানো পণ্য' : 'সক্রিয় পণ্য'}</div><div class="text-sm font-bold text-white">${myProds.length}</div></div>
+                <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">${me.status === 'pending' ? 'আমার পণ্য' : 'সক্রিয় পণ্য'}</div><div class="text-sm font-bold text-white">${myProds.length}</div></div>
                 <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">মোট বিক্রি</div><div class="text-sm font-bold text-white">${formatPrice(gross)}</div></div>
                 <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">কোম্পানির কমিশন (৫%)</div><div class="text-sm font-bold text-amber-400">${formatPrice(commission)}</div></div>
                 <div class="glass-panel p-2.5 rounded-xl"><div class="text-[10px] text-zinc-400">আপনার নিট আয় (৯৫%)</div><div class="text-sm font-bold text-emerald-400">${formatPrice(net)}</div></div>
@@ -2739,6 +2751,9 @@
         async function vendorAddProduct() {
             const me = getActiveVendor();
             if (!me) return toast('অনুমতি নেই', 'error');
+            if (me.status !== 'approved') {
+                return toast('পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।', 'error');
+            }
 
             const name = cap($('vpName').value, 80);
             const price = Number($('vpPrice').value);
@@ -2765,21 +2780,17 @@
                     badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'নতুন',
                     vendorId: me.id,
                     vendor: me.storeName,
-                    vendorStatus: me.status,
-                    status: me.status === 'pending' ? 'pending' : 'active',
+                    vendorStatus: 'approved',
+                    status: 'active',
                     ...(pharma ? { pharma } : {})
                 });
                 logAudit('vendor:' + me.id, 'product_add', `${name} (${categoryId})`);
                 ['vpName', 'vpPrice', 'vpOldPrice', 'vpDesc'].forEach(id => $(id).value = '');
                 clearProductPhoto('vp');
                 clearPharmaPayload('vp');
-                toast(me.status === 'pending'
-                    ? 'পণ্যটি সাজিয়ে রাখা হয়েছে। দোকান অনুমোদন পেলেই ক্রেতারা দেখতে পাবেন।'
-                    : 'পণ্যটি যুক্ত হয়েছে', 'success');
+                toast('পণ্যটি যুক্ত হয়েছে', 'success');
             } catch (e) {
-                toast(e?.code === 'permission-denied' && me.status === 'pending'
-                    ? 'পণ্য সংরক্ষণ হয়নি। Firebase Console-এ নতুন firestore.rules Publish করার পর আবার চেষ্টা করুন।'
-                    : fbError(e), 'error');
+                toast(fbError(e), 'error');
             }
         }
 
@@ -2960,7 +2971,7 @@
                 const vendorProfile = await (await fb()).login(email, pass, 'vendor');
                 $('vendorLoginPass').value = '';
                 toast(vendorProfile?.status === 'pending'
-                    ? 'লগইন সফল। দোকান অনুমোদনের অপেক্ষায় — প্রোফাইল ও পণ্য সাজিয়ে রাখুন।'
+                    ? 'লগইন সফল। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।'
                     : 'দোকানদার লগইন সফল', 'success');
                 showMarketAnimation(() => switchTab('vendor_dashboard'));
             } catch (e) {
