@@ -267,7 +267,7 @@
         /* photo upload preview */
         .pb-photo-preview{width:76px;height:76px;border-radius:14px;object-fit:cover;border:1.5px solid rgba(212,175,55,.7);box-shadow:var(--pb-shadow-sm);flex-shrink:0}
         /* modals + toast */
-        #categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,#vendorQrModal .glass-panel,#customerCareModal .glass-panel,#quickMenuModal .glass-panel{border-radius:22px!important;box-shadow:var(--pb-shadow-lg)}
+        #categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,#vendorQrModal .glass-panel,#customerCareModal .glass-panel,#quickMenuModal .glass-panel,#adminReauthModal .glass-panel{border-radius:22px!important;box-shadow:var(--pb-shadow-lg)}
         #toast{font-size:13.5px!important;padding:13px 18px!important;border-radius:14px!important;line-height:1.5}
         @media (max-width:400px){
             main{padding-left:11px!important;padding-right:11px!important}
@@ -317,7 +317,7 @@
         #brandSub{color:#AEC2E0!important}
         /* text contrast on navy */
         main .text-white,#quickMenuModal .text-white,#categoriesModal .text-white,
-        #marketDirectoryModal .text-white,#vendorQrModal .text-white,#customerCareModal .text-white{color:#FFFFFF}
+        #marketDirectoryModal .text-white,#vendorQrModal .text-white,#customerCareModal .text-white,#adminReauthModal .text-white{color:#FFFFFF}
         body .text-zinc-200{color:#E6EEFB}
         body .text-zinc-300{color:#C9D8F0}
         body .text-zinc-400{color:#AEC2E0}
@@ -367,13 +367,13 @@
         .pb-empty{background:rgba(13,31,58,.85);border-color:rgba(130,172,245,.28);color:var(--pb-muted)}
         /* modals */
         #quickMenuModal .glass-panel,#categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,
-        #vendorQrModal .glass-panel,#customerCareModal .glass-panel{
+        #vendorQrModal .glass-panel,#customerCareModal .glass-panel,#adminReauthModal .glass-panel{
             background:linear-gradient(165deg,#16305A 0%,#0C1F3D 100%);
             color:#F4F7FF;
             border:1.5px solid rgba(212,175,55,.65);
         }
         #quickMenuModal .bg-zinc-900,#categoriesModal .bg-zinc-900,
-        #marketDirectoryModal .bg-zinc-900,#vendorQrModal .bg-zinc-900{background-color:rgba(9,22,44,.78);border-color:rgba(130,172,245,.20)}
+        #marketDirectoryModal .bg-zinc-900,#vendorQrModal .bg-zinc-900,#adminReauthModal .bg-zinc-900{background-color:rgba(9,22,44,.78);border-color:rgba(130,172,245,.20)}
         #quickMenuModal .text-zinc-200,#categoriesModal .text-zinc-200{color:#E6EEFB}
         #customerCareModal .bg-zinc-900{background-color:rgba(9,22,44,.90);color:#FFFFFF}
         #customerCareModal #chatMessages{background-color:rgba(7,18,36,.92)}
@@ -1089,6 +1089,23 @@
         </div>
     </div>
 
+    <!-- ADMIN RE-AUTH MODAL: প্রতিবার অ্যাডমিন প্যানেলে ঢোকার আগে পাসওয়ার্ড যাচাই -->
+    <div id="adminReauthModal" class="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="glass-panel w-full max-w-sm rounded-2xl p-5 border border-zinc-700 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">🔒 অ্যাডমিন পাসওয়ার্ড যাচাই</h3>
+                <button onclick="closeAdminReauth()" aria-label="বন্ধ করুন" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-zinc-300 leading-relaxed">নিরাপত্তার জন্য অ্যাডমিন প্যানেলে ঢোকার আগে আপনার অ্যাডমিন পাসওয়ার্ডটি আবার দিন।</p>
+            <input type="password" id="adminReauthPass" placeholder="অ্যাডমিন পাসওয়ার্ড দিন" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAdminReauth()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-3 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+            <p id="adminReauthError" class="hidden text-xs font-bold text-red-400"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeAdminReauth()" class="py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-bold text-white">বাতিল করুন</button>
+                <button id="adminReauthBtn" onclick="submitAdminReauth()" class="py-3 rounded-xl glossy-button text-white text-xs font-bold">যাচাই করুন</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /* ---------- নিরাপত্তা ও ভ্যালিডেশন ---------- */
         const $ = id => document.getElementById(id);
@@ -1135,6 +1152,9 @@
         let auditLogs = [];
         let currentSession = null;
         let currentProfile = null;
+        // অ্যাডমিন প্যানেল আনলক শুধু মেমোরিতে থাকে; ট্যাব ছাড়লেই/রিলোড হলেই আবার পাসওয়ার্ড লাগবে।
+        let adminPanelUnlocked = false;
+        let adminReauthBusy = false;
 
         function fbError(error) {
             const code = error?.code || '';
@@ -1186,6 +1206,7 @@
         }
         function getSession() { return currentSession; }
         function clearSession() {
+            adminPanelUnlocked = false;
             currentSession = null;
             currentProfile = null;
             updateRoleChip();
@@ -1507,7 +1528,10 @@
                 updateAccountUI();
                 if (!$('tab-orders')?.classList.contains('hidden')) renderMyOrders();
                 if (!$('tab-vendor_dashboard')?.classList.contains('hidden')) renderVendorDashboard();
-                if (!$('tab-admin')?.classList.contains('hidden')) renderAdminDashboard();
+                if (!$('tab-admin')?.classList.contains('hidden')) {
+                    if (currentSession?.role === 'admin' && adminPanelUnlocked) renderAdminDashboard();
+                    else { $('tab-admin').classList.add('hidden'); $('tab-home')?.classList.remove('hidden'); }
+                }
             }
         };
 
@@ -1572,6 +1596,45 @@
             switchTab('account');
         }
 
+        function openAdminReauth() {
+            const err = $('adminReauthError');
+            if (err) { err.textContent = ''; err.classList.add('hidden'); }
+            const inp = $('adminReauthPass');
+            if (inp) inp.value = '';
+            $('adminReauthModal')?.classList.remove('hidden');
+            setTimeout(() => inp?.focus(), 50);
+        }
+        function closeAdminReauth() {
+            $('adminReauthModal')?.classList.add('hidden');
+            const inp = $('adminReauthPass');
+            if (inp) inp.value = '';
+        }
+        async function submitAdminReauth() {
+            if (adminReauthBusy) return;
+            const inp = $('adminReauthPass');
+            const err = $('adminReauthError');
+            const pass = inp ? inp.value : '';
+            const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
+            if (!pass) return showErr('অ্যাডমিন পাসওয়ার্ড দিন');
+            if (isPortalLocked('admin')) return showErr('অ্যাডমিন পোর্টাল ২ মিনিটের জন্য লক');
+            adminReauthBusy = true;
+            const btn = $('adminReauthBtn');
+            if (btn) btn.disabled = true;
+            try {
+                await (await fb()).reauthenticateAdmin(pass);
+                adminPanelUnlocked = true;
+                closeAdminReauth();
+                switchTab('admin');
+            } catch (e) {
+                pushPortalFail('admin');
+                if (inp) inp.value = '';
+                showErr('পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।');
+            } finally {
+                adminReauthBusy = false;
+                if (btn) btn.disabled = false;
+            }
+        }
+
         function switchTab(tabId, opts) {
             // হোমে গেলে ক্যাটাগরি ফিল্টার মুছে যাবে; ক্যাটাগরি মডাল থেকে
             // বেছে নেওয়ার সময় keepCategory দিয়ে ফিল্টার ধরে রাখা হয়।
@@ -1581,12 +1644,21 @@
                 renderHomeCategories();
                 renderProducts();
             }
+            if (tabId !== 'admin') adminPanelUnlocked = false;
             if (tabId === 'admin') {
                 const s = getSession();
                 if (!s || s.role !== 'admin') {
                     toast('অ্যাডমিন পোর্টালে লগইন করুন', 'error');
                     selectPortal('admin');
                     tabId = 'account';
+                } else if (!adminPanelUnlocked) {
+                    // লগইন থাকলেও প্রতিবার প্যানেলে ঢোকার আগে পাসওয়ার্ড যাচাই।
+                    if (!$('tab-admin')?.classList.contains('hidden')) {
+                        $('tab-admin').classList.add('hidden');
+                        $('tab-home')?.classList.remove('hidden');
+                    }
+                    openAdminReauth();
+                    return;
                 }
             }
             if (tabId === 'vendor_dashboard') {
@@ -1796,7 +1868,13 @@
             'এখনো কোনো পণ্য নেই।': 'No products yet.',
             'অ্যাডমিন অ্যাকাউন্ট': 'Admin Account', 'ক্রেতা অ্যাকাউন্ট': 'Customer Account',
             'দোকানদার অ্যাকাউন্ট': 'Vendor Account', 'দোকানদার অ্যাকাউন্ট — অনুমোদনের অপেক্ষায়': 'Vendor Account — Awaiting Approval',
-            'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'দোকানদার ড্যাশবোর্ডে যান': 'Go to Vendor Dashboard',
+            'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel',
+            '🔒 অ্যাডমিন পাসওয়ার্ড যাচাই': '🔒 Verify Admin Password',
+            'নিরাপত্তার জন্য অ্যাডমিন প্যানেলে ঢোকার আগে আপনার অ্যাডমিন পাসওয়ার্ডটি আবার দিন।': 'For security, please re-enter your admin password before entering the admin panel.',
+            'অ্যাডমিন পাসওয়ার্ড দিন': 'Enter admin password',
+            'বাতিল করুন': 'Cancel', 'যাচাই করুন': 'Verify',
+            'পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।': 'Incorrect password. Please try again.',
+            'অ্যাডমিন পোর্টাল ২ মিনিটের জন্য লক': 'Admin portal locked for 2 minutes', 'দোকানদার ড্যাশবোর্ডে যান': 'Go to Vendor Dashboard',
             'আমার দোকান': 'My Shop', 'অফিশিয়াল': 'Official', 'পেন্ডিং': 'Pending', 'নতুন': 'New',
             'অ্যাডমিনিস্ট্রেটর': 'Administrator', 'অ্যাডমিন সক্রিয়': 'Admin Active',
             'স্বাগতম! পকেট বাজার কাস্টমার কেয়ারে আপনার প্রশ্ন লিখুন।': 'Welcome! Write your question to Pocket Bazar Customer Care.',
@@ -2990,6 +3068,7 @@
                 await (await fb()).loginAdmin(email, pass);
                 $('adminLoginPass').value = '';
                 toast('অ্যাডমিন লগইন সফল', 'success');
+                adminPanelUnlocked = true;
                 switchTab('admin');
             } catch (e) {
                 showAuthError('admin', fbError(e));

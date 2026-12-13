@@ -6,6 +6,8 @@ import {
   signInWithEmailAndPassword,
   sendEmailVerification,
   signOut,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {
   getFirestore,
@@ -495,6 +497,19 @@ const api = {
         handleAuthUser(auth.currentUser, generation).catch(() => {});
       }
     }
+  },
+
+  // অ্যাডমিন প্যানেলে প্রতিবার ঢোকার আগে পাসওয়ার্ড আবার যাচাই (owner rule 2026-12-13)
+  async reauthenticateAdmin(password) {
+    const user = auth.currentUser;
+    if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      const error = new Error('not-admin-email');
+      error.code = 'pocket-bazar/not-admin-email';
+      throw error;
+    }
+    const credential = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, credential);
+    return true;
   },
 
   async logout() {
