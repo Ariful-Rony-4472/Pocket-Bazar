@@ -351,6 +351,16 @@
             border:1.5px solid rgba(212,175,55,.65)!important;
         }
         #prodCountBadge{background:rgba(212,175,55,.16)!important;border-color:rgba(212,175,55,.55)!important;color:#F5C518!important}
+        /* TEMPORARY shop-allocation promo banner (remove #shopAllocationBanner block + this CSS to retire) */
+        #shopAllocationBanner{position:relative;overflow:hidden;border-radius:20px;padding:22px 18px;color:#fff;
+            background:radial-gradient(circle at 88% 12%,rgba(246,211,101,.42),transparent 34%),linear-gradient(135deg,#7f1d1d 0%,#b91c1c 38%,#0b2142 100%);
+            border:1px solid rgba(246,211,101,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 28px rgba(185,28,28,.28)}
+        #shopAllocationBanner .sab-badge{display:inline-block;background:#f6d365;color:#451a03;font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 9px;border-radius:999px}
+        #shopAllocationBanner .sab-headline{position:relative;margin-top:12px;font-size:clamp(26px,7.5vw,34px);line-height:1.18;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.35);overflow-wrap:break-word}
+        #shopAllocationBanner .sab-sub{position:relative;margin-top:10px;font-size:14px;line-height:1.55;color:#fff7ed;max-width:34rem}
+        #shopAllocationBanner .sab-cta{position:relative;margin-top:16px;border:0;border-radius:999px;background:#fff;color:#991b1b;font-weight:900;font-size:14px;padding:12px 20px;min-height:44px;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer}
+        #shopAllocationBanner .sab-cta:active{transform:scale(.98)}
+        #shopAllocationBanner .sab-emoji{position:absolute;right:-14px;bottom:-30px;font-size:104px;opacity:.14;pointer-events:none}
         /* product cards + media */
         .pb-product-card{background:linear-gradient(165deg,rgba(26,52,92,.92),rgba(13,31,58,.96));border:1px solid rgba(130,172,245,.22)!important;color:#F4F7FF}
         .pb-product-card:hover{border-color:rgba(212,175,55,.75)!important}
@@ -506,6 +516,15 @@
                     Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।
                 </p>
             </div>
+            <!-- TEMPORARY PROMO BANNER: shop allocation (Chief-approved 2026-12-16). To retire, delete this whole #shopAllocationBanner block and its CSS. -->
+            <section id="shopAllocationBanner" aria-label="বাজারের দোকান বরাদ্দ চলছে">
+                <span class="sab-emoji" aria-hidden="true">🏪</span>
+                <span class="sab-badge">সাময়িক অফার</span>
+                <h2 class="sab-headline">বাজারের দোকান বরাদ্দ চলছে</h2>
+                <p class="sab-sub">মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান ও QR। প্রথম ১,০০০ দোকানদারের জন্য সম্পূর্ণ ফ্রি ওয়েবসাইট।</p>
+                <button type="button" class="sab-cta" onclick="switchTab('vendor_reg')">দোকান বরাদ্দ নিন →</button>
+            </section>
+            <!-- /TEMPORARY PROMO BANNER -->
             <div id="appInstallBanner" class="glass-panel p-3.5 rounded-2xl border border-pulseGold space-y-2.5">
                 <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
@@ -1719,6 +1738,10 @@
             'অ্যাপ ডাউনলোড / ইনস্টল করুন': 'Download / Install the App',
             'Chrome-এ উপরের': 'In Chrome, open the top', '⋮ মেনু': '⋮ menu', 'খুলে': 'and tap',
             'অথবা': 'or', 'চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।': 'After installing, the shop saved in this browser will open again.',
+            'সাময়িক অফার': 'Limited-Time Offer',
+            'বাজারের দোকান বরাদ্দ চলছে': 'Shop Allocation in the Bazaar Is Now Open',
+            'মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান ও QR। প্রথম ১,০০০ দোকানদারের জন্য সম্পূর্ণ ফ্রি ওয়েবসাইট।': 'Your own online shop and QR for only ৳2,000. The first 1,000 shopkeepers also get a completely free website.',
+            'দোকান বরাদ্দ নিন →': 'Claim Your Shop →',
             '📱 পকেট বাজার অ্যাপ': '📱 Pocket Bazar App',
             'ফোনে ইনস্টল করে এক ট্যাপেই বাজারে ঢুকুন।': 'Install on your phone and enter the bazaar in one tap.',
             'ডাউনলোড করুন': 'Download', 'চাপুন।': 'Tap it.',
