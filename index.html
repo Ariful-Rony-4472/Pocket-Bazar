@@ -351,16 +351,6 @@
             border:1.5px solid rgba(212,175,55,.65)!important;
         }
         #prodCountBadge{background:rgba(212,175,55,.16)!important;border-color:rgba(212,175,55,.55)!important;color:#F5C518!important}
-        /* TEMPORARY shop-allocation promo banner (remove #shopAllocationBanner block + this CSS to retire) */
-        #shopAllocationBanner{position:relative;overflow:hidden;border-radius:20px;padding:22px 18px;color:#fff;
-            background:radial-gradient(circle at 88% 12%,rgba(246,211,101,.42),transparent 34%),linear-gradient(135deg,#7f1d1d 0%,#b91c1c 38%,#0b2142 100%);
-            border:1px solid rgba(246,211,101,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 28px rgba(185,28,28,.28)}
-        #shopAllocationBanner .sab-badge{display:inline-block;background:#f6d365;color:#451a03;font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 9px;border-radius:999px}
-        #shopAllocationBanner .sab-headline{position:relative;margin-top:12px;font-size:clamp(26px,7.5vw,34px);line-height:1.18;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.35);overflow-wrap:break-word}
-        #shopAllocationBanner .sab-sub{position:relative;margin-top:10px;font-size:14px;line-height:1.55;color:#fff7ed;max-width:34rem}
-        #shopAllocationBanner .sab-cta{position:relative;margin-top:16px;border:0;border-radius:999px;background:#fff;color:#991b1b;font-weight:900;font-size:14px;padding:12px 20px;min-height:44px;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer}
-        #shopAllocationBanner .sab-cta:active{transform:scale(.98)}
-        #shopAllocationBanner .sab-emoji{position:absolute;right:-14px;bottom:-30px;font-size:104px;opacity:.14;pointer-events:none}
         /* product cards + media */
         .pb-product-card{background:linear-gradient(165deg,rgba(26,52,92,.92),rgba(13,31,58,.96));border:1px solid rgba(130,172,245,.22)!important;color:#F4F7FF}
         .pb-product-card:hover{border-color:rgba(212,175,55,.75)!important}
@@ -425,7 +415,7 @@
             <img src="./icons/icon.svg" alt="Pocket Bazar" class="w-11 h-11 rounded-xl object-cover border border-yellow-500/60 shadow">
             <div>
                 <h1 id="brandTitle" class="text-lg font-bold tracking-wide text-white drop-shadow">পকেট বাজার</h1>
-                <p id="brandSub" class="text-[10px] text-zinc-400">মাল্টি-ভেন্ডর মার্কেটপ্লেস • সক্রিয় ক্যাটাগরি</p>
+                <p id="brandSub" class="text-[10px] text-zinc-400">মাল্টি-ভেন্ডর মার্কেটপ্লেস • ১০৭ ক্যাটাগরি</p>
             </div>
         </div>
 
@@ -456,10 +446,10 @@
                     <span class="text-xl">🗂️</span>
                     <div>
                         <div class="text-xs font-bold text-zinc-200">সব ক্যাটাগরি</div>
-                        <div id="quickCatCount" class="text-[10px] text-zinc-400">পণ্য আছে এমন বিভাগ</div>
+                        <div class="text-[10px] text-zinc-400">১০৭টি বিভাগ</div>
                     </div>
                 </button>
-                <button id="quickPharmaBtn" onclick="toggleQuickMenu(); selectCategory('pharmaceuticals')" class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-emerald-500 text-left transition">
+                <button onclick="toggleQuickMenu(); selectCategory('pharmaceuticals')" class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-emerald-500 text-left transition">
                     <span class="text-xl">💊</span>
                     <div>
                         <div class="text-xs font-bold text-emerald-400">ফার্মাসিউটিক্যালস</div>
@@ -516,15 +506,6 @@
                     Chrome-এ উপরের <strong class="text-white">⋮ মেনু</strong> খুলে <strong class="text-white">Install app</strong> অথবা <strong class="text-white">Add to Home screen</strong> চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।
                 </p>
             </div>
-            <!-- TEMPORARY PROMO BANNER: shop allocation (Chief-approved 2026-12-16). To retire, delete this whole #shopAllocationBanner block and its CSS. -->
-            <section id="shopAllocationBanner" aria-label="বাজারের দোকান বরাদ্দ চলছে">
-                <span class="sab-emoji" aria-hidden="true">🏪</span>
-                <span class="sab-badge">সাময়িক অফার</span>
-                <h2 class="sab-headline">বাজারের দোকান বরাদ্দ চলছে</h2>
-                <p class="sab-sub">মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান ও QR। প্রথম ১,০০০ দোকানদারের জন্য সম্পূর্ণ ফ্রি ওয়েবসাইট।</p>
-                <button type="button" class="sab-cta" onclick="switchTab('vendor_reg')">দোকান বরাদ্দ নিন →</button>
-            </section>
-            <!-- /TEMPORARY PROMO BANNER -->
             <div id="appInstallBanner" class="glass-panel p-3.5 rounded-2xl border border-pulseGold space-y-2.5">
                 <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
@@ -563,7 +544,7 @@
                 <div class="flex items-center justify-between">
                     <span id="catLabelHead" class="text-xs font-semibold text-zinc-400">জনপ্রিয় ক্যাটাগরি:</span>
                     <button onclick="openCategoriesModal()" class="text-xs font-bold text-accentRed hover:underline flex items-center gap-1">
-                        <span id="allCatBtnText">সব সক্রিয় বিভাগ দেখুন</span> <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        <span id="allCatBtnText">সব বিভাগ দেখুন (১০৭)</span> <i class="fa-solid fa-chevron-right text-[10px]"></i>
                     </button>
                 </div>
                 <div id="homeCategoriesScroll" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
@@ -588,12 +569,6 @@
                 <span id="prodCountBadge" class="text-[11px] text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">0টি পণ্য</span>
             </div>
             <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-            <section class="glass-panel p-4 rounded-2xl space-y-2 text-xs" aria-label="ডেলিভারি তথ্য">
-                <h2 class="text-sm font-bold text-white">ডেলিভারি তথ্য</h2>
-                <p class="text-zinc-300">ঢাকা সিটির ভেতরে ডেলিভারি চার্জ ৳৮০।</p>
-                <p class="text-zinc-300">ঢাকার বাইরে সারাদেশে ডেলিভারি চার্জ ৳১৬০।</p>
-                <p class="text-zinc-400">অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।</p>
-            </section>
         </div>
 
         <!-- TAB: PRODUCT DETAILS -->
@@ -619,7 +594,6 @@
                     <option value="80">ঢাকা সিটির ভেতরে (ডেলিভারি চার্জ ৳৮০)</option>
                     <option value="160">ঢাকার বাইরে সারাদেশ (ডেলিভারি চার্জ ৳১৬০)</option>
                 </select>
-                <p class="text-[11px] leading-relaxed text-zinc-400">ঢাকা সিটির ভেতরে ৳৮০, ঢাকার বাইরে সারাদেশে ৳১৬০। অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।</p>
                 <input type="text" id="custAddress" maxlength="120" placeholder="বাসা/রোড নং এবং এলাকার নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                 <input type="text" id="custCity" maxlength="40" placeholder="জেলা / শহরের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
 
@@ -638,7 +612,6 @@
                         <div>
                             <div class="text-xs font-bold text-white">💵 ক্যাশ অন ডেলিভারি (Cash on Delivery)</div>
                             <div class="text-[11px] text-zinc-400 mt-0.5">পণ্য যাচাই করে ডেলিভারি ম্যানকে ক্যাশ পরিশোধ করুন।</div>
-                            <div class="text-[11px] text-zinc-500 mt-1">মার্চেন্ট বিকাশ/নগদ অনলাইন পেমেন্ট এখনো চালু হয়নি; চালু হলে এখানে দেখানো হবে।</div>
                         </div>
                     </div>
                 </div>
@@ -722,7 +695,7 @@
                     <input type="tel" id="vPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="password" id="vPass" maxlength="64" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="text" id="vTrxId" maxlength="20" placeholder="পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none font-mono">
-                    <input type="text" id="vDrugLicense" maxlength="40" placeholder="ড্রাগ লাইসেন্স নং (ফার্মেসি/ঔষধ বিক্রির জন্য বাধ্যতামূলক; অন্য দোকানে প্রযোজ্য নয়)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <input type="text" id="vDrugLicense" maxlength="40" placeholder="ড্রাগ লাইসেন্স নং (ফার্মাসিউটিক্যালস বিক্রির জন্য ঐচ্ছিক)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="text" id="vAddress" maxlength="120" placeholder="দোকানের পূর্ণ ঠিকানা *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
 
                     <button onclick="registerVendor()" class="w-full py-3.5 rounded-xl glossy-button text-white font-bold text-sm tracking-wide">
@@ -793,7 +766,6 @@
                         <input type="text" id="vpManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
                         <input type="month" id="vpExpiry" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                     </div>
-                    <p class="text-[11px] leading-relaxed text-amber-200">ঔষধের ক্যাটাগরিতে পণ্য প্রকাশ করতে আপনার দোকানের প্রোফাইলে ড্রাগ লাইসেন্স নম্বর থাকতে হবে। লাইসেন্স না থাকলে পণ্য প্রকাশ বন্ধ থাকবে।</p>
                     <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
                         <input type="checkbox" id="vpRx" class="accent-emerald-500"> প্রেসক্রিপশন আবশ্যক (Rx)
                     </label>
@@ -805,7 +777,7 @@
                     <div class="flex-1 min-w-0 space-y-1.5">
                         <input type="file" id="vpPhotoFile" accept="image/*" onchange="onProductPhotoChange(event, 'vp')" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন * (বাধ্যতামূলক)</span>
+                            <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)</span>
                             <button type="button" id="vpPhotoClear" onclick="clearProductPhoto('vp')" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-red-400">ছবি বাদ দিন</button>
                         </div>
                     </div>
@@ -872,10 +844,6 @@
                             <input type="text" id="apManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
                             <input type="month" id="apExpiry" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                         </div>
-                        <input type="text" id="apDrugLicense" maxlength="40" placeholder="ড্রাগ লাইসেন্স নং * (ঔষধের জন্য বাধ্যতামূলক)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
-                        <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
-                            <input type="checkbox" id="apLicenceVerified" class="accent-emerald-500"> ড্রাগ লাইসেন্স যাচাই করেছি *
-                        </label>
                         <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
                             <input type="checkbox" id="apRx" class="accent-emerald-500"> প্রেসক্রিপশন আবশ্যক (Rx)
                         </label>
@@ -887,7 +855,7 @@
                         <div class="flex-1 min-w-0 space-y-1.5">
                             <input type="file" id="apPhotoFile" accept="image/*" onchange="onProductPhotoChange(event, 'ap')" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন * (বাধ্যতামূলক)</span>
+                                <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)</span>
                                 <button type="button" id="apPhotoClear" onclick="clearProductPhoto('ap')" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-red-400">ছবি বাদ দিন</button>
                             </div>
                         </div>
@@ -1000,8 +968,8 @@
                 <!-- সকল ক্যাটাগরি শোকেস (লগইন পেজ) -->
                 <div id="loginAllCategoriesSection" class="pt-3 border-t border-zinc-800 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-darkRed"></i> সক্রিয় ক্যাটাগরি</span>
-                        <span id="loginCatCountBadge" class="text-[10px] font-bold text-accentRed bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">সক্রিয় বিভাগ</span>
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-darkRed"></i> সকল ক্যাটাগরি</span>
+                        <span id="loginCatCountBadge" class="text-[10px] font-bold text-accentRed bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">১০৭টি বিভাগ</span>
                     </div>
                     <input type="text" id="loginCatFilterInput" oninput="renderLoginAllCategories()" placeholder="লগইন পেজে ক্যাটাগরি খুঁজুন..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <div id="loginAllCategoriesGrid" class="max-h-52 overflow-y-auto grid grid-cols-2 gap-1.5 pr-1"></div>
@@ -1010,23 +978,6 @@
                 <p id="loginMsg" class="hidden text-[11px] text-red-400 font-semibold text-center"></p>
             </div>
         </div>
-
-        <footer class="mt-8 border-t border-zinc-800 pt-5 pb-2 space-y-3 text-center">
-            <div class="text-sm font-extrabold text-white">Pocket Bazar</div>
-            <div class="text-xs text-zinc-400">ঢাকা, বাংলাদেশ</div>
-            <div class="text-[11px] leading-relaxed text-zinc-400">
-                <span>ঢাকা সিটির ভেতরে ডেলিভারি ৳৮০</span>
-                <span aria-hidden="true"> • </span>
-                <span>ঢাকার বাইরে সারাদেশে ডেলিভারি ৳১৬০</span>
-            </div>
-            <p class="text-[11px] text-zinc-500">অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।</p>
-            <nav class="flex flex-wrap justify-center gap-x-4 gap-y-2 text-[11px] font-bold" aria-label="Pocket Bazar policies">
-                <a class="text-accentRed hover:underline" href="./privacy.html">গোপনীয়তা নীতি</a>
-                <a class="text-accentRed hover:underline" href="./return-policy.html">রিটার্ন ও রিফান্ড নীতি</a>
-                <a class="text-accentRed hover:underline" href="./support.html">সাপোর্ট</a>
-                <a class="text-accentRed hover:underline" href="./delete-account.html">অ্যাকাউন্ট মুছুন</a>
-            </nav>
-        </footer>
 
     </main>
 
@@ -1058,7 +1009,7 @@
     <div id="categoriesModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-lg max-h-[85vh] rounded-2xl flex flex-col border border-zinc-700 shadow-2xl">
             <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
-                <h3 id="catModalTitle" class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-darkRed"></i> সক্রিয় ক্যাটাগরি</h3>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-darkRed"></i> ১০৭টি ক্যাটাগরি (ফার্মাসিউটিক্যালস সহ)</h3>
                 <button onclick="closeCategoriesModal()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="p-3 border-b border-zinc-800">
@@ -1171,7 +1122,6 @@
         const cap = (s, n) => String(s ?? '').trim().slice(0, n);
 
         const PHARMA_CATS = new Set(['pharmaceuticals', 'otc_medicine', 'vitamins', 'surgical', 'herbal', 'maternal', 'dental']);
-        const MEDICINE_LICENSE_CATS = new Set(['pharmaceuticals', 'otc_medicine']);
         const SESSION_TTL_MS = 30 * 60 * 1000;
 
         let toastTimer;
@@ -1282,146 +1232,17 @@
         const categories105 = [{"id": "all", "bn": "সব বিভাগ", "en": "All Categories", "emoji": "✨"}, {"id": "pharmaceuticals", "bn": "ফার্মাসিউটিক্যালস ও ঔষধ", "en": "Pharmaceuticals & Medicine", "emoji": "💊"}, {"id": "otc_medicine", "bn": "ওটিসি ঔষধ ও ফার্স্ট এইড", "en": "OTC Medicine & First Aid", "emoji": "🩹"}, {"id": "vitamins", "bn": "ভিটামিন ও সাপ্লিমেন্ট", "en": "Vitamins & Supplements", "emoji": "🧪"}, {"id": "surgical", "bn": "সার্জিক্যাল ও ডায়াগনস্টিক", "en": "Surgical & Diagnostics", "emoji": "🩺"}, {"id": "women", "bn": "নারী ফ্যাশন", "en": "Women Fashion", "emoji": "👗"}, {"id": "men", "bn": "পুরুষ ফ্যাশন", "en": "Men Fashion", "emoji": "👔"}, {"id": "mobiles", "bn": "স্মার্টফোন ও গ্যাজেট", "en": "Smartphones & Gadgets", "emoji": "📱"}, {"id": "electronics", "bn": "ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্স", "en": "Electronics & Appliances", "emoji": "📺"}, {"id": "groceries", "bn": "কাঁচা বাজার ও গ্রোসারি", "en": "Groceries & Kitchen", "emoji": "🥬"}, {"id": "perfumes", "bn": "পারফিউম ও সুগন্ধি", "en": "Perfumes & Fragrances", "emoji": "🧴"}, {"id": "toys", "bn": "খেলনা ও বেবি কেয়ার", "en": "Toys & Baby Care", "emoji": "🧸"}, {"id": "accessories", "bn": "মোবাইল এক্সেসরিজ", "en": "Mobile Accessories", "emoji": "🎧"}, {"id": "software", "bn": "সফটওয়্যার ও ডিজিটাল লাইসেন্স", "en": "Software & Digital", "emoji": "💻"}, {"id": "laptops", "bn": "ল্যাপটপ ও কম্পিউটার", "en": "Laptops & Computers", "emoji": "🖥️"}, {"id": "watches", "bn": "ঘড়ি ও সানগ্লাস", "en": "Watches & Sunglasses", "emoji": "⌚"}, {"id": "shoes", "bn": "জুতা ও পাদুকা", "en": "Footwear", "emoji": "👞"}, {"id": "furniture", "bn": "ফার্নিচার ও হোম ডেকোর", "en": "Furniture & Decor", "emoji": "🪑"}, {"id": "books", "bn": "বই ও স্টেশনারি", "en": "Books & Stationery", "emoji": "📚"}, {"id": "sports", "bn": "খেলাধুলা ও ফিটনেস", "en": "Sports & Fitness", "emoji": "⚽"}, {"id": "cosmetics", "bn": "প্রসাধন ও রূপচর্চা", "en": "Beauty & Cosmetics", "emoji": "💄"}, {"id": "kitchen", "bn": "রান্নাঘর ও ডাইনিং", "en": "Kitchen & Dining", "emoji": "🍳"}, {"id": "organic", "bn": "অর্গানিক ফুড ও মধু", "en": "Organic Food & Honey", "emoji": "🍯"}, {"id": "fruits", "bn": "তাজা ফলমূল", "en": "Fresh Fruits", "emoji": "🍎"}, {"id": "meat", "bn": "মাছ, মাংস ও ডিম", "en": "Fish, Meat & Eggs", "emoji": "🥩"}, {"id": "islamic", "bn": "ইসলামিক পণ্য ও আতর", "en": "Islamic Items & Attar", "emoji": "🕌"}, {"id": "tools", "bn": "হার্ডওয়্যার ও টুলস", "en": "Hardware & Tools", "emoji": "🛠️"}, {"id": "automotive", "bn": "গাড়ি ও বাইক এক্সেসরিজ", "en": "Automotive Parts", "emoji": "🏍️"}, {"id": "motorcycle_parts", "bn": "মোটরসাইকেল স্পেয়ার পার্টস", "en": "Motorcycle Spare Parts", "emoji": "🔩"}, {"id": "motorcycle_service", "bn": "মোটরসাইকেল রিপেয়ার ও সার্ভিসিং", "en": "Motorcycle Repair & Servicing", "emoji": "🔧"}, {"id": "pets", "bn": "পোষা প্রাণীর খাদ্য", "en": "Pet Supplies", "emoji": "🐾"}, {"id": "lighting", "bn": "লাইটিং ও ডেকোরেশন", "en": "Lighting & Decor", "emoji": "💡"}, {"id": "bags", "bn": "ব্যাগ ও লাগেজ", "en": "Bags & Luggage", "emoji": "🎒"}, {"id": "sunglasses", "bn": "আইওয়্যার ও ফ্রেম", "en": "Eyewear", "emoji": "🕶️"}, {"id": "fitness", "bn": "জিম ও এক্সারসাইজ", "en": "Gym Equipment", "emoji": "🏋️"}, {"id": "gardening", "bn": "বাগান ও বীজ", "en": "Gardening & Seeds", "emoji": "🌱"}, {"id": "medical", "bn": "স্বাস্থ্য ও চিকিৎসা সরঞ্জাম", "en": "Medical & Healthcare", "emoji": "🏥"}, {"id": "stationery", "bn": "অফিস স্টেশনারি", "en": "Office Stationery", "emoji": "📎"}, {"id": "crafts", "bn": "হস্তশিল্প ও অ্যান্টিক", "en": "Handicrafts & Antiques", "emoji": "🏺"}, {"id": "bedding", "bn": "বেডিং ও তোশক", "en": "Bedding & Pillows", "emoji": "🛏️"}, {"id": "curtains", "bn": "পর্দা ও কুশন", "en": "Curtains & Cushions", "emoji": "🪟"}, {"id": "hardware_auto", "bn": "স্বয়ংক্রিয় হার্ডওয়্যার যন্ত্রাংশ", "en": "Auto Hardware", "emoji": "⚙️"}, {"id": "embroidery", "bn": "এমব্রয়ডারি ডিজাইন সফটওয়্যার", "en": "Embroidery Software", "emoji": "🧵"}, {"id": "water_cups", "bn": "সিলড ১০০মিঃলিঃ পানির কাপ", "en": "Sealed 100ml Water Cups", "emoji": "💧"}, {"id": "apparel_women", "bn": "মহিলাদের থ্রিপিস ও কুর্তি", "en": "Women Three-Piece & Kurtis", "emoji": "👘"}, {"id": "mens_shirt", "bn": "পুরুষদের ফরমাল শার্ট", "en": "Men Formal Shirts", "emoji": "👔"}, {"id": "mens_tshirt", "bn": "ক্যাজুয়াল টি-শার্ট", "en": "Casual T-Shirts", "emoji": "👕"}, {"id": "pants", "bn": "প্যান্ট ও জিন্স", "en": "Pants & Jeans", "emoji": "👖"}, {"id": "jacket", "bn": "জ্যাকেট ও হুডি", "en": "Jackets & Hoodies", "emoji": "🧥"}, {"id": "saree", "bn": "জামদানি ও কাতান শাড়ি", "en": "Jamdani & Katan Sarees", "emoji": "🥻"}, {"id": "hijab", "bn": "হিজাব ও বোরকা", "en": "Hijab & Abaya", "emoji": "🧕"}, {"id": "undergarments", "bn": "ইনারওয়্যার", "en": "Undergarments", "emoji": "🩲"}, {"id": "sunglasses_men", "bn": "পুরুষদের সানগ্লাস", "en": "Men Sunglasses", "emoji": "🕶️"}, {"id": "wallet", "bn": "লেদার ওয়ালেট ও বেল্ট", "en": "Leather Wallets & Belts", "emoji": "💼"}, {"id": "trolley", "bn": "ট্রলি ব্যাগ", "en": "Trolley Bags", "emoji": "🧳"}, {"id": "umbrella", "bn": "ছাতা ও রেইনকোট", "en": "Umbrellas & Raincoats", "emoji": "☂️"}, {"id": "smartwatch", "bn": "স্মার্ট ওয়াচ ও ব্যান্ড", "en": "Smartwatches & Bands", "emoji": "⌚"}, {"id": "earbuds", "bn": "ওয়্যারলেস ইয়ারবাডস", "en": "Wireless Earbuds", "emoji": "🎧"}, {"id": "powerbank", "bn": "পাওয়ার ব্যাংক", "en": "Power Banks", "emoji": "🔋"}, {"id": "charger", "bn": "ফাস্ট চার্জার ও কেবল", "en": "Fast Chargers & Cables", "emoji": "🔌"}, {"id": "memory_card", "bn": "মেমোরি কার্ড ও পেনড্রাইভ", "en": "Memory Cards & Pendrives", "emoji": "💾"}, {"id": "router", "bn": "ওয়াইফাই রাউটার", "en": "WiFi Routers", "emoji": "📡"}, {"id": "speaker", "bn": "ব্লুটুথ স্পিকার", "en": "Bluetooth Speakers", "emoji": "🔊"}, {"id": "camera", "bn": "ডিজিটাল ক্যামেরা ও লেন্স", "en": "Cameras & Lenses", "emoji": "📷"}, {"id": "tripod", "bn": "ট্রিপড ও রিংলাইট", "en": "Tripods & Ringlights", "emoji": "📸"}, {"id": "tv", "bn": "স্মার্ট এলইডি টেলিভিশন", "en": "Smart LED TVs", "emoji": "📺"}, {"id": "ac", "bn": "এয়ার কন্ডিশনার (AC)", "en": "Air Conditioners", "emoji": "❄️"}, {"id": "fridge", "bn": "রেফ্রিজারেটর ও ডিপ ফ্রিজ", "en": "Refrigerators", "emoji": "🧊"}, {"id": "washing_machine", "bn": "ওয়াশিং মেশিন", "en": "Washing Machines", "emoji": "🌀"}, {"id": "microwave", "bn": "মাইক্রোওয়েভ ওভেন", "en": "Microwave Ovens", "emoji": "♨️"}, {"id": "blender", "bn": "ব্লেন্ডার ও জুসার", "en": "Blenders & Juicers", "emoji": "🍹"}, {"id": "iron", "bn": "ইলেকট্রিক আয়রন", "en": "Electric Irons", "emoji": "🔌"}, {"id": "fan", "bn": "সিলিং ও টেবিল ফ্যান", "en": "Ceiling & Table Fans", "emoji": "💨"}, {"id": "bulb", "bn": "এলইডি লাইট ও বাল্ব", "en": "LED Bulbs", "emoji": "💡"}, {"id": "rice_cooker", "bn": "রাইস কুকার", "en": "Rice Cookers", "emoji": "🍚"}, {"id": "kettle", "bn": "ইলেকট্রিক কেটল", "en": "Electric Kettles", "emoji": "☕"}, {"id": "pan", "bn": "ননস্টিক কুকওয়্যার সেট", "en": "Nonstick Cookware Sets", "emoji": "🍳"}, {"id": "bottle", "bn": "থার্মোফ্লাস্ক ও ওয়াটার বটল", "en": "Thermos Flasks & Bottles", "emoji": "🍼"}, {"id": "lunchbox", "bn": "লাঞ্চ বক্স", "en": "Lunch Boxes", "emoji": "🍱"}, {"id": "tissue", "bn": "টিস্যু পেপার ও ন্যাপকিন", "en": "Tissue & Napkins", "emoji": "🧻"}, {"id": "soap", "bn": "সোপ ও হ্যান্ডওয়াশ", "en": "Soaps & Handwash", "emoji": "🧼"}, {"id": "shampoo", "bn": "শ্যাম্পু ও কন্ডিশনার", "en": "Shampoo & Conditioner", "emoji": "🧴"}, {"id": "toothpaste", "bn": "টুথপেস্ট ও ব্রাশ", "en": "Toothpaste & Brushes", "emoji": "🦷"}, {"id": "oil", "bn": "হেয়ার অয়েল ও লোশন", "en": "Hair Oils & Lotions", "emoji": "🌿"}, {"id": "powder", "bn": "ট্যালকম পাউডার", "en": "Talcum Powders", "emoji": "✨"}, {"id": "diaper", "bn": "বেবি ডায়াপার ও ওয়াইপস", "en": "Baby Diapers & Wipes", "emoji": "👶"}, {"id": "milk", "bn": "গুঁড়ো দুধ ও লিকুইড মিল্ক", "en": "Milk Powder & Dairy", "emoji": "🥛"}, {"id": "tea", "bn": "চা পাতা ও কফি", "en": "Tea & Coffee", "emoji": "☕"}, {"id": "sugar", "bn": "চিনি, লবণ ও মসলা", "en": "Sugar, Salt & Spices", "emoji": "🧂"}, {"id": "oil_cooking", "bn": "ভোজ্য তেল ও ঘি", "en": "Cooking Oils & Ghee", "emoji": "🌻"}, {"id": "rice", "bn": "চাল ও ডাল", "en": "Rice & Lentils", "emoji": "🍚"}, {"id": "biscuits", "bn": "বিস্কুট ও স্ন্যাক্স", "en": "Biscuits & Snacks", "emoji": "🍪"}, {"id": "noodles", "bn": "নুডলস ও পাস্তা", "en": "Noodles & Pasta", "emoji": "🍜"}, {"id": "sauce", "bn": "সস ও কেচাপ", "en": "Sauces & Ketchup", "emoji": "🥫"}, {"id": "chocolate", "bn": "চকোলেট ও ক্যান্ডি", "en": "Chocolates & Candies", "emoji": "🍫"}, {"id": "cold_drinks", "bn": "কোল্ড ড্রিংকস ও জুস", "en": "Cold Drinks & Juices", "emoji": "🥤"}, {"id": "icecream", "bn": "আইসক্রিম ও ডেজার্ট", "en": "Ice Creams & Desserts", "emoji": "🍨"}, {"id": "honey_jar", "bn": "খাঁটি সুন্দরবনের মধু", "en": "Pure Honey Jars", "emoji": "🍯"}, {"id": "dates", "bn": "আবরাবি ও আজওয়া খেজুর", "en": "Premium Dates", "emoji": "🌴"}, {"id": "nuts", "bn": "কাজু বাদাম ও পেস্তা", "en": "Cashews & Pistachios", "emoji": "🥜"}, {"id": "gym_dumbbells", "bn": "ডাম্বেল ও কেটেলবেল", "en": "Dumbbells & Kettlebells", "emoji": "🏋️"}, {"id": "yoga_mat", "bn": "যোগা ম্যাট", "en": "Yoga Mats", "emoji": "🧘"}, {"id": "badminton", "bn": "ব্যাডমিন্টন ব্যাট ও শাটল", "en": "Badminton Sets", "emoji": "🏸"}, {"id": "football", "bn": "ফুটবল ও ক্রিকেট ব্যাট", "en": "Footballs & Cricket Bats", "emoji": "⚽"}, {"id": "cycle", "bn": "বাইসাইকেল ও হেলমেট", "en": "Bicycles & Helmets", "emoji": "🚲"}, {"id": "herbal", "bn": "হার্বাল ও আয়ুর্বেদিক", "en": "Herbal & Ayurvedic", "emoji": "🌿"}, {"id": "maternal", "bn": "মাতৃ ও প্রসূতি সেবা", "en": "Maternal Care", "emoji": "🤰"}, {"id": "dental", "bn": "ডেন্টাল ও ওরাল কেয়ার", "en": "Dental & Oral Care", "emoji": "🪥"}];
         const catMap = Object.fromEntries(categories105.map(c => [c.id, c]));
 
-        /* PB_COMPLAINT_HELPERS_START */
-        const SAMPLE_PRODUCT_NAMES = new Set([
-            'প্যারাসিটামল ৫০০মি.গ্রা. (১০টি ট্যাবলেট)',
-            'ওরাল রিহাইড্রেশন স্যালাইন (১০ প্যাক)',
-            'সফট লিনেন কুর্তি',
-            'ক্যাজুয়াল কটন শার্ট',
-            'স্মার্টফোন ১২ (৬/১২৮ জিবি)'
-        ]);
-        function isSampleProduct(item) {
-            return !!item && (item.isSample === true
-                || String(item.badge || '').includes('নমুনা')
-                || SAMPLE_PRODUCT_NAMES.has(String(item.name || '').trim())
-                || (item.vendorId === 'official' && !isSafeProductImage(item.image)));
-        }
-        function isCustomerVisibleProduct(item) {
-            return !!item && item.status === 'active'
-                && (!item.vendorStatus || ['approved', 'official'].includes(item.vendorStatus))
-                && (!referralVendorId || item.vendorId === referralVendorId);
-        }
-        function customerVisibleCategories(includeAll = true) {
-            const activeIds = new Set(products.filter(isCustomerVisibleProduct).map(item => item.categoryId));
-            return categories105.filter(cat => (includeAll && cat.id === 'all') || activeIds.has(cat.id));
-        }
-        function normalizeSearchText(value) {
-            return String(value ?? '')
-                .normalize('NFKD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
-                .toLowerCase()
-                .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-        const SEARCH_SYNONYM_GROUPS = [
-            ['ঔষধ','ওষুধ','medicine','pharma','pharmaceutical','pharmaceuticals','drug','tablet','ট্যাবলেট'],
-            ['প্যারাসিটামল','paracetamol','acetaminophen'],
-            ['স্যালাইন','saline','ors','oral rehydration'],
-            ['মোবাইল','ফোন','স্মার্টফোন','mobile','phone','smartphone'],
-            ['শার্ট','shirt','জামা','পোশাক','কাপড়','clothing','fashion'],
-            ['কুর্তি','kurti','থ্রিপিস','three piece'],
-            ['শাড়ি','saree','sari','জামদানি','jamdani'],
-            ['জুতা','জুতো','shoe','shoes','footwear','স্যান্ডেল','sandal'],
-            ['বাজার','গ্রোসারি','grocery','groceries','কাঁচা বাজার','kitchen'],
-            ['চাল','rice','ডাল','lentil','lentils'],
-            ['তেল','oil','ঘি','ghee'],
-            ['দুধ','milk','dairy'],
-            ['কম্পিউটার','computer','ল্যাপটপ','laptop','pc'],
-            ['ঘড়ি','watch','smartwatch','স্মার্ট ওয়াচ'],
-            ['ব্যাগ','bag','luggage','ট্রলি','trolley'],
-            ['মোটরসাইকেল','বাইক','motorcycle','bike','spare parts','স্পেয়ার পার্টস'],
-            ['প্রসাধন','cosmetics','beauty','রূপচর্চা','makeup'],
-            ['খেলনা','toy','toys','বেবি','baby'],
-            ['ফার্নিচার','furniture','হোম ডেকোর','home decor'],
-            ['বই','book','books','স্টেশনারি','stationery']
-        ];
-        function searchTermAlternatives(term) {
-            const normalized = normalizeSearchText(term);
-            const out = new Set([normalized]);
-            SEARCH_SYNONYM_GROUPS.forEach(group => {
-                const normalizedGroup = group.map(normalizeSearchText);
-                if (normalizedGroup.includes(normalized)) normalizedGroup.forEach(value => out.add(value));
-            });
-            return [...out].filter(Boolean);
-        }
-        function productSearchHaystack(item) {
-            const cat = catMap[item.categoryId];
-            return normalizeSearchText([
-                item.name, item.description, item.vendor, item.badge,
-                item.categoryId, cat && cat.bn, cat && cat.en,
-                item.pharma && item.pharma.generic,
-                item.pharma && item.pharma.strength,
-                item.pharma && item.pharma.manufacturer,
-                item.pharma && item.pharma.expiry,
-                item.pharma && item.pharma.rx ? 'rx prescription প্রেসক্রিপশন' : 'otc',
-                isSampleProduct(item) ? 'নমুনা sample' : ''
-            ].filter(Boolean).join(' '));
-        }
-        function productMatchesSearch(item, rawQuery) {
-            const query = normalizeSearchText(rawQuery);
-            if (!query) return true;
-            const haystack = productSearchHaystack(item);
-            if (haystack.includes(query)) return true;
-            return query.split(' ').filter(Boolean).every(term =>
-                searchTermAlternatives(term).some(alternative => haystack.includes(alternative)));
-        }
-        function categoryMatchesSearch(cat, rawQuery) {
-            const query = normalizeSearchText(rawQuery);
-            if (!query) return true;
-            const haystack = normalizeSearchText([cat.id, cat.bn, cat.en].join(' '));
-            if (haystack.includes(query)) return true;
-            return query.split(' ').filter(Boolean).every(term =>
-                searchTermAlternatives(term).some(alternative => haystack.includes(alternative)));
-        }
-        function requiresDrugLicense(categoryId) {
-            return MEDICINE_LICENSE_CATS.has(categoryId);
-        }
-        function looksLikePharmacyShop(storeName) {
-            return /(ফার্মেসি|ফার্মা|ঔষধ|ওষুধ|pharmacy|pharma|medicine|drug)/i.test(String(storeName || ''));
-        }
-        /* PB_COMPLAINT_HELPERS_END */
-
-        function updateCategoryCounts() {
-            const visible = customerVisibleCategories(false);
-            const count = visible.length;
-            const brandSub = $('brandSub');
-            if (brandSub) brandSub.textContent = currentLang === 'bn'
-                ? `মাল্টি-ভেন্ডর মার্কেটপ্লেস • ${count}টি সক্রিয় ক্যাটাগরি`
-                : `Multi-Vendor Marketplace • ${count} Active Categories`;
-            const allBtn = $('allCatBtnText');
-            if (allBtn) allBtn.textContent = currentLang === 'bn'
-                ? `সব সক্রিয় বিভাগ দেখুন (${count})`
-                : `View All Active Categories (${count})`;
-            const quickCount = $('quickCatCount');
-            if (quickCount) quickCount.textContent = currentLang === 'bn'
-                ? `${count}টি সক্রিয় বিভাগ`
-                : `${count} active categories`;
-            const modalTitle = $('catModalTitle');
-            if (modalTitle) modalTitle.innerHTML = `<i class="fa-solid fa-layer-group text-darkRed"></i> ${currentLang === 'bn' ? `${count}টি সক্রিয় ক্যাটাগরি` : `${count} Active Categories`}`;
-            const quickPharma = $('quickPharmaBtn');
-            if (quickPharma) quickPharma.classList.toggle('hidden', !visible.some(cat => MEDICINE_LICENSE_CATS.has(cat.id)));
-        }
-        function syncSelectedCategoryVisibility() {
-            if (selectedCategory !== 'all'
-                && !customerVisibleCategories(false).some(cat => cat.id === selectedCategory)) {
-                selectedCategory = 'all';
-                $('pharmaNoticeBanner')?.classList.add('hidden');
-            }
-        }
-
         let currentLang = 'bn';
         try { if (localStorage.getItem('pb_lang') === 'en') currentLang = 'en'; } catch (e) {}
         let selectedCategory = 'all';
         let activePortal = 'customer';
 
         const seedProducts = [
-            { id: 'p1', categoryId: 'pharmaceuticals', name: 'প্যারাসিটামল ৫০০মি.গ্রা. (১০টি ট্যাবলেট)', price: 12, oldPrice: 15, stock: 120, emoji: '💊', badge: 'নমুনা', isSample: true, description: 'জ্বর ও ব্যথা উপশমে ব্যবহৃত। চিকিৎসকের পরামর্শ অনুযায়ী সেব্য।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active', pharma: { generic: 'Paracetamol', strength: '500mg', manufacturer: 'অনুমোদিত ফার্মা', expiry: '2028-06', rx: false } },
-            { id: 'p2', categoryId: 'otc_medicine', name: 'ওরাল রিহাইড্রেশন স্যালাইন (১০ প্যাক)', price: 60, oldPrice: 70, stock: 90, emoji: '🩹', badge: 'নমুনা', isSample: true, description: 'পানিশূন্যতা রোধে দ্রুত কার্যকরী।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
-            { id: 'p3', categoryId: 'women', name: 'সফট লিনেন কুর্তি', price: 1290, oldPrice: 1690, stock: 25, emoji: '👗', badge: 'নমুনা', isSample: true, description: 'আরামদায়ক কটন লিনেন কুর্তি।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
-            { id: 'p4', categoryId: 'men', name: 'ক্যাজুয়াল কটন শার্ট', price: 1090, oldPrice: 1450, stock: 30, emoji: '👔', badge: 'নমুনা', isSample: true, description: 'স্লিম ফিট কটন শার্ট।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
-            { id: 'p5', categoryId: 'mobiles', name: 'স্মার্টফোন ১২ (৬/১২৮ জিবি)', price: 15990, oldPrice: 18990, stock: 12, emoji: '📱', badge: 'নমুনা', isSample: true, description: '৬ জিবি র‍্যাম, ১২৮ জিবি স্টোরেজ।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' }
+            { id: 'p1', categoryId: 'pharmaceuticals', name: 'প্যারাসিটামল ৫০০মি.গ্রা. (১০টি ট্যাবলেট)', price: 12, oldPrice: 15, stock: 120, emoji: '💊', badge: 'ফার্মা', description: 'জ্বর ও ব্যথা উপশমে ব্যবহৃত। চিকিৎসকের পরামর্শ অনুযায়ী সেব্য।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active', pharma: { generic: 'Paracetamol', strength: '500mg', manufacturer: 'অনুমোদিত ফার্মা', expiry: '2028-06', rx: false } },
+            { id: 'p2', categoryId: 'otc_medicine', name: 'ওরাল রিহাইড্রেশন স্যালাইন (১০ প্যাক)', price: 60, oldPrice: 70, stock: 90, emoji: '🩹', badge: 'জরুরি', description: 'পানিশূন্যতা রোধে দ্রুত কার্যকরী।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
+            { id: 'p3', categoryId: 'women', name: 'সফট লিনেন কুর্তি', price: 1290, oldPrice: 1690, stock: 25, emoji: '👗', badge: 'জনপ্রিয়', description: 'আরামদায়ক কটন লিনেন কুর্তি।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
+            { id: 'p4', categoryId: 'men', name: 'ক্যাজুয়াল কটন শার্ট', price: 1090, oldPrice: 1450, stock: 30, emoji: '👔', badge: 'অফার', description: 'স্লিম ফিট কটন শার্ট।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' },
+            { id: 'p5', categoryId: 'mobiles', name: 'স্মার্টফোন ১২ (৬/১২৮ জিবি)', price: 15990, oldPrice: 18990, stock: 12, emoji: '📱', badge: 'সেরা বিক্রেতা', description: '৬ জিবি র‍্যাম, ১২৮ জিবি স্টোরেজ।', vendorId: 'official', vendor: 'পকেট বাজার অফিশিয়াল', status: 'active' }
         ];
         let products = [...seedProducts];
         let vendors = [];
@@ -1702,11 +1523,7 @@
                 admin = currentSession?.role === 'admin'
                     ? { email: currentSession.email || currentProfile?.email || '' }
                     : null;
-                syncSelectedCategoryVisibility();
                 updateRoleChip();
-                renderHomeCategories();
-                if (typeof renderLoginAllCategories === 'function') renderLoginAllCategories();
-                if (!$('categoriesModal')?.classList.contains('hidden')) filterCategoriesModal();
                 renderProducts();
                 updateAccountUI();
                 if (!$('tab-orders')?.classList.contains('hidden')) renderMyOrders();
@@ -1748,7 +1565,6 @@
                 wrap.appendChild(btn);
             });
             renderHomeCategories();
-            if (typeof renderLoginAllCategories === 'function') renderLoginAllCategories();
             updateVendorShopBanner();
             renderProducts();
             fb().then(api => { appDownloadUrl = api.APP_DOWNLOAD_URL || ''; }).catch(() => {});
@@ -1887,9 +1703,9 @@
             'পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস': 'Pocket Bazar — International-Standard Multi-Vendor Marketplace',
             'পকেট বাজার': 'Pocket Bazar', 'পকেট বাজার অফিশিয়াল': 'Pocket Bazar Official',
             'বাজারে যাচ্ছি…': 'Going to the bazaar…', 'দোকান খুলছে, এক মুহূর্ত!': 'Opening the shop, one moment!',
-            'মাল্টি-ভেন্ডর মার্কেটপ্লেস • সক্রিয় ক্যাটাগরি': 'Multi-Vendor Marketplace • Active Categories',
+            'মাল্টি-ভেন্ডর মার্কেটপ্লেস • ১০৭ ক্যাটাগরি': 'Multi-Vendor Marketplace • 107 Categories',
             'অতিথি': 'Guest', 'কুইক মেনু': 'Quick Menu', 'সব ক্যাটাগরি': 'All Categories',
-            'পণ্য আছে এমন বিভাগ': 'Categories with products', 'সক্রিয় বিভাগ': 'Active categories', 'সক্রিয় ক্যাটাগরি': 'Active Categories', 'ফার্মাসিউটিক্যালস': 'Pharmaceuticals',
+            '১০৭টি বিভাগ': '107 categories', 'ফার্মাসিউটিক্যালস': 'Pharmaceuticals',
             'ঔষধ ও হেলথকেয়ার': 'Medicine & Healthcare', 'আমার অর্ডার': 'My Orders',
             'লাইভ ট্র্যাকিং': 'Live Tracking', 'কাস্টমার কেয়ার': 'Customer Care',
             'তাৎক্ষণিক সহায়তা': 'Instant Support', 'ক্রেতা পোর্টাল': 'Customer Portal',
@@ -1903,17 +1719,13 @@
             'অ্যাপ ডাউনলোড / ইনস্টল করুন': 'Download / Install the App',
             'Chrome-এ উপরের': 'In Chrome, open the top', '⋮ মেনু': '⋮ menu', 'খুলে': 'and tap',
             'অথবা': 'or', 'চাপুন। ইনস্টলের পর এই ব্রাউজারে সংরক্ষিত দোকানটিই আবার খুলবে।': 'After installing, the shop saved in this browser will open again.',
-            'সাময়িক অফার': 'Limited-Time Offer',
-            'বাজারের দোকান বরাদ্দ চলছে': 'Shop Allocation in the Bazaar Is Now Open',
-            'মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান ও QR। প্রথম ১,০০০ দোকানদারের জন্য সম্পূর্ণ ফ্রি ওয়েবসাইট।': 'Your own online shop and QR for only ৳2,000. The first 1,000 shopkeepers also get a completely free website.',
-            'দোকান বরাদ্দ নিন →': 'Claim Your Shop →',
             '📱 পকেট বাজার অ্যাপ': '📱 Pocket Bazar App',
             'ফোনে ইনস্টল করে এক ট্যাপেই বাজারে ঢুকুন।': 'Install on your phone and enter the bazaar in one tap.',
             'ডাউনলোড করুন': 'Download', 'চাপুন।': 'Tap it.',
             'অ্যাপ শেয়ার করুন': 'Share the App', 'বন্ধুদের কাছে পকেট বাজারের লিংক পাঠান': 'Send the Pocket Bazar link to friends',
             'মার্কেট ডিরেক্টরি': 'Market Directory', '🏬 মার্কেট ডিরেক্টরি': '🏬 Market Directory',
             'সারা বাংলাদেশের মার্কেটের ঠিকানা ও লোকেশন': 'Market addresses and locations across Bangladesh',
-            'জনপ্রিয় ক্যাটাগরি:': 'Popular categories:', 'সব সক্রিয় বিভাগ দেখুন': 'View All Active Categories',
+            'জনপ্রিয় ক্যাটাগরি:': 'Popular categories:', 'সব বিভাগ দেখুন (১০৭)': 'View All Categories (107)',
             'ক্যাটাগরি': 'Category', '✕ সব দেখুন': '✕ View All',
             'ফার্মাসিউটিক্যালস নির্দেশিকা:': 'Pharmaceuticals notice:',
             'প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখানো আবশ্যক। ব্যাচ ও মেয়াদ দেখে গ্রহণ করুন।': 'For prescription-only (Rx) medicine, a valid prescription must be shown at delivery. Check the batch and expiry before accepting.',
@@ -1925,19 +1737,6 @@
             'কার্টে প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ রয়েছে। ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখাব।': 'Your cart contains prescription-only (Rx) medicine. I will show a valid prescription at delivery.',
             '💵 ক্যাশ অন ডেলিভারি (Cash on Delivery)': '💵 Cash on Delivery',
             'পণ্য যাচাই করে ডেলিভারি ম্যানকে ক্যাশ পরিশোধ করুন।': 'Check the product, then pay the delivery person in cash.',
-            'ডেলিভারি তথ্য': 'Delivery Information',
-            'ঢাকা সিটির ভেতরে ডেলিভারি চার্জ ৳৮০।': 'Delivery inside Dhaka City is ৳80.',
-            'ঢাকার বাইরে সারাদেশে ডেলিভারি চার্জ ৳১৬০।': 'Delivery outside Dhaka, nationwide, is ৳160.',
-            'অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।': 'The shop will confirm the delivery time after you order.',
-            'ঢাকা সিটির ভেতরে ৳৮০, ঢাকার বাইরে সারাদেশে ৳১৬০। অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।': '৳80 inside Dhaka City and ৳160 outside Dhaka nationwide. The shop will confirm the delivery time after you order.',
-            'মার্চেন্ট বিকাশ/নগদ অনলাইন পেমেন্ট এখনো চালু হয়নি; চালু হলে এখানে দেখানো হবে।': 'Merchant bKash/Nagad online payment is not active yet; it will appear here when enabled.',
-            'ঢাকা, বাংলাদেশ': 'Dhaka, Bangladesh',
-            'ঢাকা সিটির ভেতরে ডেলিভারি ৳৮০': 'Delivery inside Dhaka City: ৳80',
-            'ঢাকার বাইরে সারাদেশে ডেলিভারি ৳১৬০': 'Delivery outside Dhaka nationwide: ৳160',
-            'গোপনীয়তা নীতি': 'Privacy Policy',
-            'রিটার্ন ও রিফান্ড নীতি': 'Return & Refund Policy',
-            'সাপোর্ট': 'Support',
-            'অ্যাকাউন্ট মুছুন': 'Delete Account',
             'অর্ডার কনফার্ম করুন': 'Confirm Order', 'অভিনন্দন! আপনার অর্ডার সফল হয়েছে': 'Congratulations! Your order was successful',
             'আপনার অর্ডারটি গৃহীত হয়েছে। দ্রুতই নিশ্চিতকরণ কল পাবেন।': 'Your order has been received. You will get a confirmation call soon.',
             'অর্ডার আইডি:': 'Order ID:', 'পেমেন্ট:': 'Payment:', 'ক্যাশ অন ডেলিভারি': 'Cash on Delivery',
@@ -1967,7 +1766,7 @@
             'দোকানের ছবি, ঠিকানা ও লোকেশন দিলে QR স্ক্যান করা ক্রেতারা সেগুলো দেখতে পাবেন।': 'Add your shop photo, address and location so customers who scan your QR can see them.',
             'প্রোফাইল সংরক্ষণ করুন': 'Save Profile', 'ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন': 'Add a New Product by Category',
             '💊 ফার্মাসিউটিক্যালস তথ্য': '💊 Pharmaceuticals Information', 'প্রেসক্রিপশন আবশ্যক (Rx)': 'Prescription Required (Rx)',
-            'পণ্যের আসল ছবি দিন * (বাধ্যতামূলক)': 'Add a real product photo * (required)', 'নমুনা': 'Sample', 'নমুনা পণ্য — আসল দোকানের পণ্য নয়': 'Sample product — not from a real shop', 'ঔষধের ক্যাটাগরিতে পণ্য প্রকাশ করতে আপনার দোকানের প্রোফাইলে ড্রাগ লাইসেন্স নম্বর থাকতে হবে। লাইসেন্স না থাকলে পণ্য প্রকাশ বন্ধ থাকবে।': 'To publish medicine, your shop profile must have a drug licence number. Publishing stays blocked without it.', 'ড্রাগ লাইসেন্স যাচাই করেছি *': 'I have verified the drug licence *',
+            'পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)': 'Add a real product photo (optional, builds buyer trust)',
             'ছবি বাদ দিন': 'Remove Photo', 'পণ্য পাবলিশ করুন': 'Publish Product',
             'আপনার দোকানের পণ্যসমূহ (দাম নিয়ন্ত্রণ ও বাতিল)': 'Your Shop Products (price control & remove)',
             'এক্সক্লুসিভ অ্যাডমিন কন্ট্রোল': 'Exclusive Admin Control', 'অ্যাডমিন সেশন সক্রিয়': 'Admin session active',
@@ -1999,7 +1798,7 @@
             'নির্ধারিত অ্যাডমিন ইমেইল ও শক্তিশালী পাসওয়ার্ড দিন। Firebase থেকে verification ইমেইল যাবে; লিংকে ক্লিক করার পর উপরে লগইন করুন।': 'Enter the designated admin email and a strong password. Firebase will send a verification email; click the link, then log in above.',
             'অ্যাডমিন অ্যাকাউন্ট তৈরি / যাচাই ইমেইল পাঠান': 'Create Admin Account / Send Verification Email',
             'সকল ক্যাটাগরি': 'All Categories', 'হোম': 'Home', 'হেল্পলাইন': 'Helpline', 'অ্যাকাউন্ট': 'Account',
-            'সক্রিয় বিভাগসমূহ': 'Active Categories',
+            '১০৭টি ক্যাটাগরি (ফার্মাসিউটিক্যালস সহ)': '107 Categories (including Pharmaceuticals)',
             'দোকানদার নিজস্ব QR কোড': 'Vendor’s Own QR Code', 'দোকানের নাম': 'Shop Name',
             'স্ক্যান করলে ক্রেতা সরাসরি এই দোকানে ঢুকবেন': 'Scanning takes customers straight to this shop',
             'সতর্কতা: QR ব্যবহারের জন্য ওয়েবসাইটটি লাইভ ডোমেইনে (https) থাকতে হবে। লাইভ সাইট থেকে QR আবার ডাউনলোড করে ছাপান।': 'Warning: the website must be on a live domain (https) to use the QR. Download the QR again from the live site before printing.',
@@ -2016,7 +1815,7 @@
             'মালিকের নাম *': 'Owner’s Name *', 'দোকানদারের ইমেইল *': 'Vendor Email *',
             'পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *': 'Password (8+ characters, letters & numbers) *',
             'পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *': 'Choose a payment method and enter the TrxID (6–20 letters/numbers) *',
-            'ড্রাগ লাইসেন্স নং (ফার্মেসি/ঔষধ বিক্রির জন্য বাধ্যতামূলক; অন্য দোকানে প্রযোজ্য নয়)': 'Drug Licence No. (required for pharmacy/medicine sellers; not applicable to other shops)', 'ড্রাগ লাইসেন্স নং * (ঔষধের জন্য বাধ্যতামূলক)': 'Drug Licence No. * (required for medicine)',
+            'ড্রাগ লাইসেন্স নং (ফার্মাসিউটিক্যালস বিক্রির জন্য ঐচ্ছিক)': 'Drug Licence No. (optional, for selling pharmaceuticals)',
             'দোকানের পূর্ণ ঠিকানা *': 'Full Shop Address *',
             'দোকানের ঠিকানা (ক্রেতারা দেখতে পাবেন)': 'Shop Address (customers will see this)',
             'এলাকা (যেমন: যাত্রাবাড়ী, ঢাকা)': 'Area (e.g. Jatrabari, Dhaka)',
@@ -2276,10 +2075,8 @@
 
         function renderHomeCategories() {
             const container = $('homeCategoriesScroll');
-            if (!container) return;
-            updateCategoryCounts();
             container.innerHTML = '';
-            customerVisibleCategories(true).slice(0, 14).forEach(cat => {
+            categories105.slice(0, 14).forEach(cat => {
                 const isActive = selectedCategory === cat.id;
                 const btn = document.createElement('button');
                 btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition border ${isActive ? 'bg-darkRed border-darkRed text-white shadow-md' : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'}`;
@@ -2291,7 +2088,32 @@
 
         function filterProducts() { renderProducts(); }
 
-        /* ---------- পণ্যের আসল ছবি (নতুন পণ্যে বাধ্যতামূলক) ---------- */
+        // সাধারণ বাংলা শব্দের সমার্থক খোঁজ: "মোবাইল" লিখলেও স্মার্টফোন মিলবে।
+        const SEARCH_SYNONYMS = {
+            'মোবাইল': ['স্মার্টফোন', 'ফোন', 'smartphone', 'phone'],
+            'ফোন': ['স্মার্টফোন', 'মোবাইল', 'smartphone'],
+            'ঔষধ': ['প্যারাসিটামল', 'স্যালাইন', 'ফার্মা', 'medicine', 'paracetamol'],
+            'ওষুধ': ['প্যারাসিটামল', 'স্যালাইন', 'ফার্মা', 'medicine', 'paracetamol'],
+            'জামা': ['শার্ট', 'কুর্তি', 'পোশাক', 'ফ্যাশন', 'shirt', 'kurti'],
+            'পোশাক': ['শার্ট', 'কুর্তি', 'জামা', 'ফ্যাশন', 'shirt', 'kurti'],
+            'কাপড়': ['শার্ট', 'কুর্তি', 'পোশাক', 'ফ্যাশন'],
+            'মোটরসাইকেল': ['স্পেয়ার পার্টস', 'রিপেয়ার', 'সার্ভিসিং', 'motorcycle', 'spare parts'],
+            'বাইক': ['মোটরসাইকেল', 'স্পেয়ার পার্টস', 'motorcycle'],
+            'স্পেয়ার': ['মোটরসাইকেল', 'স্পেয়ার পার্টস', 'spare parts'],
+            'ইঞ্জিন অয়েল': ['মোটরসাইকেল', 'স্পেয়ার পার্টস', 'engine oil'],
+            'ব্রেক প্যাড': ['মোটরসাইকেল', 'স্পেয়ার পার্টস', 'brake'],
+            'স্পার্ক প্লাগ': ['মোটরসাইকেল', 'স্পেয়ার পার্টস', 'spark plug']
+        };
+        function searchSynonyms(query) {
+            const out = [];
+            for (const [key, values] of Object.entries(SEARCH_SYNONYMS)) {
+                if (query.includes(key)) out.push(...values);
+            }
+            return out;
+        }
+
+
+        /* ---------- পণ্যের ছবি (ঐচ্ছিক, ইমোজি ফলব্যাক থাকে) ---------- */
         const productPhotoDataUrl = { vp: '', ap: '' };
         function isSafeProductImage(v) {
             return typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
@@ -2352,7 +2174,21 @@
                 if (referralVendorId && item.vendorId !== referralVendorId) return false;
                 if (item.vendorStatus && !['approved', 'official'].includes(item.vendorStatus)) return false;
                 if (selectedCategory !== 'all' && item.categoryId !== selectedCategory) return false;
-                if (query && !productMatchesSearch(item, query)) return false;
+                if (query) {
+                    const cat = catMap[item.categoryId];
+                    const hay = [
+                        item.name,
+                        item.vendor,
+                        item.description,
+                        item.badge,
+                        cat && cat.bn,
+                        cat && cat.en,
+                        item.pharma && item.pharma.generic,
+                        item.pharma && item.pharma.manufacturer
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    const terms = [query, ...searchSynonyms(query)];
+                    if (!terms.some(t => hay.includes(t))) return false;
+                }
                 return true;
             });
 
@@ -2381,14 +2217,13 @@
                     : 0;
                 card.innerHTML = `
                     <div class="pb-media">
-                        ${isSampleProduct(item) ? '<span class="pb-badge">নমুনা</span>' : (item.badge ? `<span class="pb-badge">${esc(item.badge)}</span>` : '')}
+                        ${item.badge ? `<span class="pb-badge">${esc(item.badge)}</span>` : ''}
                         ${discountPct > 0 ? `<span class="pb-discount">-${discountPct}%</span>` : ''}
                         ${rxTag}
                         ${isSafeProductImage(item.image) ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy">` : `<span class="pb-emoji">${esc(item.emoji || '📦')}</span>`}
                     </div>
                     <div class="pb-card-body">
                         <div class="pb-vendor"><i class="fa-solid fa-store text-accentRed"></i> ${esc(item.vendor || 'পকেট বাজার')}</div>
-                        ${isSampleProduct(item) ? '<div class="text-[10px] font-bold text-amber-400">নমুনা পণ্য — আসল দোকানের পণ্য নয়</div>' : ''}
                         <h3 class="pb-name text-white">${esc(item.name)}</h3>
                         ${item.pharma && item.pharma.generic ? `<div class="text-[11px] text-emerald-600 truncate">${esc(item.pharma.generic)} ${esc(item.pharma.strength || '')}</div>` : ''}
                         <div class="pb-price-row">
@@ -2417,7 +2252,7 @@
 
             $('detailsContent').innerHTML = `
                 <div class="pb-detail-media">
-                    ${isSampleProduct(p) ? '<span class="pb-badge">নমুনা</span>' : (p.badge ? `<span class="pb-badge">${esc(p.badge)}</span>` : '')}
+                    ${p.badge ? `<span class="pb-badge">${esc(p.badge)}</span>` : ''}
                     ${p.oldPrice && Number(p.oldPrice) > Number(p.price) ? `<span class="pb-discount">-${Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100)}%</span>` : ''}
                     ${isSafeProductImage(p.image) ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<span class="pb-emoji">${esc(p.emoji || '📦')}</span>`}
                 </div>
@@ -2427,7 +2262,6 @@
                         <span>• ${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : p.categoryId)}</span>
                     </div>
                     <h1 class="text-lg font-bold text-white">${esc(p.name)}</h1>
-                    ${isSampleProduct(p) ? '<div class="text-[11px] font-bold text-amber-400">নমুনা পণ্য — আসল দোকানের পণ্য নয়</div>' : ''}
                     <div class="flex items-center gap-3">
                         <span class="pb-detail-price">${formatPrice(p.price)}</span>
                         ${p.oldPrice ? `<span class="text-sm text-zinc-500 line-through">${formatPrice(p.oldPrice)}</span>` : ''}
@@ -2690,18 +2524,13 @@
 
         function readPharmaPayload(prefix, categoryId) {
             if (!PHARMA_CATS.has(categoryId)) return null;
-            const payload = {
+            return {
                 generic: cap($(prefix + 'Generic').value, 60),
                 strength: cap($(prefix + 'Strength').value, 30),
                 manufacturer: cap($(prefix + 'Manufacturer').value, 50),
                 expiry: cap($(prefix + 'Expiry').value, 16),
                 rx: !!$(prefix + 'Rx').checked
             };
-            if (prefix === 'ap') {
-                payload.drugLicense = cap($('apDrugLicense')?.value, 40);
-                payload.licenceVerified = !!$('apLicenceVerified')?.checked;
-            }
-            return payload;
         }
 
         function clearPharmaPayload(prefix) {
@@ -2711,10 +2540,6 @@
             });
             const rx = $(prefix + 'Rx');
             if (rx) rx.checked = false;
-            if (prefix === 'ap') {
-                if ($('apDrugLicense')) $('apDrugLicense').value = '';
-                if ($('apLicenceVerified')) $('apLicenceVerified').checked = false;
-            }
         }
 
         /* ---------- দোকানদার নিবন্ধন ও ড্যাশবোর্ড ---------- */
@@ -2807,11 +2632,6 @@
             if (!isStrong(pass, 8)) return toast('পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন', 'error');
             if (!selectedVendorPayment) return toast('প্রথমে বিকাশ বা নগদ পেমেন্ট মাধ্যম বেছে নিন', 'error');
             if (!isTrxId(trxId)) return toast(`সঠিক ${VENDOR_PAYMENT_METHODS[selectedVendorPayment].shortLabel} TrxID দিন (৬–২০ অক্ষর/সংখ্যা)`, 'error');
-            if (looksLikePharmacyShop(storeName) && drugLicense.length < 3) {
-                return toast(currentLang === 'bn'
-                    ? 'ফার্মেসি/ঔষধের দোকানের জন্য ড্রাগ লাইসেন্স নম্বর বাধ্যতামূলক'
-                    : 'A drug licence number is required for a pharmacy/medicine shop', 'error');
-            }
             if (address.length < 5) return toast('দোকানের পূর্ণ ঠিকানা দিন', 'error');
 
             const phone = normPhone(phoneRaw);
@@ -3032,16 +2852,6 @@
             const pharma = readPharmaPayload('vp', categoryId);
             if (name.length < 2) return toast('পণ্যের নাম দিন', 'error');
             if (!(price > 0 && price <= 9999999)) return toast('সঠিক মূল্য দিন', 'error');
-            if (!isSafeProductImage(productPhotoDataUrl.vp)) {
-                return toast(currentLang === 'bn'
-                    ? 'পণ্যের আসল ছবি বাধ্যতামূলক — ছবি ছাড়া পণ্য প্রকাশ করা যাবে না'
-                    : 'A real product photo is required — products cannot be published without one', 'error');
-            }
-            if (requiresDrugLicense(categoryId) && !String(me.drugLicense || '').trim()) {
-                return toast(currentLang === 'bn'
-                    ? 'ঔষধ প্রকাশ করতে দোকানের প্রোফাইলে ড্রাগ লাইসেন্স নম্বর থাকতে হবে'
-                    : 'Your shop profile must have a drug licence number to publish medicine', 'error');
-            }
 
             try {
                 await (await fb()).createProduct({
@@ -3051,7 +2861,7 @@
                     oldPrice,
                     stock,
                     emoji,
-                    image: productPhotoDataUrl.vp,
+                    ...(isSafeProductImage(productPhotoDataUrl.vp) ? { image: productPhotoDataUrl.vp } : {}),
                     description,
                     badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'নতুন',
                     vendorId: me.id,
@@ -3277,8 +3087,8 @@
             const badge = $('loginCatCountBadge');
             if (!grid) return;
             const q = ($('loginCatFilterInput')?.value || '').toLowerCase().trim();
-            const list = customerVisibleCategories(false).filter(c => categoryMatchesSearch(c, q));
-            if (badge) badge.textContent = currentLang === 'bn' ? `${list.length}টি সক্রিয় বিভাগ` : `${list.length} active categories`;
+            const list = categories105.filter(c => c.id !== 'all' && (!q || c.bn.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)));
+            if (badge) badge.textContent = `${list.length}টি বিভাগ`;
             grid.innerHTML = '';
             list.forEach(c => {
                 const btn = document.createElement('button');
@@ -3524,17 +3334,6 @@
             const pharma = readPharmaPayload('ap', categoryId);
             if (name.length < 2) return toast('পণ্যের নাম দিন', 'error');
             if (!(price > 0 && price <= 9999999)) return toast('সঠিক মূল্য দিন', 'error');
-            if (!isSafeProductImage(productPhotoDataUrl.ap)) {
-                return toast(currentLang === 'bn'
-                    ? 'পণ্যের আসল ছবি বাধ্যতামূলক — ছবি ছাড়া পণ্য প্রকাশ করা যাবে না'
-                    : 'A real product photo is required — products cannot be published without one', 'error');
-            }
-            if (requiresDrugLicense(categoryId)
-                && (!pharma || String(pharma.drugLicense || '').trim().length < 3 || !pharma.licenceVerified)) {
-                return toast(currentLang === 'bn'
-                    ? 'ঔষধ প্রকাশ করতে ড্রাগ লাইসেন্স নম্বর দিয়ে যাচাই নিশ্চিত করুন'
-                    : 'Enter and verify the drug licence number before publishing medicine', 'error');
-            }
             try {
                 await (await fb()).createProduct({
                     categoryId,
@@ -3543,7 +3342,7 @@
                     oldPrice,
                     stock,
                     emoji,
-                    image: productPhotoDataUrl.ap,
+                    ...(isSafeProductImage(productPhotoDataUrl.ap) ? { image: productPhotoDataUrl.ap } : {}),
                     description,
                     badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'অফিশিয়াল',
                     vendorId: 'official',
@@ -3800,13 +3599,12 @@
         /* ---------- ক্যাটাগরি মডাল ও কাস্টমার কেয়ার ---------- */
         function openCategoriesModal() {
             $('categoriesModal').classList.remove('hidden');
-            updateCategoryCounts();
-            renderCategoriesModalList(customerVisibleCategories(true));
+            renderCategoriesModalList(categories105);
         }
         function closeCategoriesModal() { $('categoriesModal').classList.add('hidden'); }
         function filterCategoriesModal() {
-            const query = $('catSearchInput').value || '';
-            renderCategoriesModalList(customerVisibleCategories(true).filter(c => categoryMatchesSearch(c, query)));
+            const query = ($('catSearchInput').value || '').toLowerCase();
+            renderCategoriesModalList(categories105.filter(c => c.bn.toLowerCase().includes(query) || c.en.toLowerCase().includes(query)));
         }
         function renderCategoriesModalList(list) {
             const grid = $('categoriesGridModal');
