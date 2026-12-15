@@ -588,6 +588,12 @@
                 <span id="prodCountBadge" class="text-[11px] text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">0টি পণ্য</span>
             </div>
             <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            <section class="glass-panel p-4 rounded-2xl space-y-2 text-xs" aria-label="ডেলিভারি তথ্য">
+                <h2 class="text-sm font-bold text-white">ডেলিভারি তথ্য</h2>
+                <p class="text-zinc-300">ঢাকা সিটির ভেতরে ডেলিভারি চার্জ ৳৮০।</p>
+                <p class="text-zinc-300">ঢাকার বাইরে সারাদেশে ডেলিভারি চার্জ ৳১৬০।</p>
+                <p class="text-zinc-400">অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।</p>
+            </section>
         </div>
 
         <!-- TAB: PRODUCT DETAILS -->
@@ -613,6 +619,7 @@
                     <option value="80">ঢাকা সিটির ভেতরে (ডেলিভারি চার্জ ৳৮০)</option>
                     <option value="160">ঢাকার বাইরে সারাদেশ (ডেলিভারি চার্জ ৳১৬০)</option>
                 </select>
+                <p class="text-[11px] leading-relaxed text-zinc-400">ঢাকা সিটির ভেতরে ৳৮০, ঢাকার বাইরে সারাদেশে ৳১৬০। অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।</p>
                 <input type="text" id="custAddress" maxlength="120" placeholder="বাসা/রোড নং এবং এলাকার নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                 <input type="text" id="custCity" maxlength="40" placeholder="জেলা / শহরের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
 
@@ -631,6 +638,7 @@
                         <div>
                             <div class="text-xs font-bold text-white">💵 ক্যাশ অন ডেলিভারি (Cash on Delivery)</div>
                             <div class="text-[11px] text-zinc-400 mt-0.5">পণ্য যাচাই করে ডেলিভারি ম্যানকে ক্যাশ পরিশোধ করুন।</div>
+                            <div class="text-[11px] text-zinc-500 mt-1">মার্চেন্ট বিকাশ/নগদ অনলাইন পেমেন্ট এখনো চালু হয়নি; চালু হলে এখানে দেখানো হবে।</div>
                         </div>
                     </div>
                 </div>
@@ -1002,6 +1010,23 @@
                 <p id="loginMsg" class="hidden text-[11px] text-red-400 font-semibold text-center"></p>
             </div>
         </div>
+
+        <footer class="mt-8 border-t border-zinc-800 pt-5 pb-2 space-y-3 text-center">
+            <div class="text-sm font-extrabold text-white">Pocket Bazar</div>
+            <div class="text-xs text-zinc-400">ঢাকা, বাংলাদেশ</div>
+            <div class="text-[11px] leading-relaxed text-zinc-400">
+                <span>ঢাকা সিটির ভেতরে ডেলিভারি ৳৮০</span>
+                <span aria-hidden="true"> • </span>
+                <span>ঢাকার বাইরে সারাদেশে ডেলিভারি ৳১৬০</span>
+            </div>
+            <p class="text-[11px] text-zinc-500">অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।</p>
+            <nav class="flex flex-wrap justify-center gap-x-4 gap-y-2 text-[11px] font-bold" aria-label="Pocket Bazar policies">
+                <a class="text-accentRed hover:underline" href="./privacy.html">গোপনীয়তা নীতি</a>
+                <a class="text-accentRed hover:underline" href="./return-policy.html">রিটার্ন ও রিফান্ড নীতি</a>
+                <a class="text-accentRed hover:underline" href="./support.html">সাপোর্ট</a>
+                <a class="text-accentRed hover:underline" href="./delete-account.html">অ্যাকাউন্ট মুছুন</a>
+            </nav>
+        </footer>
 
     </main>
 
@@ -1900,6 +1925,19 @@
             'কার্টে প্রেসক্রিপশন-প্রয়োজনীয় (Rx) ঔষধ রয়েছে। ডেলিভারির সময় বৈধ প্রেসক্রিপশন দেখাব।': 'Your cart contains prescription-only (Rx) medicine. I will show a valid prescription at delivery.',
             '💵 ক্যাশ অন ডেলিভারি (Cash on Delivery)': '💵 Cash on Delivery',
             'পণ্য যাচাই করে ডেলিভারি ম্যানকে ক্যাশ পরিশোধ করুন।': 'Check the product, then pay the delivery person in cash.',
+            'ডেলিভারি তথ্য': 'Delivery Information',
+            'ঢাকা সিটির ভেতরে ডেলিভারি চার্জ ৳৮০।': 'Delivery inside Dhaka City is ৳80.',
+            'ঢাকার বাইরে সারাদেশে ডেলিভারি চার্জ ৳১৬০।': 'Delivery outside Dhaka, nationwide, is ৳160.',
+            'অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।': 'The shop will confirm the delivery time after you order.',
+            'ঢাকা সিটির ভেতরে ৳৮০, ঢাকার বাইরে সারাদেশে ৳১৬০। অর্ডারের পর দোকান থেকে ডেলিভারির সময় নিশ্চিত করা হবে।': '৳80 inside Dhaka City and ৳160 outside Dhaka nationwide. The shop will confirm the delivery time after you order.',
+            'মার্চেন্ট বিকাশ/নগদ অনলাইন পেমেন্ট এখনো চালু হয়নি; চালু হলে এখানে দেখানো হবে।': 'Merchant bKash/Nagad online payment is not active yet; it will appear here when enabled.',
+            'ঢাকা, বাংলাদেশ': 'Dhaka, Bangladesh',
+            'ঢাকা সিটির ভেতরে ডেলিভারি ৳৮০': 'Delivery inside Dhaka City: ৳80',
+            'ঢাকার বাইরে সারাদেশে ডেলিভারি ৳১৬০': 'Delivery outside Dhaka nationwide: ৳160',
+            'গোপনীয়তা নীতি': 'Privacy Policy',
+            'রিটার্ন ও রিফান্ড নীতি': 'Return & Refund Policy',
+            'সাপোর্ট': 'Support',
+            'অ্যাকাউন্ট মুছুন': 'Delete Account',
             'অর্ডার কনফার্ম করুন': 'Confirm Order', 'অভিনন্দন! আপনার অর্ডার সফল হয়েছে': 'Congratulations! Your order was successful',
             'আপনার অর্ডারটি গৃহীত হয়েছে। দ্রুতই নিশ্চিতকরণ কল পাবেন।': 'Your order has been received. You will get a confirmation call soon.',
             'অর্ডার আইডি:': 'Order ID:', 'পেমেন্ট:': 'Payment:', 'ক্যাশ অন ডেলিভারি': 'Cash on Delivery',
