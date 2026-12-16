@@ -1416,8 +1416,8 @@
                 const host = u.hostname.toLowerCase();
                 return host === 'maps.app.goo.gl'
                     || (host === 'goo.gl' && u.pathname.startsWith('/maps'))
-                    || host.startsWith('maps.google.')
-                    || ((host === 'google.com' || host.startsWith('www.google.'))
+                    || /^maps\.google\.(com|com\.bd|co\.uk|co\.in|com\.au|ca|de|fr|jp)$/.test(host)
+                    || ((host === 'google.com' || /^www\.google\.(com|com\.bd|co\.uk|co\.in|com\.au|ca|de|fr|jp)$/.test(host))
                         && u.pathname.startsWith('/maps'));
             } catch (e) { return false; }
         }
@@ -1433,7 +1433,7 @@
             const prof = referralShopProfile || fromVendor || {};
             const photoEl = $('vendorShopPhoto');
             if (photoEl) {
-                if (typeof prof.shopPhoto === 'string' && prof.shopPhoto.startsWith('data:image/')) {
+                if (isSafeProductImage(prof.shopPhoto)) {
                     photoEl.src = prof.shopPhoto;
                     photoEl.classList.remove('hidden');
                 } else {
@@ -2363,13 +2363,13 @@
                         <span class="text-2xl">${esc(item.emoji || '📦')}</span>
                         <div>
                             <h4 class="font-bold text-white">${esc(item.name)}</h4>
-                            <div class="text-[10px] text-zinc-400">${formatPrice(item.price)} × ${item.qty}</div>
+                            <div class="text-[10px] text-zinc-400">${formatPrice(item.price)} × ${esc(item.qty)}</div>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <div class="flex items-center gap-1">
                             <button class="qty-minus-btn w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700 text-white font-bold" aria-label="পরিমাণ কমান">−</button>
-                            <span class="w-6 text-center font-bold text-white">${item.qty}</span>
+                            <span class="w-6 text-center font-bold text-white">${esc(item.qty)}</span>
                             <button class="qty-plus-btn w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700 text-white font-bold" aria-label="পরিমাণ বাড়ান">+</button>
                         </div>
                         <span class="font-extrabold text-accentRed">${formatPrice(item.price * item.qty)}</span>
@@ -2505,7 +2505,7 @@
                         <span class="px-2 py-0.5 bg-darkRed/20 text-accentRed font-bold rounded-full text-[10px]">${esc(o.status)}</span>
                     </div>
                     <div class="space-y-1 text-[11px] text-zinc-300">
-                        ${(o.items || []).map(it => `<div>• ${esc(it.name)} × ${it.qty} (${formatPrice(it.price * it.qty)})</div>`).join('')}
+                        ${(o.items || []).map(it => `<div>• ${esc(it.name)} × ${esc(it.qty)} (${formatPrice(it.price * it.qty)})</div>`).join('')}
                     </div>
                     <div class="text-zinc-400">ঠিকানা: ${esc(o.customer.address)}, ${esc(o.customer.city)}</div>
                     <div class="flex justify-between pt-1 border-t border-zinc-800 font-bold">
@@ -2687,7 +2687,7 @@
             shopPhotoDataUrl = typeof me.shopPhoto === 'string' ? me.shopPhoto : '';
             const preview = $('spPhotoPreview');
             if (preview) {
-                if (shopPhotoDataUrl.startsWith('data:image/')) {
+                if (isSafeProductImage(shopPhotoDataUrl)) {
                     preview.src = shopPhotoDataUrl;
                     preview.classList.remove('hidden');
                 } else {
@@ -2954,11 +2954,13 @@
         /* ---------- আলাদা পোর্টাল: ক্রেতা / দোকানদার / অ্যাডমিন ---------- */
         function selectPortal(portal) {
             activePortal = portal;
+            const showAdminPortal = new URLSearchParams(location.search).get('admin') === '1';
             ['customer', 'vendor', 'admin'].forEach(p => {
                 const capP = p.charAt(0).toUpperCase() + p.slice(1);
                 $('portal' + capP).classList.toggle('hidden', p !== portal);
                 $('portalBtn' + capP).className = 'py-2.5 px-2 rounded-xl text-xs font-bold ' +
-                    (p === portal ? 'bg-darkRed text-white' : 'bg-zinc-900 border border-zinc-800 text-zinc-300');
+                    (p === portal ? 'bg-darkRed text-white' : 'bg-zinc-900 border border-zinc-800 text-zinc-300') +
+                    (p === 'admin' && !showAdminPortal ? ' hidden' : '');
             });
             $('loginMsg').classList.add('hidden');
             updateAccountUI();
@@ -3200,7 +3202,7 @@
         /* ---------- অ্যাডমিন প্যানেল ---------- */
         function requireAdmin() {
             const s = getSession();
-            return !!(s && s.role === 'admin');
+            return !!(s && s.role === 'admin' && adminPanelUnlocked);
         }
 
         function switchAdminSubTab(sub) {
@@ -3438,7 +3440,7 @@
                         <span class="text-accentRed">${formatPrice(o.total)}</span>
                     </div>
                     <div class="text-zinc-300">ক্রেতা: <strong>${esc(o.customer.name)}</strong> (${esc(o.customer.phone)})</div>
-                    <div class="text-[11px] text-zinc-400">${(o.items || []).map(it => `${esc(it.name)} × ${it.qty}`).join(', ')}</div>
+                    <div class="text-[11px] text-zinc-400">${(o.items || []).map(it => `${esc(it.name)} × ${esc(it.qty)}`).join(', ')}</div>
                     <div class="flex justify-between text-[11px]"><span class="text-zinc-400">পণ্যের দাম: ${formatPrice(o.subtotal)}</span><span class="text-amber-400">কমিশন ৫%: ${formatPrice(commissionOf(o))}</span><span class="text-emerald-400">দোকানদারের পাওনা: ${formatPrice((Number(o.subtotal) || 0) - commissionOf(o))}</span></div>
                     <div class="flex justify-between items-center pt-2 border-t border-zinc-800">
                         <span class="text-zinc-400">স্ট্যাটাস:</span>

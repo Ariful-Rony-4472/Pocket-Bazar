@@ -1,6 +1,6 @@
 // Pocket Bazar service worker: শুধু app shell cache করে।
 // Firebase Auth/Firestore/API অনুরোধ কখনো cache করা হয় না।
-const CACHE_NAME = 'pocket-bazar-shell-v23';
+const CACHE_NAME = 'pocket-bazar-shell-v24';
 // শুধু সার্ভারে সত্যিই আছে এমন ফাইল। একটি ফাইলও 404 হলে আগের cache.addAll
 // পুরো service worker install ব্যর্থ করে দিত, ফলে Chrome ইনস্টল prompt দিত না।
 const SHELL_FILES = [
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          if (url.pathname === '/' || url.pathname === '/index.html') caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           return response;
         })
         .catch(() => caches.match('./index.html', { ignoreSearch: true })),
