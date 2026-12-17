@@ -92,6 +92,34 @@ function orderData(snapshot) {
   return out;
 }
 
+// Bulk import-এর ছবি: শুধু ছোট base64 data URL (index.html-এর
+// isValidBulkProductImage-এর সঙ্গে মিলিয়ে); external URL নয়।
+const BULK_MAX_IMAGE_CHARS = 150000;
+function isValidBulkImage(v) {
+  return typeof v === 'string' && v.length <= BULK_MAX_IMAGE_CHARS
+    && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+}
+
+// writeBatch ভাগ: সংখ্যার সীমার পাশাপাশি মোট আকারেরও সীমা (~4 MB), কারণ
+// base64 ছবিসহ বড় batch Firestore request সীমা ছাড়িয়ে fail করতে পারে।
+function bulkChunks(items, maxCount, maxChars = 4000000) {
+  const chunks = [];
+  let current = [];
+  let chars = 0;
+  for (const item of items) {
+    const size = (typeof item?.image === 'string' ? item.image.length : 0) + 1000;
+    if (current.length && (current.length >= maxCount || chars + size > maxChars)) {
+      chunks.push(current);
+      current = [];
+      chars = 0;
+    }
+    current.push(item);
+    chars += size;
+  }
+  if (current.length) chunks.push(current);
+  return chunks;
+}
+
 function mergedProducts() {
   const byId = new Map();
   for (const product of [...publicProducts, ...extraProducts]) byId.set(product.id, product);
@@ -566,6 +594,11 @@ const api = {
         continue;
       }
       const status = statusText === 'draft' ? 'draft' : 'active';
+      const hasImage = item?.image !== null && item?.image !== undefined && item?.image !== '';
+      if (hasImage && !isValidBulkImage(item.image)) {
+        skippedInvalid += 1;
+        continue;
+      }
       const key = keyOf(name, categoryId);
       if (seen.has(key)) {
         skippedDuplicates += 1;
@@ -586,13 +619,14 @@ const api = {
         vendor: 'পকেট বাজার অফিশিয়াল',
         vendorStatus: 'official',
         status,
+        ...(hasImage ? { image: item.image } : {}),
       });
     }
-    const BATCH_SIZE = 400;
-    const batches = Math.ceil(toCreate.length / BATCH_SIZE);
+    const chunks = bulkChunks(toCreate, 400);
+    const batches = chunks.length;
     let created = 0;
-    for (let start = 0, batchIndex = 1; start < toCreate.length; start += BATCH_SIZE, batchIndex += 1) {
-      const slice = toCreate.slice(start, start + BATCH_SIZE);
+    for (let batchIndex = 1; batchIndex <= chunks.length; batchIndex += 1) {
+      const slice = chunks[batchIndex - 1];
       const batch = writeBatch(db);
       slice.forEach((product) => {
         batch.set(doc(collection(db, 'products')), {
@@ -611,6 +645,45 @@ const api = {
       createdDraft: toCreate.filter((x) => x.status === 'draft').length,
       skippedDuplicates, skippedInvalid, batches,
     };
+  },
+
+  // অ্যাডমিন bulk image update: আগে থাকা পণ্যের শুধু image field বদলায়
+  // (অন্য কোনো তথ্য নয়)। বড় base64 বলে batch 100 করে।
+  async bulkUpdateProductImages(updates, onProgress) {
+    const user = auth.currentUser;
+    if (!user || !(await isAdminUser(user))) {
+      const error = new Error('admin-only');
+      error.code = 'permission-denied';
+      throw error;
+    }
+    const byId = new Map();
+    let skippedInvalid = 0;
+    for (const item of Array.isArray(updates) ? updates : []) {
+      const id = typeof item?.id === 'string' ? item.id.trim() : '';
+      if (!id || id.length > 128 || id.includes('/') || !isValidBulkImage(item?.image)) {
+        skippedInvalid += 1;
+        continue;
+      }
+      byId.set(id, item.image); // একই id দুবার এলে শেষের ছবিটাই বসবে
+    }
+    const toUpdate = [...byId.entries()].map(([id, image]) => ({ id, image }));
+    const chunks = bulkChunks(toUpdate, 100);
+    const batches = chunks.length;
+    let updated = 0;
+    for (let batchIndex = 1; batchIndex <= chunks.length; batchIndex += 1) {
+      const slice = chunks[batchIndex - 1];
+      const batch = writeBatch(db);
+      slice.forEach(({ id, image }) => {
+        batch.update(doc(db, 'products', id), {
+          image,
+          updatedAt: serverTimestamp(),
+        });
+      });
+      await batch.commit();
+      updated += slice.length;
+      if (typeof onProgress === 'function') onProgress(updated, toUpdate.length, batchIndex, batches);
+    }
+    return { updated, skippedInvalid, batches };
   },
 
   async updateProduct(id, fields) {
