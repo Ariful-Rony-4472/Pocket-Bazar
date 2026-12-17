@@ -1288,6 +1288,10 @@
                     if (valid(stored)) referralVendorId = stored;
                 }
             } catch (e) { /* storage unavailable */ }
+            // Quota-saving: a vendor shop link loads that shop's products on demand.
+            if (referralVendorId) {
+                window.PBFirebaseReady?.then(api => api?.loadVendorProducts?.(referralVendorId)).catch(() => {});
+            }
         })();
         window.addEventListener('beforeinstallprompt', event => {
             event.preventDefault();
@@ -2064,6 +2068,10 @@
 
         function selectCategory(catId) {
             selectedCategory = catId;
+            // Quota-saving: category products load on demand (cached per session).
+            if (catId && catId !== 'all') {
+                window.PBFirebaseReady?.then(api => api?.loadCategoryProducts?.(catId)).catch(() => {});
+            }
             $('pharmaNoticeBanner').classList.toggle('hidden', !PHARMA_CATS.has(catId));
             renderHomeCategories();
             renderProducts();

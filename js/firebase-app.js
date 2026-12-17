@@ -46,6 +46,8 @@ const ORDER_CODES = Object.fromEntries(
 );
 
 let publicProducts = [];
+let categoryProducts = {};
+let loadedProductScopes = new Set();
 let extraProducts = [];
 let users = [];
 let orders = [];
@@ -122,7 +124,7 @@ function bulkChunks(items, maxCount, maxChars = 4000000) {
 
 function mergedProducts() {
   const byId = new Map();
-  for (const product of [...publicProducts, ...extraProducts]) byId.set(product.id, product);
+  for (const product of [...publicProducts, ...Object.values(categoryProducts).flat(), ...extraProducts]) byId.set(product.id, product);
   return [...byId.values()].sort((a, b) =>
     String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
@@ -324,8 +326,11 @@ async function handleAuthUser(user, generation) {
 }
 
 // Public catalogue is readable without login; rules expose active items only.
+// Quota-saving (Chief approved 2026-12-17): homepage loads first 60 active
+// products only; a category's products load on demand when it is selected
+// (see api.loadCategoryProducts). Visible structure unchanged.
 listen(
-  query(collection(db, 'products'), where('status', '==', 'active')),
+  query(collection(db, 'products'), where('status', '==', 'active'), limit(60)),
   (snap) => {
     publicProducts = snap.docs.map(docData);
     publish();
@@ -373,6 +378,46 @@ const api = {
     }
   },
   currentUser: () => auth.currentUser,
+
+  // Quota-saving on-demand loads: one category (or one vendor shop) at a
+  // time, cached for the session so re-selecting costs no extra reads.
+  async loadCategoryProducts(categoryId) {
+    const id = String(categoryId || '');
+    if (!id || id === 'all' || loadedProductScopes.has('cat:' + id)) return;
+    loadedProductScopes.add('cat:' + id);
+    try {
+      const snap = await getDocs(query(
+        collection(db, 'products'),
+        where('status', '==', 'active'),
+        where('categoryId', '==', id),
+        limit(200),
+      ));
+      categoryProducts['cat:' + id] = snap.docs.map(docData);
+      publish();
+    } catch (error) {
+      loadedProductScopes.delete('cat:' + id);
+      console.warn('Pocket Bazar category load failed', error?.code || error);
+    }
+  },
+
+  async loadVendorProducts(vendorId) {
+    const id = String(vendorId || '');
+    if (!id || loadedProductScopes.has('vendor:' + id)) return;
+    loadedProductScopes.add('vendor:' + id);
+    try {
+      const snap = await getDocs(query(
+        collection(db, 'products'),
+        where('status', '==', 'active'),
+        where('vendorId', '==', id),
+        limit(200),
+      ));
+      categoryProducts['vendor:' + id] = snap.docs.map(docData);
+      publish();
+    } catch (error) {
+      loadedProductScopes.delete('vendor:' + id);
+      console.warn('Pocket Bazar vendor load failed', error?.code || error);
+    }
+  },
 
   async registerCustomer(email, password, profileData) {
     suppressAuthNotice = true;
