@@ -529,6 +529,90 @@ const api = {
     return ref.id;
   },
 
+
+  // অ্যাডমিন bulk import: অফিশিয়াল পণ্য writeBatch-এ ভাগ করে লেখে
+  // (Firestore সীমা প্রতি batch-এ 500; এখানে 400 করে)। লেখার ঠিক আগে
+  // Firestore থেকে তাজা তালিকা পড়ে duplicate আবার পরীক্ষা করা হয়,
+  // যাতে পুরোনো/অন্য ট্যাবের তথ্যের কারণে দ্বিগুণ পণ্য না হয়।
+  async bulkCreateProducts(productsToCreate, onProgress) {
+    const user = auth.currentUser;
+    if (!user || !(await isAdminUser(user))) {
+      const error = new Error('admin-only');
+      error.code = 'permission-denied';
+      throw error;
+    }
+    const keyOf = (name, categoryId) => String(categoryId || '').trim() + '|' +
+      String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const existing = await getDocs(collection(db, 'products'));
+    const seen = new Set();
+    existing.forEach((snap) => {
+      const data = snap.data() || {};
+      if (data.name && data.categoryId) seen.add(keyOf(data.name, data.categoryId));
+    });
+    const toCreate = [];
+    let skippedDuplicates = 0;
+    let skippedInvalid = 0;
+    for (const item of Array.isArray(productsToCreate) ? productsToCreate : []) {
+      const name = String(item?.name || '').trim().slice(0, 150);
+      const categoryId = String(item?.categoryId || '').trim().slice(0, 60);
+      const price = Number(item?.price);
+      // status draft হলে draft-ই লেখা হয় (customer query শুধু active পড়ে,
+      // তাই draft customer দেখে না; admin পুরো collection পড়ে বলে দেখে)।
+      const statusText = item?.status === null || item?.status === undefined ? ''
+        : (typeof item.status === 'string' ? item.status.trim().toLowerCase() : null);
+      if (name.length < 2 || !categoryId || !(price > 0 && price <= 9999999)
+        || statusText === null || (statusText !== '' && statusText !== 'active' && statusText !== 'draft')) {
+        skippedInvalid += 1;
+        continue;
+      }
+      const status = statusText === 'draft' ? 'draft' : 'active';
+      const key = keyOf(name, categoryId);
+      if (seen.has(key)) {
+        skippedDuplicates += 1;
+        continue;
+      }
+      seen.add(key);
+      const oldPrice = Number(item?.oldPrice);
+      toCreate.push({
+        categoryId,
+        name,
+        price: Math.round(price),
+        oldPrice: Number.isFinite(oldPrice) && oldPrice > price ? Math.round(oldPrice) : null,
+        stock: Math.max(0, Math.min(999999, Math.floor(Number(item?.stock) || 0))),
+        emoji: String(item?.emoji || '🎁').slice(0, 8),
+        description: String(item?.description || '').slice(0, 500),
+        badge: String(item?.badge || 'অফিশিয়াল').slice(0, 30),
+        vendorId: 'official',
+        vendor: 'পকেট বাজার অফিশিয়াল',
+        vendorStatus: 'official',
+        status,
+      });
+    }
+    const BATCH_SIZE = 400;
+    const batches = Math.ceil(toCreate.length / BATCH_SIZE);
+    let created = 0;
+    for (let start = 0, batchIndex = 1; start < toCreate.length; start += BATCH_SIZE, batchIndex += 1) {
+      const slice = toCreate.slice(start, start + BATCH_SIZE);
+      const batch = writeBatch(db);
+      slice.forEach((product) => {
+        batch.set(doc(collection(db, 'products')), {
+          ...clean(product),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      });
+      await batch.commit();
+      created += slice.length;
+      if (typeof onProgress === 'function') onProgress(created, toCreate.length, batchIndex, batches);
+    }
+    return {
+      created,
+      createdActive: toCreate.filter((x) => x.status === 'active').length,
+      createdDraft: toCreate.filter((x) => x.status === 'draft').length,
+      skippedDuplicates, skippedInvalid, batches,
+    };
+  },
+
   async updateProduct(id, fields) {
     await updateDoc(doc(db, 'products', id), {
       ...clean(fields),

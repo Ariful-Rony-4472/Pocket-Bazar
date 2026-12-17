@@ -866,6 +866,20 @@
                     <button onclick="seedOfficialProducts()" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-pulseGold text-white text-xs font-bold">নমুনা পণ্য যোগ করুন (তালিকা খালি থাকলে)</button>
                 </div>
 
+
+                <!-- Bulk import: শুধু অ্যাডমিন প্যানেলের ভেতরে; ক্রেতার পেজে দেখা যায় না -->
+                <div class="glass-panel p-4 rounded-2xl space-y-3 border border-pulseGold">
+                    <h3 class="text-xs font-bold text-pulseGold uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-file-import"></i> JSON ফাইল থেকে একসাথে অনেক পণ্য (Bulk Import)</h3>
+                    <p class="text-[11px] text-zinc-400 leading-relaxed">অফিশিয়াল পণ্যের JSON array ফাইল বাছুন (categoryId, name, price, oldPrice, stock, emoji, description, badge)। ফাইল বাছলেই আগে যাচাই (validation) ও duplicate পরীক্ষা হয়ে রিপোর্ট দেখাবে — রিপোর্ট দেখে নিশ্চিত করলেই কেবল Firestore-এ লেখা হবে। একই নাম + একই ক্যাটাগরির পণ্য আগে থাকলে সেটি বাদ যাবে।</p>
+                    <input type="file" id="bulkImportFile" accept=".json,application/json" onchange="onBulkImportFileChange(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                    <div id="bulkImportProgressWrap" class="hidden space-y-1.5">
+                        <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden"><div id="bulkImportProgressBar" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
+                        <p id="bulkImportProgressText" class="text-[11px] text-zinc-300"></p>
+                    </div>
+                    <div id="bulkImportReport" class="hidden text-[11px] leading-relaxed rounded-xl bg-zinc-900 border border-zinc-700 p-3 space-y-1.5 break-words"></div>
+                    <button type="button" id="bulkImportBtn" onclick="runBulkImport()" disabled class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed">আগে JSON ফাইল বেছে যাচাই করুন</button>
+                </div>
+
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">মার্কেটপ্লেসের সকল পণ্য (দাম পরিবর্তন, বাতিল ও পুনর্বহাল)</h3>
                 <div id="adminProductsList" class="space-y-3"></div>
             </div>
@@ -3363,12 +3377,262 @@
             }
         }
 
+
+        /* ---------- Bulk Import (শুধু অ্যাডমিন): JSON থেকে অফিশিয়াল পণ্য ---------- */
+        /* BULK_IMPORT_PURE_START — এই অংশ DOM/Firebase ছাড়াই unit test করা যায় */
+        const BULK_IMPORT_MAX_ITEMS = 5000;
+        const BULK_IMPORT_MAX_FILE_BYTES = 5 * 1024 * 1024;
+        const BULK_IMPORT_BATCH_SIZE = 400; // Firestore writeBatch সীমা 500; নিরাপত্তার জন্য 400
+
+        function bulkProductKey(name, categoryId) {
+            return String(categoryId || '').trim() + '|' +
+                String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function bulkNumber(value) {
+            if (typeof value === 'number') return value;
+            if (typeof value === 'string' && value.trim() !== '') return Number(value.trim());
+            return NaN;
+        }
+
+        // একটি item যাচাই করে whitelist-করা অফিশিয়াল পণ্য বানায়; ভুল থাকলে reasons ফেরত দেয়।
+        function validateBulkProduct(raw, categoriesById) {
+            const reasons = [];
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+                return { product: null, reasons: ['item-টি object নয়'] };
+            }
+            const name = typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ') : '';
+            if (name.length < 2) reasons.push('name নেই বা খুব ছোট (কমপক্ষে ২ অক্ষর)');
+            if (name.length > 150) reasons.push('name ১৫০ অক্ষরের বেশি');
+            const categoryId = typeof raw.categoryId === 'string' ? raw.categoryId.trim() : '';
+            const category = categoriesById ? categoriesById[categoryId] : null;
+            if (!category || categoryId === 'all') reasons.push('অজানা categoryId: ' + (categoryId || '(খালি)'));
+            const price = bulkNumber(raw.price);
+            if (!Number.isFinite(price) || price <= 0 || price > 9999999) reasons.push('price সঠিক নয় (১–৯৯৯৯৯৯৯ হতে হবে)');
+            let oldPrice = null;
+            if (raw.oldPrice !== null && raw.oldPrice !== undefined && raw.oldPrice !== '') {
+                oldPrice = bulkNumber(raw.oldPrice);
+                if (!Number.isFinite(oldPrice) || oldPrice <= 0 || oldPrice > 9999999) reasons.push('oldPrice সঠিক নয়');
+                else if (Number.isFinite(price) && oldPrice <= price) reasons.push('oldPrice, price-এর চেয়ে বেশি হতে হবে');
+            }
+            let stock = 0;
+            if (raw.stock !== null && raw.stock !== undefined && raw.stock !== '') {
+                stock = bulkNumber(raw.stock);
+                if (!Number.isFinite(stock) || stock < 0 || stock > 999999 || Math.floor(stock) !== stock) {
+                    reasons.push('stock সঠিক নয় (০–৯৯৯৯৯৯ পূর্ণসংখ্যা)');
+                }
+            }
+            const description = raw.description === null || raw.description === undefined ? '' : raw.description;
+            if (typeof description !== 'string') reasons.push('description লেখা (string) হতে হবে');
+            else if (description.length > 500) reasons.push('description ৫০০ অক্ষরের বেশি');
+            const badge = raw.badge === null || raw.badge === undefined ? '' : raw.badge;
+            if (typeof badge !== 'string') reasons.push('badge লেখা (string) হতে হবে');
+            else if (badge.trim().length > 30) reasons.push('badge ৩০ অক্ষরের বেশি');
+            if (raw.emoji !== null && raw.emoji !== undefined && typeof raw.emoji !== 'string') {
+                reasons.push('emoji লেখা (string) হতে হবে');
+            }
+            // Bulk import শুধু অফিশিয়াল পণ্যের জন্য; অন্য দোকানদারের নামে পণ্য বসানো যাবে না।
+            if (raw.vendorId !== null && raw.vendorId !== undefined && raw.vendorId !== 'official') {
+                reasons.push('vendorId শুধু official হতে পারবে');
+            }
+            if (raw.vendorStatus !== null && raw.vendorStatus !== undefined && raw.vendorStatus !== 'official') {
+                reasons.push('vendorStatus শুধু official হতে পারবে');
+            }
+            // status: active = customer দেখবে; draft = শুধু admin প্যানেলে থাকবে,
+            // customer listing/query-তে আসবে না। status না থাকলে active ধরা হয়।
+            const statusText = raw.status === null || raw.status === undefined ? ''
+                : (typeof raw.status === 'string' ? raw.status.trim().toLowerCase() : null);
+            if (statusText === null || (statusText !== '' && statusText !== 'active' && statusText !== 'draft')) {
+                reasons.push('status শুধু active বা draft হতে পারবে');
+            }
+            const status = statusText === 'draft' ? 'draft' : 'active';
+            if (reasons.length) return { product: null, reasons };
+            const emojiText = typeof raw.emoji === 'string' ? raw.emoji.trim() : '';
+            return {
+                product: {
+                    categoryId,
+                    name,
+                    price: Math.round(price),
+                    oldPrice: oldPrice === null ? null : Math.round(oldPrice),
+                    stock,
+                    emoji: emojiText ? [...emojiText].slice(0, 4).join('') : ((category && category.emoji) || '🎁'),
+                    description: description.trim(),
+                    badge: badge.trim() ||
+                        ((typeof PHARMA_CATS !== 'undefined' && PHARMA_CATS.has(categoryId)) ? 'ফার্মা' : 'অফিশিয়াল'),
+                    vendorId: 'official',
+                    vendor: 'পকেট বাজার অফিশিয়াল',
+                    vendorStatus: 'official',
+                    status
+                },
+                reasons: []
+            };
+        }
+
+        // পুরো array-র পরিকল্পনা: valid / invalid (কারণসহ) / duplicate (আগে আছে বা ফাইলের ভেতরেই দুবার)।
+        function planBulkImport(items, existingProducts, categoriesById) {
+            const plan = { valid: [], invalid: [], duplicates: [], validActive: 0, validDraft: 0 };
+            if (!Array.isArray(items)) {
+                plan.invalid.push({ index: -1, name: '', reasons: ['ফাইলের মূল অংশ JSON array নয়'] });
+                return plan;
+            }
+            const seen = new Set();
+            (existingProducts || []).forEach(p => {
+                if (p && p.name && p.categoryId) seen.add(bulkProductKey(p.name, p.categoryId));
+            });
+            items.forEach((raw, index) => {
+                const { product, reasons } = validateBulkProduct(raw, categoriesById);
+                if (!product) {
+                    plan.invalid.push({
+                        index,
+                        name: raw && typeof raw.name === 'string' ? raw.name.slice(0, 80) : '',
+                        reasons
+                    });
+                    return;
+                }
+                const key = bulkProductKey(product.name, product.categoryId);
+                if (seen.has(key)) {
+                    plan.duplicates.push({ index, name: product.name, categoryId: product.categoryId });
+                    return;
+                }
+                seen.add(key);
+                plan.valid.push(product);
+                if (product.status === 'draft') plan.validDraft += 1; else plan.validActive += 1;
+            });
+            return plan;
+        }
+
+        function chunkBulkItems(items, size) {
+            const batchSize = Math.max(1, Math.min(500, Math.floor(size) || BULK_IMPORT_BATCH_SIZE));
+            const chunks = [];
+            for (let i = 0; i < items.length; i += batchSize) chunks.push(items.slice(i, i + batchSize));
+            return chunks;
+        }
+        /* BULK_IMPORT_PURE_END */
+
+        let bulkImportState = { plan: null, fileName: '', busy: false, written: 0 };
+
+        function renderBulkImportReport(lines) {
+            const box = $('bulkImportReport');
+            if (!box) return;
+            box.classList.remove('hidden');
+            box.innerHTML = lines.join('');
+        }
+
+        function bulkImportListHtml(title, rows) {
+            if (!rows.length) return '';
+            const shown = rows.slice(0, 20).map(r =>
+                '<li>#' + (r.index + 1) + ' ' + esc(r.name || '(নাম নেই)') +
+                (r.reasons ? ' — ' + esc(r.reasons.join('; ')) : ' (' + esc(r.categoryId || '') + ')') + '</li>').join('');
+            const more = rows.length > 20 ? '<li>…আরও ' + (rows.length - 20) + 'টি</li>' : '';
+            return '<div><strong class="text-zinc-200">' + esc(title) + '</strong><ul class="list-disc pl-4 text-zinc-400">' + shown + more + '</ul></div>';
+        }
+
+        async function onBulkImportFileChange(event) {
+            const btn = $('bulkImportBtn');
+            bulkImportState = { plan: null, fileName: '', busy: false, written: 0 };
+            if (btn) { btn.disabled = true; btn.textContent = 'আগে JSON ফাইল বেছে যাচাই করুন'; }
+            $('bulkImportProgressWrap')?.classList.add('hidden');
+            if (!requireAdmin()) return toast('অনুমতি নেই', 'error');
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (file.size > BULK_IMPORT_MAX_FILE_BYTES) {
+                renderBulkImportReport(['<p class="text-red-400 font-bold">ফাইলটি ৫ MB-এর বড় — ছোট ফাইলে ভাগ করে import করুন।</p>']);
+                return;
+            }
+            let parsed;
+            try {
+                parsed = JSON.parse(await file.text());
+            } catch (e) {
+                renderBulkImportReport(['<p class="text-red-400 font-bold">JSON ফাইল পড়া যায়নি — ফাইলটি সঠিক JSON কি না যাচাই করুন।</p>']);
+                return;
+            }
+            if (!Array.isArray(parsed)) {
+                renderBulkImportReport(['<p class="text-red-400 font-bold">ফাইলের মূল অংশ JSON array হতে হবে ( [ {...}, {...} ] )।</p>']);
+                return;
+            }
+            if (parsed.length > BULK_IMPORT_MAX_ITEMS) {
+                renderBulkImportReport(['<p class="text-red-400 font-bold">একবারে সর্বোচ্চ ' + BULK_IMPORT_MAX_ITEMS + 'টি পণ্য import করা যাবে; ফাইলে আছে ' + parsed.length + 'টি।</p>']);
+                return;
+            }
+            const plan = planBulkImport(parsed, products, catMap);
+            bulkImportState.plan = plan;
+            bulkImportState.fileName = file.name;
+            renderBulkImportReport([
+                '<p class="text-zinc-200 font-bold">যাচাই শেষ: ' + esc(file.name) + ' — মোট ' + parsed.length + 'টি item</p>',
+                '<p class="text-emerald-400">✅ import হবে: ' + plan.valid.length + 'টি (চালু/active ' + plan.validActive + 'টি · খসড়া/draft ' + plan.validDraft + 'টি)</p>',
+                plan.validDraft ? '<p class="text-sky-300">📝 draft ' + plan.validDraft + 'টি customer-দের দেখা যাবে না — শুধু admin প্যানেলে খসড়া হিসেবে থাকবে, পরে সেখান থেকে চালু করা যাবে।</p>' : '',
+                '<p class="text-amber-400">⏭️ duplicate বাদ: ' + plan.duplicates.length + 'টি (একই নাম + ক্যাটাগরি আগে আছে বা ফাইলে দুবার)</p>',
+                '<p class="text-red-400">❌ ভুল বাদ: ' + plan.invalid.length + 'টি</p>',
+                bulkImportListHtml('ভুল item-এর কারণ:', plan.invalid),
+                bulkImportListHtml('Duplicate item:', plan.duplicates),
+                plan.valid.length
+                    ? '<p class="text-zinc-400">এখনো কিছু লেখা হয়নি। নিচের বোতাম চাপলেই কেবল active ' + plan.validActive + 'টি লাইভ হবে, draft ' + plan.validDraft + 'টি admin প্যানেলে খসড়া থাকবে।</p>'
+                    : '<p class="text-zinc-400">Import করার মতো নতুন পণ্য নেই।</p>'
+            ]);
+            if (btn && plan.valid.length) {
+                btn.disabled = false;
+                btn.textContent = plan.valid.length + 'টি পণ্য import করুন';
+            }
+        }
+
+        async function runBulkImport() {
+            if (!requireAdmin()) return toast('অনুমতি নেই', 'error');
+            const plan = bulkImportState.plan;
+            if (!plan || !plan.valid.length || bulkImportState.busy) return;
+            if (!confirm(plan.valid.length + 'টি অফিশিয়াল পণ্য import করবেন? (active ' + plan.validActive + 'টি লাইভ হবে, draft ' + plan.validDraft + 'টি শুধু admin প্যানেলে খসড়া থাকবে)\nDuplicate ' +
+                plan.duplicates.length + 'টি ও ভুল ' + plan.invalid.length + 'টি বাদ যাবে।')) return;
+            bulkImportState.busy = true;
+            bulkImportState.written = 0;
+            const btn = $('bulkImportBtn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Import চলছে… পেজ বন্ধ করবেন না'; }
+            const wrap = $('bulkImportProgressWrap');
+            const bar = $('bulkImportProgressBar');
+            const text = $('bulkImportProgressText');
+            wrap?.classList.remove('hidden');
+            if (bar) bar.style.width = '0%';
+            if (text) text.textContent = 'Firestore-এ লেখা শুরু হচ্ছে…';
+            try {
+                const api = await fb();
+                if (!api.bulkCreateProducts) throw new Error('bulk-import-unavailable');
+                const result = await api.bulkCreateProducts(plan.valid, (done, total, batch, batches) => {
+                    bulkImportState.written = done;
+                    if (bar) bar.style.width = (total ? Math.round(done * 100 / total) : 100) + '%';
+                    if (text) text.textContent = 'Batch ' + batch + '/' + batches + ' — ' + done + '/' + total + 'টি পণ্য লেখা হয়েছে';
+                });
+                logAudit('admin', 'product_bulk_import',
+                    bulkImportState.fileName + ': +' + result.created + ' (active ' + (result.createdActive ?? plan.validActive) + ', draft ' + (result.createdDraft ?? plan.validDraft) + ')' +
+                    ', duplicate ' + (plan.duplicates.length + result.skippedDuplicates) +
+                    ', invalid ' + plan.invalid.length);
+                renderBulkImportReport([
+                    '<p class="text-emerald-400 font-bold">✅ Import শেষ: ' + result.created + 'টি নতুন পণ্য যোগ হয়েছে (active ' + (result.createdActive ?? plan.validActive) + 'টি লাইভ · draft ' + (result.createdDraft ?? plan.validDraft) + 'টি শুধু admin প্যানেলে খসড়া)।</p>',
+                    '<p class="text-zinc-300">Duplicate বাদ: ' + (plan.duplicates.length + result.skippedDuplicates) +
+                    'টি · ভুল বাদ: ' + plan.invalid.length + 'টি · Batch: ' + result.batches + 'টি</p>',
+                    '<p class="text-zinc-400">একই ফাইল আবার import করলে আগেরগুলো duplicate হিসেবে বাদ যাবে, দ্বিগুণ হবে না।</p>'
+                ]);
+                toast(result.created + 'টি পণ্য import হয়েছে', 'success');
+                bulkImportState.plan = null;
+                const fileInput = $('bulkImportFile');
+                if (fileInput) fileInput.value = '';
+                if (btn) btn.textContent = 'আগে JSON ফাইল বেছে যাচাই করুন';
+            } catch (e) {
+                renderBulkImportReport([
+                    '<p class="text-red-400 font-bold">Import মাঝপথে থেমেছে: ' + esc(fbError(e)) + '</p>',
+                    '<p class="text-zinc-300">এর মধ্যে ' + bulkImportState.written + 'টি পণ্য লেখা হয়ে গেছে। সমস্যা ঠিক করে একই ফাইল আবার বেছে import করলে লেখা হয়ে যাওয়াগুলো duplicate হিসেবে বাদ যাবে — বাকিগুলোই কেবল যোগ হবে।</p>'
+                ]);
+                toast('Import সম্পন্ন হয়নি', 'error');
+                if (btn) { btn.disabled = false; btn.textContent = plan.valid.length + 'টি পণ্য আবার import করার চেষ্টা করুন'; }
+            } finally {
+                bulkImportState.busy = false;
+            }
+        }
+
         function renderAdminProducts() {
             const list = $('adminProductsList');
             list.innerHTML = '';
             products.forEach(item => {
                 const inputId = 'adm_price_' + item.id;
                 const cancelled = item.status === 'cancelled';
+                const draft = item.status === 'draft';
                 const cat = catMap[item.categoryId];
                 const div = document.createElement('div');
                 div.className = 'glass-panel p-3.5 rounded-xl border border-zinc-800 space-y-2.5 text-xs';
@@ -3381,17 +3645,17 @@
                                 <div class="text-[10px] text-zinc-400">${esc(item.vendor || 'পকেট বাজার')} • ${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong></div>
                             </div>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cancelled ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">${cancelled ? 'বাতিল' : 'চালু'}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cancelled ? 'bg-red-500/20 text-red-400' : draft ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">${cancelled ? 'বাতিল' : draft ? 'খসড়া (Draft)' : 'চালু'}</span>
                     </div>
                     <div class="flex items-center gap-2 pt-2 border-t border-zinc-800">
                         <input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
                         <button class="upd-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">দাম</button>
-                        <button class="toggle-btn px-2.5 py-1.5 rounded-lg ${cancelled ? 'bg-sky-600' : 'bg-amber-600'} text-white font-bold text-[11px]">${cancelled ? 'পুনর্বহাল' : 'বাতিল'}</button>
+                        <button class="toggle-btn px-2.5 py-1.5 rounded-lg ${cancelled || draft ? 'bg-sky-600' : 'bg-amber-600'} text-white font-bold text-[11px]">${cancelled ? 'পুনর্বহাল' : draft ? 'চালু করুন' : 'বাতিল'}</button>
                         <button class="del-btn px-2.5 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>
                     </div>
                 `;
                 div.querySelector('.upd-btn').onclick = () => updateProductPrice(item.id, inputId);
-                div.querySelector('.toggle-btn').onclick = () => setProductStatus(item.id, cancelled ? 'active' : 'cancelled');
+                div.querySelector('.toggle-btn').onclick = () => setProductStatus(item.id, cancelled || draft ? 'active' : 'cancelled');
                 div.querySelector('.del-btn').onclick = () => deleteProductPermanent(item.id);
                 list.appendChild(div);
             });
