@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signOut,
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -26,6 +27,8 @@ import {
   onSnapshot,
   serverTimestamp,
   writeBatch,
+  runTransaction,
+  getCountFromServer,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { firebaseConfig, ADMIN_EMAIL, APP_DOWNLOAD_URL } from './firebase-config.js';
 
@@ -49,6 +52,9 @@ let publicProducts = [];
 let categoryProducts = {};
 let loadedProductScopes = new Set();
 let extraProducts = [];
+let searchedProducts = [];
+let supportMessages = [];
+let coupons = [];
 let users = [];
 let orders = [];
 let auditLogs = [];
@@ -124,7 +130,7 @@ function bulkChunks(items, maxCount, maxChars = 4000000) {
 
 function mergedProducts() {
   const byId = new Map();
-  for (const product of [...publicProducts, ...Object.values(categoryProducts).flat(), ...extraProducts]) byId.set(product.id, product);
+  for (const product of [...publicProducts, ...Object.values(categoryProducts).flat(), ...searchedProducts, ...extraProducts]) byId.set(product.id, product);
   return [...byId.values()].sort((a, b) =>
     String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
@@ -136,6 +142,8 @@ function publish() {
     customers: users.filter((u) => u.role === 'customer'),
     orders,
     auditLogs,
+    supportMessages,
+    coupons,
     session,
     profile,
   });
@@ -148,6 +156,110 @@ function listen(q, onData, label) {
       'Firebase থেকে কিছু তথ্য পড়া যায়নি। Firestore rules Publish করা হয়েছে কি না যাচাই করুন।',
     );
   });
+}
+
+// Phase 1 optional collections (helpline/coupons): until Chief publishes the
+// updated firestore.rules these subscriptions fail; stay silent instead of
+// showing a rules error on every admin login.
+function listenOptional(q, onData, label) {
+  return onSnapshot(q, onData, (error) => {
+    console.warn(`Pocket Bazar ${label} unavailable (rules publish pending?)`, error?.code || error);
+  });
+}
+
+/* ---------- Phase 1: Bangla/English search index fields ----------
+   Every new/updated product stores `keywords` (lowercase tokens + BN/EN
+   synonyms) and `searchLower`, so search is an on-demand
+   array-contains query (limit 60) instead of loading the whole catalogue.
+   Existing products get the fields from the admin "search index backfill"
+   button (one-time); until then name/searchLower prefix queries and
+   category loads still find legacy products. */
+const SEARCH_EXPANSIONS = {
+  'মোবাইল': ['স্মার্টফোন', 'ফোন', 'smartphone', 'phone', 'mobile'],
+  'ফোন': ['স্মার্টফোন', 'মোবাইল', 'smartphone', 'phone'],
+  'mobile': ['মোবাইল', 'স্মার্টফোন', 'smartphone', 'phone'],
+  'phone': ['মোবাইল', 'স্মার্টফোন', 'smartphone'],
+  'smartphone': ['মোবাইল', 'স্মার্টফোন', 'phone'],
+  'ঔষধ': ['ওষুধ', 'প্যারাসিটামল', 'স্যালাইন', 'ফার্মা', 'medicine', 'paracetamol'],
+  'ওষুধ': ['ঔষধ', 'প্যারাসিটামল', 'স্যালাইন', 'medicine', 'paracetamol'],
+  'medicine': ['ঔষধ', 'ওষুধ', 'প্যারাসিটামল', 'paracetamol'],
+  'paracetamol': ['প্যারাসিটামল', 'ঔষধ'],
+  'প্যারাসিটামল': ['paracetamol', 'ঔষধ'],
+  'জামা': ['শার্ট', 'কুর্তি', 'পোশাক', 'shirt', 'kurti'],
+  'পোশাক': ['শার্ট', 'কুর্তি', 'জামা', 'shirt', 'kurti', 'fashion'],
+  'কাপড়': ['শার্ট', 'কুর্তি', 'পোশাক', 'শাড়ি'],
+  'shirt': ['শার্ট', 'জামা'], 'শার্ট': ['shirt', 'জামা'],
+  'kurti': ['কুর্তি', 'জামা'], 'কুর্তি': ['kurti', 'জামা'],
+  'saree': ['শাড়ি', 'জামদানি'], 'শাড়ি': ['saree', 'জামদানি'],
+  'shoe': ['জুতা', 'shoes'], 'shoes': ['জুতা', 'shoe'], 'জুতা': ['shoe', 'shoes'],
+  'watch': ['ঘড়ি', 'স্মার্টওয়াচ'], 'ঘড়ি': ['watch'],
+  'bag': ['ব্যাগ'], 'ব্যাগ': ['bag'],
+  'rice': ['চাল'], 'চাল': ['rice'],
+  'oil': ['তেল'], 'তেল': ['oil'],
+  'honey': ['মধু'], 'মধু': ['honey'],
+  'tea': ['চা'], 'চা': ['tea'],
+  'sugar': ['চিনি'], 'চিনি': ['sugar'],
+  'milk': ['দুধ'], 'দুধ': ['milk'],
+  'egg': ['ডিম', 'eggs'], 'ডিম': ['egg'],
+  'fish': ['মাছ'], 'মাছ': ['fish'],
+  'meat': ['মাংস'], 'মাংস': ['meat'],
+  'perfume': ['পারফিউম', 'আতর', 'সুগন্ধি'], 'পারফিউম': ['perfume'], 'আতর': ['perfume', 'attar'],
+  'laptop': ['ল্যাপটপ', 'কম্পিউটার'], 'ল্যাপটপ': ['laptop'],
+  'tv': ['টেলিভিশন', 'টিভি'], 'টিভি': ['tv', 'টেলিভিশন'],
+  'fridge': ['ফ্রিজ', 'রেফ্রিজারেটর'], 'ফ্রিজ': ['fridge'],
+  'fan': ['ফ্যান'], 'ফ্যান': ['fan'],
+  'baby': ['বেবি', 'শিশু', 'ডায়াপার'], 'ডায়াপার': ['diaper', 'baby'], 'diaper': ['ডায়াপার'],
+  'বাইক': ['মোটরসাইকেল', 'motorcycle'], 'মোটরসাইকেল': ['বাইক', 'motorcycle', 'স্পেয়ার'],
+  'motorcycle': ['মোটরসাইকেল', 'বাইক'],
+  'charger': ['চার্জার'], 'চার্জার': ['charger'],
+  'earbuds': ['ইয়ারবাডস', 'হেডফোন'], 'হেডফোন': ['headphone', 'earbuds'],
+  'soap': ['সাবান', 'সোপ'], 'সাবান': ['soap'],
+  'shampoo': ['শ্যাম্পু'], 'শ্যাম্পু': ['shampoo'],
+  'blanket': ['কম্বল'], 'কম্বল': ['blanket'],
+  'jacket': ['জ্যাকেট', 'হুডি'], 'জ্যাকেট': ['jacket'],
+};
+
+function buildSearchFields(product) {
+  const text = [
+    product?.name, product?.vendor, product?.description, product?.badge,
+    product?.categoryId,
+    product?.pharma?.generic, product?.pharma?.manufacturer,
+  ].filter(Boolean).join(' ');
+  const searchLower = text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500);
+  const keywords = new Set();
+  for (const token of searchLower.split(/[^\p{L}\p{M}\p{N}]+/u)) {
+    if (token.length < 2) continue;
+    keywords.add(token);
+    for (const extra of SEARCH_EXPANSIONS[token] || []) keywords.add(extra);
+    if (keywords.size >= 60) break;
+  }
+  return { keywords: [...keywords].slice(0, 60), searchLower };
+}
+
+function couponDiscountFor(coupon, subtotal) {
+  const base = Math.max(0, Number(subtotal) || 0);
+  let discount = coupon?.type === 'percent'
+    ? Math.round(base * Math.min(100, Math.max(0, Number(coupon.value) || 0)) / 100)
+    : Math.round(Math.max(0, Number(coupon.value) || 0));
+  const capAmount = Number(coupon?.maxDiscount) || 0;
+  if (capAmount > 0) discount = Math.min(discount, capAmount);
+  return Math.max(0, Math.min(discount, base));
+}
+
+function couponProblem(coupon, subtotal) {
+  if (!coupon) return 'কুপন কোডটি পাওয়া যায়নি।';
+  if (coupon.active !== true) return 'কুপনটি এখন চালু নেই।';
+  if (coupon.expiresAt && String(coupon.expiresAt) < new Date().toISOString().slice(0, 10)) {
+    return 'কুপনটির মেয়াদ শেষ হয়ে গেছে।';
+  }
+  if ((Number(coupon.minSubtotal) || 0) > (Number(subtotal) || 0)) {
+    return `এই কুপনের জন্য কমপক্ষে ৳${Number(coupon.minSubtotal)} কেনাকাটা লাগবে।`;
+  }
+  if ((Number(coupon.usageLimit) || 0) > 0
+    && (Number(coupon.usedCount) || 0) >= Number(coupon.usageLimit)) {
+    return 'কুপনটির ব্যবহারের সীমা শেষ হয়ে গেছে।';
+  }
+  return '';
 }
 
 function clearRoleSubscriptions() {
@@ -199,6 +311,7 @@ async function maybeSeedOfficialProducts(force = false) {
       vendor: 'পকেট বাজার অফিশিয়াল',
       vendorStatus: 'official',
       status: 'active',
+      ...buildSearchFields(rest),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -213,6 +326,8 @@ async function handleAuthUser(user, generation) {
   users = [];
   orders = [];
   auditLogs = [];
+  supportMessages = [];
+  coupons = [];
   session = null;
   profile = null;
   publish();
@@ -247,6 +362,16 @@ async function handleAuthUser(user, generation) {
           publish();
         },
         'audit logs',
+      ),
+      listenOptional(
+        query(collection(db, 'supportMessages'), orderBy('createdAt', 'desc'), limit(100)),
+        (snap) => { supportMessages = snap.docs.map(docData); publish(); },
+        'support messages',
+      ),
+      listenOptional(
+        query(collection(db, 'coupons'), limit(100)),
+        (snap) => { coupons = snap.docs.map(docData); publish(); },
+        'coupons',
       ),
     );
     publish();
@@ -593,9 +718,187 @@ const api = {
     return maybeSeedOfficialProducts(true);
   },
 
+  async resetPassword(email) {
+    await sendPasswordResetEmail(auth, String(email || '').trim().toLowerCase());
+    return true;
+  },
+
+  // Honest total for the count badge without loading the catalogue:
+  // one aggregate count query (cached by the UI for a few hours).
+  async getActiveProductCount() {
+    const snap = await getCountFromServer(
+      query(collection(db, 'products'), where('status', '==', 'active')),
+    );
+    return snap.data().count;
+  },
+
+  // On-demand search: keyword array-contains + legacy name/searchLower
+  // prefix queries, each capped at 60. Never loads the full catalogue.
+  async searchProducts(terms, categoryIds = []) {
+    const cleanTerms = [...new Set((terms || [])
+      .map((t) => String(t || '').toLowerCase().trim())
+      .filter((t) => t.length >= 2))].slice(0, 6);
+    const found = new Map();
+    const jobs = [];
+    for (const term of cleanTerms) {
+      jobs.push(getDocs(query(
+        collection(db, 'products'),
+        where('status', '==', 'active'),
+        where('keywords', 'array-contains', term),
+        limit(60),
+      )).then((snap) => snap.docs.forEach((d) => found.set(d.id, docData(d)))));
+      jobs.push(getDocs(query(
+        collection(db, 'products'),
+        where('status', '==', 'active'),
+        where('searchLower', '>=', term),
+        where('searchLower', '<', term + '\uf8ff'),
+        limit(60),
+      )).then((snap) => snap.docs.forEach((d) => found.set(d.id, docData(d)))));
+    }
+    await Promise.allSettled(jobs);
+    searchedProducts = [...found.values()].filter((p) => p.status === 'active');
+    for (const categoryId of [...new Set(categoryIds || [])].slice(0, 3)) {
+      await api.loadCategoryProducts(categoryId);
+    }
+    publish();
+    return searchedProducts.length;
+  },
+
+  // Admin one-time backfill so existing products get keywords/searchLower.
+  // Reads the whole products collection once (admin click only, never home).
+  async backfillSearchIndex(onProgress) {
+    const user = auth.currentUser;
+    if (!user || !(await isAdminUser(user))) {
+      const error = new Error('admin-only');
+      error.code = 'permission-denied';
+      throw error;
+    }
+    const snap = await getDocs(collection(db, 'products'));
+    const docs = snap.docs;
+    let updated = 0;
+    for (let i = 0; i < docs.length; i += 300) {
+      const batch = writeBatch(db);
+      for (const d of docs.slice(i, i + 300)) {
+        batch.update(d.ref, {
+          ...buildSearchFields(d.data()),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      updated += Math.min(300, docs.length - i);
+      if (typeof onProgress === 'function') onProgress(updated, docs.length);
+    }
+    return { updated, total: docs.length };
+  },
+
+  /* ---------- Helpline (supportMessages) ---------- */
+  async sendSupportMessage({ message, name = '', contact = '' }) {
+    const user = auth.currentUser;
+    const ref = await addDoc(collection(db, 'supportMessages'), {
+      uid: user ? user.uid : 'guest',
+      name: String(name || '').slice(0, 60),
+      contact: String(contact || '').slice(0, 80),
+      message: String(message || '').slice(0, 500),
+      status: 'new',
+      reply: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  },
+
+  async loadMySupportMessages() {
+    const user = auth.currentUser;
+    if (!user) return [];
+    const snap = await getDocs(query(
+      collection(db, 'supportMessages'),
+      where('uid', '==', user.uid),
+      limit(30),
+    ));
+    return snap.docs.map(docData)
+      .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  },
+
+  async updateSupportMessage(id, fields) {
+    await updateDoc(doc(db, 'supportMessages', id), {
+      ...clean(fields),
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  /* ---------- Coupons (admin-created; doc id = CODE) ---------- */
+  async validateCoupon(code, subtotal) {
+    const normalized = String(code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_-]{3,32}$/.test(normalized)) {
+      return { ok: false, message: 'সঠিক কুপন কোড দিন।' };
+    }
+    const snap = await getDoc(doc(db, 'coupons', normalized));
+    const coupon = snap.exists() ? { ...snap.data(), id: snap.id } : null;
+    const problem = couponProblem(coupon, subtotal);
+    if (problem) return { ok: false, message: problem };
+    return {
+      ok: true,
+      code: normalized,
+      type: coupon.type,
+      value: Number(coupon.value) || 0,
+      discount: couponDiscountFor(coupon, subtotal),
+    };
+  },
+
+  async saveCoupon(coupon) {
+    const code = String(coupon?.code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_-]{3,32}$/.test(code)) throw new Error('invalid-coupon-code');
+    await setDoc(doc(db, 'coupons', code), {
+      code,
+      type: coupon.type === 'percent' ? 'percent' : 'fixed',
+      value: Math.max(0, Number(coupon.value) || 0),
+      minSubtotal: Math.max(0, Number(coupon.minSubtotal) || 0),
+      maxDiscount: Math.max(0, Number(coupon.maxDiscount) || 0),
+      usageLimit: Math.max(0, Math.floor(Number(coupon.usageLimit) || 0)),
+      usedCount: Math.max(0, Math.floor(Number(coupon.usedCount) || 0)),
+      expiresAt: coupon.expiresAt ? String(coupon.expiresAt).slice(0, 10) : '',
+      active: coupon.active !== false,
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    return code;
+  },
+
+  async deleteCoupon(code) {
+    await deleteDoc(doc(db, 'coupons', String(code || '').trim().toUpperCase()));
+  },
+
+  /* ---------- Reviews (delivered orders only; enforced in rules) ---------- */
+  async loadProductReviews(productId) {
+    const snap = await getDocs(query(
+      collection(db, 'reviews'),
+      where('productId', '==', String(productId || '')),
+      limit(30),
+    ));
+    return snap.docs.map(docData)
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  },
+
+  async submitReview({ orderId, productId, productName, rating, text, customerName }) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('login-required');
+    const id = `${orderId}_${productId}`;
+    await setDoc(doc(db, 'reviews', id), {
+      orderId: String(orderId),
+      productId: String(productId),
+      productName: String(productName || '').slice(0, 120),
+      customerId: user.uid,
+      customerName: String(customerName || '').slice(0, 60),
+      rating: Math.min(5, Math.max(1, Math.round(Number(rating) || 5))),
+      text: String(text || '').slice(0, 500),
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    return id;
+  },
+
   async createProduct(product) {
     const ref = await addDoc(collection(db, 'products'), {
       ...clean(product),
+      ...buildSearchFields(product),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -676,6 +979,7 @@ const api = {
       slice.forEach((product) => {
         batch.set(doc(collection(db, 'products')), {
           ...clean(product),
+          ...buildSearchFields(product),
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
@@ -732,8 +1036,11 @@ const api = {
   },
 
   async updateProduct(id, fields) {
+    const descriptive = ['name', 'description', 'vendor', 'badge', 'categoryId']
+      .some((key) => key in (fields || {}));
     await updateDoc(doc(db, 'products', id), {
       ...clean(fields),
+      ...(descriptive && fields.name ? buildSearchFields(fields) : {}),
       updatedAt: serverTimestamp(),
     });
   },
@@ -815,6 +1122,76 @@ const api = {
     batch.delete(doc(db, 'users', id));
     batch.delete(doc(db, 'publicShops', id));
     await batch.commit();
+  },
+
+  // Phase 1 stock safety: order creation, stock decrement (oversell guard)
+  // and coupon usage increment happen in ONE Firestore transaction.
+  // Requires the updated firestore.rules (stock-only customer update tied
+  // to the order being created via getAfter). The UI falls back to plain
+  // createOrders only on permission-denied with no coupon, so ordering
+  // keeps working before Chief publishes the new rules.
+  async createOrdersTransactional(orderDocs, couponCode = '') {
+    const refs = orderDocs.map(() => doc(collection(db, 'orders')));
+    const qtyByProduct = new Map();
+    orderDocs.forEach((order, index) => {
+      for (const item of order.items || []) {
+        const prev = qtyByProduct.get(item.id) || { qty: 0, orderRef: refs[index], name: item.name };
+        prev.qty += Math.max(1, Math.floor(Number(item.qty) || 1));
+        qtyByProduct.set(item.id, prev);
+      }
+    });
+    const originalSubtotal = orderDocs.reduce(
+      (sum, o) => sum + (Number(o.originalSubtotal ?? o.subtotal) || 0), 0);
+    await runTransaction(db, async (tx) => {
+      let couponRef = null;
+      let coupon = null;
+      if (couponCode) {
+        couponRef = doc(db, 'coupons', String(couponCode).toUpperCase());
+        const couponSnap = await tx.get(couponRef);
+        coupon = couponSnap.exists() ? couponSnap.data() : null;
+        const problem = couponProblem(coupon, originalSubtotal);
+        if (problem) {
+          const error = new Error(problem);
+          error.code = 'pocket-bazar/coupon-invalid';
+          throw error;
+        }
+      }
+      const productSnaps = new Map();
+      for (const [productId, info] of qtyByProduct) {
+        const snap = await tx.get(doc(db, 'products', productId));
+        if (!snap.exists() || snap.data().status !== 'active'
+          || (Number(snap.data().stock) || 0) < info.qty) {
+          const error = new Error(`পর্যাপ্ত স্টক নেই: ${info.name || productId}`);
+          error.code = 'pocket-bazar/insufficient-stock';
+          throw error;
+        }
+        productSnaps.set(productId, snap);
+      }
+      for (const [productId, info] of qtyByProduct) {
+        const current = Number(productSnaps.get(productId).data().stock) || 0;
+        tx.update(doc(db, 'products', productId), {
+          stock: current - info.qty,
+          lastOrderId: info.orderRef.id,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      if (couponRef) {
+        tx.update(couponRef, {
+          usedCount: (Number(coupon.usedCount) || 0) + 1,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      orderDocs.forEach((order, index) => {
+        tx.set(refs[index], {
+          ...clean(order),
+          status: 'pending',
+          statusLabel: ORDER_LABELS.pending,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      });
+    });
+    return refs.map((ref) => ref.id);
   },
 
   async createOrders(orderDocs) {

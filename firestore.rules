@@ -76,6 +76,14 @@ service cloud.firestore {
                 'https://(www\\.)?(google\\.[a-z.]+/maps|maps\\.google\\.[a-z.]+|goo\\.gl/maps|maps\\.app\\.goo\\.gl)(/.*)?'))));
     }
 
+    // Phase 1 search index fields on products (keywords/searchLower).
+    function validSearchFields(data) {
+      return (!('keywords' in data)
+          || (data.keywords is list && data.keywords.size() <= 60))
+        && (!('searchLower' in data)
+          || (data.searchLower is string && data.searchLower.size() <= 500));
+    }
+
     function noSecrets(data) {
       return !('password' in data)
         && !('passHash' in data)
@@ -184,7 +192,7 @@ service cloud.firestore {
         || isAdmin()
         || (signedIn() && resource.data.vendorId == request.auth.uid);
 
-      allow create: if noSecrets(request.resource.data) && (
+      allow create: if noSecrets(request.resource.data) && validSearchFields(request.resource.data) && (
         isAdmin()
         || (
           isApprovedVendor()
@@ -194,7 +202,7 @@ service cloud.firestore {
         )
       );
 
-      allow update: if noSecrets(request.resource.data) && (
+      allow update: if noSecrets(request.resource.data) && validSearchFields(request.resource.data) && (
         isAdmin()
         || (
           isApprovedVendor()
@@ -202,6 +210,22 @@ service cloud.firestore {
           && request.resource.data.vendorId == resource.data.vendorId
           && request.resource.data.vendorStatus == 'approved'
           && request.resource.data.status in ['active', 'pending', 'inactive', 'cancelled']
+        )
+        // Phase 1 stock decrement: a customer may ONLY lower stock, and
+        // only inside the same transaction that creates their own pending
+        // order (getAfter ties the decrement to that order). This guards
+        // against oversell; a Cloud Function remains the stronger option.
+        || (
+          isActiveCustomer()
+          && resource.data.status == 'active'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['stock', 'lastOrderId', 'updatedAt'])
+          && request.resource.data.stock is number
+          && request.resource.data.stock >= 0
+          && request.resource.data.stock < resource.data.stock
+          && request.resource.data.lastOrderId is string
+          && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId)).data.customerId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId)).data.status == 'pending'
         )
       );
 
@@ -226,9 +250,19 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
         && request.resource.data.subtotal is number
-        && request.resource.data.deliveryCharge is number
+        && request.resource.data.subtotal >= 0
+        && request.resource.data.deliveryCharge in [0, 80, 160]
         && request.resource.data.total is number
-        && request.resource.data.total >= 0
+        && request.resource.data.total == request.resource.data.subtotal + request.resource.data.deliveryCharge
+        && (!('originalSubtotal' in request.resource.data)
+          || (request.resource.data.originalSubtotal is number
+            && request.resource.data.originalSubtotal >= request.resource.data.subtotal))
+        && (!('couponCode' in request.resource.data)
+          || (request.resource.data.couponCode is string
+            && request.resource.data.couponCode.size() >= 3
+            && request.resource.data.couponCode.size() <= 32
+            && request.resource.data.couponDiscount is number
+            && request.resource.data.couponDiscount > 0))
         // কোম্পানির কমিশন ৫%: থাকলে সঠিক হিসাবেই থাকতে হবে।
         && (!('commissionAmount' in request.resource.data)
           || (request.resource.data.commissionAmount is number
@@ -241,10 +275,93 @@ service cloud.firestore {
             && request.resource.data.referralVendorId.size() >= 1
             && request.resource.data.referralVendorId.size() <= 128));
 
-      // অর্ডারের অবস্থা শুধু অ্যাডমিন বদলাতে পারবেন। নিরাপদ stock
-      // decrement ও vendor status transition-এর জন্য ভবিষ্যতে
-      // Cloud Function/বিশ্বস্ত ব্যাকএন্ড যোগ করা উচিত।
+      // অর্ডারের অবস্থা শুধু অ্যাডমিন বদলাতে পারবেন। Stock decrement
+      // Phase 1-এ transaction + উপরের products rule দিয়ে হয়; আরও শক্ত
+      // নিরাপত্তার জন্য ভবিষ্যতে Cloud Function যোগ করা উচিত।
       allow update, delete: if isAdmin();
+    }
+
+    // Phase 1 হেল্পলাইন: বার্তা Firestore-এ জমা হয়, অ্যাডমিন প্যানেলে
+    // দেখা ও উত্তর দেওয়া যায়। অতিথিও পাঠাতে পারবেন (কঠোর field সীমা)।
+    match /supportMessages/{messageId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if noSecrets(request.resource.data)
+        && request.resource.data.keys().hasOnly(
+          ['uid', 'name', 'contact', 'message', 'status', 'reply',
+           'createdAt', 'updatedAt'])
+        && ((signedIn() && request.resource.data.uid == request.auth.uid)
+          || (!signedIn() && request.resource.data.uid == 'guest'))
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.contact is string
+        && request.resource.data.contact.size() <= 80
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.status == 'new'
+        && request.resource.data.reply == '';
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['reply', 'status', 'updatedAt'])
+        && request.resource.data.reply is string
+        && request.resource.data.reply.size() <= 500
+        && request.resource.data.status in ['new', 'replied', 'closed'];
+
+      allow delete: if isAdmin();
+    }
+
+    // Phase 1 কুপন: অ্যাডমিন তৈরি করেন (document id = কোড)। ক্রেতা শুধু
+    // নির্দিষ্ট কোডটি যাচাই করতে পারবেন (list নয়), আর অর্ডারের
+    // transaction-এ usedCount ঠিক ১ বাড়াতে পারবেন।
+    match /coupons/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+
+      allow create, update: if isAdmin()
+        && noSecrets(request.resource.data)
+        && request.resource.data.code == code
+        && request.resource.data.type in ['percent', 'fixed']
+        && request.resource.data.value is number
+        && request.resource.data.value > 0
+        && (request.resource.data.type != 'percent'
+          || request.resource.data.value <= 100)
+        && request.resource.data.active is bool;
+
+      allow update: if isActiveCustomer()
+        && resource.data.active == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['usedCount', 'updatedAt'])
+        && request.resource.data.usedCount == resource.data.get('usedCount', 0) + 1
+        && (resource.data.get('usageLimit', 0) == 0
+          || request.resource.data.usedCount <= resource.data.usageLimit);
+
+      allow delete: if isAdmin();
+    }
+
+    // Phase 1 রিভিউ: শুধু ডেলিভারি সম্পন্ন নিজের অর্ডারের জন্য।
+    // (পণ্যটি ওই অর্ডারে ছিল কি না client যাচাই করে; rules অর্ডারের
+    // মালিকানা ও delivered অবস্থা যাচাই করে।)
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create, update: if isActiveCustomer()
+        && noSecrets(request.resource.data)
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.productId is string
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.customerId == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.status == 'delivered';
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid);
     }
 
     match /auditLogs/{logId} {
