@@ -106,7 +106,7 @@
       ]
     }
     </script>
-    <meta name="theme-color" content="#0A1628">
+    <meta name="theme-color" content="#2B150E">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Pocket Bazar">
@@ -491,123 +491,152 @@
         /* bazaar-entry animation backdrop follows the navy theme */
         #marketAnim{background:radial-gradient(circle at 50% 35%,#17335C 0%,#0A1628 64%)}
 
-        /* PB-DASH-DARK-CINEMATIC-V1 — Chief-approved 2026-12-23: Dark Background + Light Buttons Ultra Cinematic, dashboards ONLY (#tab-admin, #tab-vendor_dashboard, #portalAdmin, #adminReauthModal). Visual-only; no layout/logic change. */
-        #tab-admin,#tab-vendor_dashboard{
-            background:linear-gradient(160deg,#05070D 0%,#0A0F1C 55%,#0D1322 100%);
-            border:1px solid rgba(212,175,55,.35);
-            border-radius:20px;
-            color:#E9EDF5;
+        /* PB-CHOCOLATE-THEME-V1 — Chief-approved 2026-12-23: full-app Chocolate theme (deep chocolate background #2B150E family, light gold + pearl accents, dark red highlights) + 3D navy-blue border on EVERY button. Supersedes PB-DASH-DARK-CINEMATIC-V1 — dashboards are now covered by this whole-app theme, so there is ONE coherent theme. Visual-only; no layout/logic/data change. */
+        :root{
             color-scheme:dark;
-            box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+            --pb-choc-950:#1B0C04; --pb-choc-900:#2B150E; --pb-choc-800:#3A1D0F; --pb-choc-700:#4B2812; --pb-choc-600:#5F3418;
+            --pb-gold:#D4AF37; --pb-gold-light:#F1D27A; --pb-pearl:#FBF3E2; --pb-pearl-dim:#EBD9B4;
+            --pb-navy-border:#0A2A6B; --pb-navy-deep:#04163F;
+            --pb-ink:#FBF3E2; --pb-muted:#D3B98C; --pb-line:rgba(212,175,55,.30);
+            --pb-surface:rgba(59,29,15,.92); --pb-surface-soft:rgba(43,21,10,.92);
+            --pb-shadow-sm:0 2px 8px rgba(10,4,0,.45),0 10px 26px rgba(10,4,0,.35);
+            --pb-shadow-md:0 4px 12px rgba(10,4,0,.50),0 18px 38px rgba(10,4,0,.45);
+            --pb-shadow-lg:0 24px 54px rgba(10,4,0,.60);
+        }
+        html{background:var(--pb-choc-900)}
+        body{
+            background:radial-gradient(circle at top right,rgba(212,175,55,.16),transparent 36%),
+                       radial-gradient(circle at bottom left,rgba(160,22,22,.20),transparent 42%),
+                       linear-gradient(180deg,#2B150E 0%,#211005 52%,#180A03 100%);
+            background-attachment:fixed;
+            color:#FBF3E2;
+        }
+        /* chocolate surfaces */
+        .glass-panel,main .glass-panel{
+            background:linear-gradient(160deg,rgba(75,40,18,.93) 0%,rgba(43,21,10,.97) 100%);
+            border:1px solid rgba(212,175,55,.34);
+            box-shadow:var(--pb-shadow-sm);
+            color:#FBF3E2;
+        }
+        header.glass-panel{
+            background:linear-gradient(135deg,#1B0C04 0%,#2B150E 58%,#400F06 100%);
+            border-bottom:1.5px solid #D4AF37;
+            box-shadow:0 8px 24px rgba(10,4,0,.55);
+        }
+        nav.glass-panel{
+            background:rgba(27,12,4,.98);
+            border-top:1.5px solid #D4AF37;
+            box-shadow:0 -8px 28px rgba(10,4,0,.60);
+        }
+        nav.glass-panel button{color:#D9BE8E!important}
+        nav.glass-panel button:hover,nav.glass-panel button:focus-visible{color:#F5C518!important;background:rgba(212,175,55,.14)}
+        nav.glass-panel button span{white-space:nowrap;font-size:10.5px!important}
+        #brandSub{color:#D3B98C!important}
+        /* readable pearl text on chocolate */
+        main .text-white,#quickMenuModal .text-white,#categoriesModal .text-white,
+        #marketDirectoryModal .text-white,#vendorQrModal .text-white,#customerCareModal .text-white,#adminReauthModal .text-white{color:#FFF9EC}
+        body .text-zinc-200{color:#F3E7CB}
+        body .text-zinc-300{color:#E9D6AE}
+        body .text-zinc-400{color:#D3B98C}
+        body .text-zinc-500{color:#B99B6B}
+        main .glossy-button,main .glossy-button *,main .bg-darkRed,main .bg-darkRed *,
+        main .bg-emerald-600,main .bg-amber-600,main .bg-sky-600,main .bg-red-700{color:#FFFFFF!important}
+        /* inset panels / chips that used zinc */
+        body .bg-zinc-900,body .bg-zinc-900\/80{background-color:rgba(33,16,6,.88);color:#F7EDD8}
+        body .bg-zinc-800{background-color:rgba(95,52,24,.55);color:#F7EDD8}
+        body .bg-zinc-700{background-color:rgba(122,72,32,.62);color:#FFF9EC}
+        body .hover\:bg-zinc-700:hover{background-color:rgba(122,72,32,.85)}
+        body .bg-black\/40,body .bg-black\/50{background-color:rgba(18,8,2,.78);color:#FDE68A}
+        body .border-zinc-800{border-color:rgba(212,175,55,.18)}
+        body .border-zinc-700{border-color:rgba(212,175,55,.42)}
+        /* forms: dark chocolate fields, pearl text, gold focus */
+        main input,main select,main textarea{
+            background-color:rgba(27,12,4,.88)!important;
+            color:#FBF3E2!important;
+            border-color:rgba(212,175,55,.38)!important;
+        }
+        main input::placeholder,main textarea::placeholder{color:#B99B6B!important}
+        main input:focus,main select:focus,main textarea:focus{
+            border-color:#D4AF37!important;
+            box-shadow:0 0 0 3px rgba(212,175,55,.26);
+        }
+        main input[type="file"]{background:rgba(33,16,6,.88)!important;border-color:rgba(212,175,55,.55)}
+        #adminReauthModal input,#adminReauthModal select,#adminReauthModal textarea,
+        #categoriesModal input,#marketDirectoryModal input,#customerCareModal input,#customerCareModal textarea{
+            background-color:rgba(27,12,4,.92)!important;color:#FBF3E2!important;border-color:rgba(212,175,55,.42)!important;
+        }
+        #adminReauthModal input::placeholder,#categoriesModal input::placeholder,#marketDirectoryModal input::placeholder,#customerCareModal input::placeholder{color:#B99B6B!important}
+        .pw-eye{color:#F5C518}
+        /* primary action: dark red gradient (its 3D navy border comes from the universal button rule below) */
+        .glossy-button{
+            background:linear-gradient(135deg,#C22424 0%,#8E1414 58%,#4A0D06 100%);
+            color:#FFF9EC!important;
+        }
+        .glossy-button:hover{background:linear-gradient(135deg,#D92B2B 0%,#A31616 58%,#571006 100%)}
+        /* banners */
+        #appInstallBanner,#vendorShopBanner{
+            background:linear-gradient(135deg,rgba(75,40,18,.96) 0%,rgba(43,21,10,.97) 70%,rgba(94,52,10,.60) 100%);
+            border:1.5px solid rgba(212,175,55,.65)!important;
+        }
+        #prodCountBadge{background:rgba(212,175,55,.18)!important;border-color:rgba(212,175,55,.55)!important;color:#F5C518!important}
+        /* product cards + media */
+        .pb-product-card{background:linear-gradient(165deg,rgba(75,40,18,.95),rgba(43,21,10,.98));border:1px solid rgba(212,175,55,.30)!important;color:#FBF3E2}
+        .pb-product-card:hover{border-color:rgba(212,175,55,.80)!important}
+        .pb-media,.pb-detail-media{
+            background:radial-gradient(circle at 50% 32%,rgba(212,175,55,.20),transparent 58%),
+                       linear-gradient(145deg,#5F3418 0%,#2B150E 100%);
+            border-color:rgba(212,175,55,.25);
+        }
+        .pb-media .pb-emoji,.pb-detail-media .pb-emoji{filter:drop-shadow(0 10px 18px rgba(10,4,0,.60))}
+        .pb-price{color:#FF9E86}
+        .pb-detail-price{color:#FF9E86!important}
+        .pb-old-price{color:#C4A878}
+        .pb-vendor{color:#D3B98C}
+        .pb-discount{background:#1B0C04;color:#F5C518;border-color:rgba(212,175,55,.75)}
+        .pb-empty{background:rgba(33,16,6,.90);border-color:rgba(212,175,55,.30);color:#D3B98C}
+        /* modals */
+        #quickMenuModal .glass-panel,#categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,
+        #vendorQrModal .glass-panel,#customerCareModal .glass-panel,#adminReauthModal .glass-panel{
+            background:linear-gradient(165deg,#3A1D0F 0%,#211005 100%);
+            color:#FBF3E2;
+            border:1.5px solid rgba(212,175,55,.60);
+        }
+        #quickMenuModal .bg-zinc-900,#categoriesModal .bg-zinc-900,
+        #marketDirectoryModal .bg-zinc-900,#vendorQrModal .bg-zinc-900,#adminReauthModal .bg-zinc-900{background-color:rgba(33,16,6,.88);border-color:rgba(212,175,55,.22)}
+        #quickMenuModal .text-zinc-200,#categoriesModal .text-zinc-200{color:#F3E7CB}
+        #customerCareModal .bg-zinc-900{background-color:rgba(27,12,4,.94);color:#FFF9EC}
+        #customerCareModal #chatMessages{background-color:rgba(24,11,3,.95)}
+        #customerCareModal #chatInput{background-color:rgba(27,12,4,.92);color:#FBF3E2}
+        /* bazaar-entry animation backdrop follows the chocolate theme */
+        #marketAnim{background:radial-gradient(circle at 50% 35%,#5F3418 0%,#1B0C04 64%)}
+        /* dashboards (admin / vendor / portal) in the same chocolate theme */
+        #tab-admin,#tab-vendor_dashboard{
+            background:linear-gradient(160deg,#211005 0%,#2B150E 55%,#1B0C04 100%);
+            border:1px solid rgba(212,175,55,.38);
+            border-radius:20px;
+            color:#FBF3E2;
+            color-scheme:dark;
+            box-shadow:0 24px 60px rgba(10,4,0,.60),inset 0 1px 0 rgba(255,235,190,.07);
         }
         #portalAdmin{
-            background:linear-gradient(165deg,#0A0F1C 0%,#070B14 100%);
-            border:1px solid rgba(192,198,206,.28);
+            background:linear-gradient(165deg,#2B150E 0%,#1B0C04 100%);
+            border:1px solid rgba(212,175,55,.30);
             border-radius:16px;
-            color:#E9EDF5;
+            color:#FBF3E2;
             color-scheme:dark;
         }
-        #tab-admin .glass-panel,#tab-vendor_dashboard .glass-panel,#portalAdmin .glass-panel,#adminReauthModal .glass-panel{
-            background:linear-gradient(165deg,#0D1424 0%,#0B111F 70%)!important;
-            border:1px solid rgba(212,175,55,.35)!important;
-            color:#E9EDF5!important;
-            box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)!important;
+        /* ===== EVERY button: 3D navy-blue border + offset navy shadow + press effect (approved preview) ===== */
+        button{
+            border:2.5px solid var(--pb-navy-border)!important;
+            box-shadow:0 4px 0 var(--pb-navy-deep),0 10px 22px rgba(10,4,0,.45),inset 0 1px 0 rgba(255,255,255,.28)!important;
         }
-        /* dark inner cards / list items inside dashboards */
-        #tab-admin .bg-zinc-900,#tab-vendor_dashboard .bg-zinc-900,#portalAdmin .bg-zinc-900,#adminReauthModal .bg-zinc-900,
-        #tab-admin .bg-zinc-900\/80,#tab-vendor_dashboard .bg-zinc-900\/80,#portalAdmin .bg-zinc-900\/80{
-            background-color:#0B111F;border-color:rgba(192,198,206,.25);color:#E9EDF5;
+        button:active{
+            transform:translateY(3px);
+            box-shadow:0 1px 0 var(--pb-navy-deep),0 4px 10px rgba(10,4,0,.40),inset 0 1px 0 rgba(255,255,255,.22)!important;
         }
-        #tab-admin .bg-zinc-800,#tab-vendor_dashboard .bg-zinc-800,#portalAdmin .bg-zinc-800,#adminReauthModal .bg-zinc-800{
-            background-color:#111A2E;color:#E9EDF5;
-        }
-        #tab-admin .bg-black\/40,#tab-vendor_dashboard .bg-black\/40,#portalAdmin .bg-black\/40,
-        #tab-admin .bg-black\/50,#tab-vendor_dashboard .bg-black\/50,#portalAdmin .bg-black\/50{
-            background-color:rgba(5,7,13,.6);color:#FDE68A;
-        }
-        #tab-admin .border-zinc-800,#tab-vendor_dashboard .border-zinc-800,#portalAdmin .border-zinc-800,#adminReauthModal .border-zinc-800{border-color:rgba(192,198,206,.28)}
-        #tab-admin .border-zinc-700,#tab-vendor_dashboard .border-zinc-700,#portalAdmin .border-zinc-700,#adminReauthModal .border-zinc-700{border-color:rgba(212,175,55,.45)}
-        /* readable text on dark */
-        #tab-admin .text-white,#tab-vendor_dashboard .text-white,#portalAdmin .text-white,#adminReauthModal .text-white{color:#F4F7FF}
-        #tab-admin .text-zinc-200,#tab-vendor_dashboard .text-zinc-200,#portalAdmin .text-zinc-200,#adminReauthModal .text-zinc-200{color:#E6EEFB}
-        #tab-admin .text-zinc-300,#tab-vendor_dashboard .text-zinc-300,#portalAdmin .text-zinc-300,#adminReauthModal .text-zinc-300{color:#CBD5E1}
-        #tab-admin .text-zinc-400,#tab-vendor_dashboard .text-zinc-400,#portalAdmin .text-zinc-400,#adminReauthModal .text-zinc-400{color:#9AA7BC}
-        #tab-admin .text-zinc-500,#tab-vendor_dashboard .text-zinc-500,#portalAdmin .text-zinc-500,#adminReauthModal .text-zinc-500{color:#8494AB}
-        /* ALL dashboard buttons: LIGHT (silver/pearl secondary) */
-        #tab-admin button,#tab-vendor_dashboard button,#portalAdmin button,#adminReauthModal button{
-            background:linear-gradient(135deg,#FFFFFF 0%,#EDF1F5 45%,#C0C6CE 100%)!important;
-            color:#0A0F1C!important;
-            border-color:rgba(212,175,55,.55);
-            font-weight:700;
-            box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.85);
-        }
-        #tab-admin button *,#tab-vendor_dashboard button *,#portalAdmin button *,#adminReauthModal button *{color:#0A0F1C!important}
-        #tab-admin button:hover,#tab-vendor_dashboard button:hover,#portalAdmin button:hover,#adminReauthModal button:hover{filter:brightness(1.06)}
-        /* primary / active buttons: LIGHT GOLD */
-        #tab-admin .glossy-button,#tab-vendor_dashboard .glossy-button,#portalAdmin .glossy-button,#adminReauthModal .glossy-button,
-        #tab-admin .bg-darkRed,#tab-vendor_dashboard .bg-darkRed,#portalAdmin .bg-darkRed,#adminReauthModal .bg-darkRed{
-            background:linear-gradient(135deg,#F7E08B 0%,#F1D27A 35%,#D4AF37 70%,#B8912B 100%)!important;
-            color:#14100A!important;
-            border-color:#F1D27A!important;
-            box-shadow:0 8px 20px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.65)!important;
-        }
-        #tab-admin .glossy-button *,#tab-vendor_dashboard .glossy-button *,#portalAdmin .glossy-button *,#adminReauthModal .glossy-button *,
-        #tab-admin .bg-darkRed *,#tab-vendor_dashboard .bg-darkRed *,#portalAdmin .bg-darkRed *,#adminReauthModal .bg-darkRed *{color:#14100A!important}
-        /* semantic status buttons keep their colours (approve/reject/call etc.) */
-        #tab-admin button.bg-emerald-600,#tab-vendor_dashboard button.bg-emerald-600,#portalAdmin button.bg-emerald-600{background:#059669!important;color:#FFFFFF!important}
-        #tab-admin button.bg-emerald-500,#tab-vendor_dashboard button.bg-emerald-500,#portalAdmin button.bg-emerald-500{background:#10B981!important;color:#FFFFFF!important}
-        #tab-admin button.bg-amber-600,#tab-vendor_dashboard button.bg-amber-600,#portalAdmin button.bg-amber-600{background:#D97706!important;color:#FFFFFF!important}
-        #tab-admin button.bg-amber-500,#tab-vendor_dashboard button.bg-amber-500,#portalAdmin button.bg-amber-500{background:#F59E0B!important;color:#FFFFFF!important}
-        #tab-admin button.bg-sky-600,#tab-vendor_dashboard button.bg-sky-600,#portalAdmin button.bg-sky-600{background:#0284C7!important;color:#FFFFFF!important}
-        #tab-admin button.bg-sky-500,#tab-vendor_dashboard button.bg-sky-500,#portalAdmin button.bg-sky-500{background:#0EA5E9!important;color:#FFFFFF!important}
-        #tab-admin button.bg-red-700,#tab-vendor_dashboard button.bg-red-700,#portalAdmin button.bg-red-700{background:#B91C1C!important;color:#FFFFFF!important}
-        #tab-admin button.bg-red-600,#tab-vendor_dashboard button.bg-red-600,#portalAdmin button.bg-red-600{background:#DC2626!important;color:#FFFFFF!important}
-        #tab-admin button.bg-red-500,#tab-vendor_dashboard button.bg-red-500,#portalAdmin button.bg-red-500{background:#EF4444!important;color:#FFFFFF!important}
-        #tab-admin button.bg-green-600,#tab-vendor_dashboard button.bg-green-600,#portalAdmin button.bg-green-600{background:#16A34A!important;color:#FFFFFF!important}
-        #tab-admin button.bg-blue-600,#tab-vendor_dashboard button.bg-blue-600,#portalAdmin button.bg-blue-600{background:#2563EB!important;color:#FFFFFF!important}
-        #tab-admin button.bg-blue-500,#tab-vendor_dashboard button.bg-blue-500,#portalAdmin button.bg-blue-500{background:#3B82F6!important;color:#FFFFFF!important}
-        #tab-admin button.bg-rose-600,#tab-vendor_dashboard button.bg-rose-600,#portalAdmin button.bg-rose-600{background:#E11D48!important;color:#FFFFFF!important}
-        #tab-admin button.bg-orange-600,#tab-vendor_dashboard button.bg-orange-600,#portalAdmin button.bg-orange-600{background:#EA580C!important;color:#FFFFFF!important}
-        #tab-admin button.bg-teal-600,#tab-vendor_dashboard button.bg-teal-600,#portalAdmin button.bg-teal-600{background:#0D9488!important;color:#FFFFFF!important}
-        #tab-admin button.bg-indigo-600,#tab-vendor_dashboard button.bg-indigo-600,#portalAdmin button.bg-indigo-600{background:#4F46E5!important;color:#FFFFFF!important}
-        #tab-admin button.bg-purple-600,#tab-vendor_dashboard button.bg-purple-600,#portalAdmin button.bg-purple-600{background:#9333EA!important;color:#FFFFFF!important}
-        #tab-admin button.bg-emerald-600 *,#tab-vendor_dashboard button.bg-emerald-600 *,#portalAdmin button.bg-emerald-600 *,
-        #tab-admin button.bg-emerald-500 *,#tab-vendor_dashboard button.bg-emerald-500 *,#portalAdmin button.bg-emerald-500 *,
-        #tab-admin button.bg-amber-600 *,#tab-vendor_dashboard button.bg-amber-600 *,#portalAdmin button.bg-amber-600 *,
-        #tab-admin button.bg-amber-500 *,#tab-vendor_dashboard button.bg-amber-500 *,#portalAdmin button.bg-amber-500 *,
-        #tab-admin button.bg-sky-600 *,#tab-vendor_dashboard button.bg-sky-600 *,#portalAdmin button.bg-sky-600 *,
-        #tab-admin button.bg-sky-500 *,#tab-vendor_dashboard button.bg-sky-500 *,#portalAdmin button.bg-sky-500 *,
-        #tab-admin button.bg-red-700 *,#tab-vendor_dashboard button.bg-red-700 *,#portalAdmin button.bg-red-700 *,
-        #tab-admin button.bg-red-600 *,#tab-vendor_dashboard button.bg-red-600 *,#portalAdmin button.bg-red-600 *,
-        #tab-admin button.bg-red-500 *,#tab-vendor_dashboard button.bg-red-500 *,#portalAdmin button.bg-red-500 *,
-        #tab-admin button.bg-green-600 *,#tab-vendor_dashboard button.bg-green-600 *,#portalAdmin button.bg-green-600 *,
-        #tab-admin button.bg-blue-600 *,#tab-vendor_dashboard button.bg-blue-600 *,#portalAdmin button.bg-blue-600 *,
-        #tab-admin button.bg-blue-500 *,#tab-vendor_dashboard button.bg-blue-500 *,#portalAdmin button.bg-blue-500 *,
-        #tab-admin button.bg-rose-600 *,#tab-vendor_dashboard button.bg-rose-600 *,#portalAdmin button.bg-rose-600 *,
-        #tab-admin button.bg-orange-600 *,#tab-vendor_dashboard button.bg-orange-600 *,#portalAdmin button.bg-orange-600 *,
-        #tab-admin button.bg-teal-600 *,#tab-vendor_dashboard button.bg-teal-600 *,#portalAdmin button.bg-teal-600 *,
-        #tab-admin button.bg-indigo-600 *,#tab-vendor_dashboard button.bg-indigo-600 *,#portalAdmin button.bg-indigo-600 *,
-        #tab-admin button.bg-purple-600 *,#tab-vendor_dashboard button.bg-purple-600 *,#portalAdmin button.bg-purple-600 *{color:#FFFFFF!important}
-        /* dark readable form fields inside dashboards */
-        #tab-admin input,#tab-admin select,#tab-admin textarea,
-        #tab-vendor_dashboard input,#tab-vendor_dashboard select,#tab-vendor_dashboard textarea,
-        #portalAdmin input,#portalAdmin select,#portalAdmin textarea,
-        #adminReauthModal input,#adminReauthModal select,#adminReauthModal textarea{
-            background-color:#0D1322!important;
-            color:#F4F7FF!important;
-            border-color:rgba(192,198,206,.35)!important;
-        }
-        #tab-admin input::placeholder,#tab-admin textarea::placeholder,
-        #tab-vendor_dashboard input::placeholder,#tab-vendor_dashboard textarea::placeholder,
-        #portalAdmin input::placeholder,#portalAdmin textarea::placeholder,
-        #adminReauthModal input::placeholder,#adminReauthModal textarea::placeholder{color:#8B98B0!important}
-        #tab-admin input:focus,#tab-admin select:focus,#tab-admin textarea:focus,
-        #tab-vendor_dashboard input:focus,#tab-vendor_dashboard select:focus,#tab-vendor_dashboard textarea:focus,
-        #portalAdmin input:focus,#portalAdmin select:focus,#portalAdmin textarea:focus,
-        #adminReauthModal input:focus,#adminReauthModal select:focus,#adminReauthModal textarea:focus{
-            border-color:#D4AF37!important;
-            box-shadow:0 0 0 3px rgba(212,175,55,.22)!important;
-            outline:none;
+        .glossy-button{
+            border:2.5px solid var(--pb-navy-border)!important;
+            box-shadow:0 4px 0 var(--pb-navy-deep),0 10px 22px rgba(10,4,0,.45),inset 0 1px 0 rgba(255,230,150,.50)!important;
         }
     </style>
 </head>
@@ -1286,6 +1315,10 @@
         <button onclick="switchTab('home')" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
             <i class="fa-solid fa-house text-base group-hover:scale-110"></i>
             <span id="navHome" class="text-[10px] font-medium">হোম</span>
+        </button>
+        <button onclick="openLiveCare()" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group" aria-label="কাস্টমার কেয়ার">
+            <i class="fa-solid fa-comments text-base group-hover:scale-110"></i>
+            <span id="navCareLive" class="text-[10px] font-medium">কাস্টমার কেয়ার</span>
         </button>
         <button onclick="openCategoriesModal()" class="flex flex-col items-center gap-1 text-zinc-400 hover:text-accentRed transition group">
             <i class="fa-solid fa-grip text-base group-hover:scale-110"></i>
@@ -4692,6 +4725,18 @@
             });
         }
 
+        function openLiveCare() {
+            // Bottom-nav কাস্টমার কেয়ার: open the live Tawk chat if it is
+            // available; otherwise fall back to the in-app support view.
+            try {
+                if (window.Tawk_API && typeof Tawk_API.maximize === 'function') {
+                    if (typeof Tawk_API.showWidget === 'function') Tawk_API.showWidget();
+                    Tawk_API.maximize();
+                    return;
+                }
+            } catch (e) { /* Tawk unavailable: use in-app care below */ }
+            openCustomerCare();
+        }
         function openCustomerCare() {
             $('customerCareModal').classList.remove('hidden');
             const chatBox = $('chatMessages');
@@ -4875,6 +4920,7 @@
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+Tawk_API.onLoad = function(){ try { Tawk_API.hideWidget(); } catch (e) {} };
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;
