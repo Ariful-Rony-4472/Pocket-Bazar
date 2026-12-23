@@ -4917,10 +4917,86 @@
             });
         }
     </script>
+<!--Draggable Chat Bubble: drag to move, tap to open live care chat-->
+<style>
+#dragChatBubble{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#DC2626;border:2.5px solid #0A2A6B;box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:99990;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;padding:0}
+#dragChatBubble:active{cursor:grabbing}
+#dragChatBubble svg{width:30px;height:30px;pointer-events:none}
+#dragChatBubbleDot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#FF3B30;border:2px solid #fff;display:none;pointer-events:none}
+</style>
+<button id="dragChatBubble" type="button" aria-label="কাস্টমার কেয়ার চ্যাট" title="চ্যাট করুন">
+<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C6.49 3 2 6.94 2 11.8c0 2.78 1.47 5.27 3.81 6.91-.15 1.12-.64 2.63-1.56 3.79 0 0 2.93-.19 4.93-1.56.89.25 1.84.36 2.82.36 5.51 0 10-3.94 10-8.8S17.51 3 12 3Z" fill="#FFFFFF"/><circle cx="7.4" cy="11.8" r="1.35" fill="#DC2626"/><circle cx="12" cy="11.8" r="1.35" fill="#DC2626"/><circle cx="16.6" cy="11.8" r="1.35" fill="#DC2626"/></svg>
+<span id="dragChatBubbleDot"></span>
+</button>
+
+<script>
+/* Draggable chat bubble: drag to move (position saved), tap to open live chat. */
+(function () {
+    var btn = document.getElementById('dragChatBubble');
+    if (!btn) return;
+    var dot = document.getElementById('dragChatBubbleDot');
+    var KEY = 'pbDragBubblePosV1';
+    var SIZE = 58;
+    function clampPos(x, y) {
+        var maxX = Math.max(4, (window.innerWidth || 360) - SIZE - 4);
+        var maxY = Math.max(4, (window.innerHeight || 640) - SIZE - 4);
+        return { x: Math.min(Math.max(4, x), maxX), y: Math.min(Math.max(4, y), maxY) };
+    }
+    function place(x, y) {
+        var p = clampPos(x, y);
+        btn.style.left = p.x + 'px';
+        btn.style.top = p.y + 'px';
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
+    }
+    try {
+        var saved = JSON.parse(window.localStorage.getItem(KEY) || 'null');
+        if (saved && isFinite(saved.x) && isFinite(saved.y)) place(saved.x, saved.y);
+    } catch (e) {}
+    var drag = null, moved = false, suppressClick = false;
+    btn.addEventListener('pointerdown', function (e) {
+        var r = btn.getBoundingClientRect();
+        drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY };
+        moved = false;
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    btn.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        if (!moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 7) return;
+        moved = true;
+        place(e.clientX - drag.dx, e.clientY - drag.dy);
+        if (e.cancelable) e.preventDefault();
+    });
+    function endDrag() {
+        if (!drag) return;
+        drag = null;
+        if (moved) {
+            suppressClick = true;
+            setTimeout(function () { suppressClick = false; }, 120);
+            try { window.localStorage.setItem(KEY, JSON.stringify({ x: btn.offsetLeft, y: btn.offsetTop })); } catch (e) {}
+        }
+    }
+    btn.addEventListener('pointerup', endDrag);
+    btn.addEventListener('pointercancel', endDrag);
+    btn.addEventListener('click', function (e) {
+        if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
+        if (window.__bubbleHideDot) window.__bubbleHideDot();
+        if (typeof window.openLiveCare === 'function') { window.openLiveCare(); return; }
+        try { if (window.Tawk_API) { if (Tawk_API.showWidget) Tawk_API.showWidget(); if (Tawk_API.maximize) Tawk_API.maximize(); } } catch (err) {}
+    });
+    window.addEventListener('resize', function () { place(btn.offsetLeft, btn.offsetTop); });
+    window.__bubbleShowDot = function () { if (dot) dot.style.display = 'block'; };
+    window.__bubbleHideDot = function () { if (dot) dot.style.display = 'none'; };
+    window.__bubbleSetVisible = function (v) { btn.style.display = v ? 'flex' : 'none'; };
+})();
+</script>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
 Tawk_API.onLoad = function(){ try { Tawk_API.hideWidget(); } catch (e) {} };
+Tawk_API.onChatMaximized = function(){ try { if (window.__bubbleSetVisible) window.__bubbleSetVisible(false); if (window.__bubbleHideDot) window.__bubbleHideDot(); } catch (e) {} };
+Tawk_API.onChatMinimized = function(){ try { Tawk_API.hideWidget(); if (window.__bubbleSetVisible) window.__bubbleSetVisible(true); } catch (e) {} };
+Tawk_API.onChatMessageAgent = function(){ try { if (window.__bubbleShowDot) window.__bubbleShowDot(); } catch (e) {} };
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;
