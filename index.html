@@ -491,153 +491,268 @@
         /* bazaar-entry animation backdrop follows the navy theme */
         #marketAnim{background:radial-gradient(circle at 50% 35%,#17335C 0%,#0A1628 64%)}
 
-        /* PB-CHOCOLATE-THEME-V1 — Chief-approved 2026-12-23: full-app Chocolate theme (deep chocolate background #2B150E family, light gold + pearl accents, dark red highlights) + 3D navy-blue border on EVERY button. Supersedes PB-DASH-DARK-CINEMATIC-V1 — dashboards are now covered by this whole-app theme, so there is ONE coherent theme. Visual-only; no layout/logic/data change. */
+        /* PB-GREENGOLD-THEME-V1 — Chief-confirmed 2026-12-24: per-area colour scheme.
+           Customer App: Green + Golden + Silver (light silver-white surfaces, deep-green header, golden prices & CTA).
+           Vendor Dashboard: Deep Navy + White + Green (deep-navy shell, white cards, green accents).
+           Admin Dashboard: Navy + Silver (navy shell, silver panels & accents).
+           Promotional Campaign areas (app-install + vendor-shop banners): Gold + Dark Red.
+           Flash Sale areas (discount/sale badges, old prices): Red + White + Maroon.
+           Visual-only; no layout/logic/data change. Supersedes PB-CHOCOLATE-THEME-V1. */
         :root{
-            color-scheme:dark;
-            --pb-choc-950:#1B0C04; --pb-choc-900:#2B150E; --pb-choc-800:#3A1D0F; --pb-choc-700:#4B2812; --pb-choc-600:#5F3418;
-            --pb-gold:#D4AF37; --pb-gold-light:#F1D27A; --pb-pearl:#FBF3E2; --pb-pearl-dim:#EBD9B4;
-            --pb-navy-border:#0A2A6B; --pb-navy-deep:#04163F;
-            --pb-ink:#FBF3E2; --pb-muted:#D3B98C; --pb-line:rgba(212,175,55,.30);
-            --pb-surface:rgba(59,29,15,.92); --pb-surface-soft:rgba(43,21,10,.92);
-            --pb-shadow-sm:0 2px 8px rgba(10,4,0,.45),0 10px 26px rgba(10,4,0,.35);
-            --pb-shadow-md:0 4px 12px rgba(10,4,0,.50),0 18px 38px rgba(10,4,0,.45);
-            --pb-shadow-lg:0 24px 54px rgba(10,4,0,.60);
+            color-scheme:light;
+            --pb-green:#0E7A3D; --pb-green-deep:#065F2C; --pb-green-950:#052A16; --pb-green-ink:#16261B;
+            --pb-gold:#D4AF37; --pb-gold-deep:#94700A; --pb-gold-dark:#241A00;
+            --pb-silver:#C7CDD6; --pb-silver-line:#D8DFD8; --pb-silver-soft:#EDF1EC;
+            --pb-navy:#0A1F44; --pb-navy-deep:#061630; --pb-navy-800:#10294F;
+            --pb-darkred:#7F1D1D; --pb-maroon:#6D0F1B; --pb-flash:#DC2626;
+            --pb-ink:#16261B; --pb-muted:#5A7263; --pb-line:#D8DFD8;
+            --pb-surface:#FFFFFF; --pb-surface-soft:#F4F7F3;
+            --pb-shadow-sm:0 2px 8px rgba(20,50,30,.10),0 10px 26px rgba(20,50,30,.07);
+            --pb-shadow-md:0 4px 12px rgba(20,50,30,.12),0 18px 38px rgba(20,50,30,.10);
+            --pb-shadow-lg:0 24px 54px rgba(20,50,30,.18);
         }
-        html{background:var(--pb-choc-900)}
+        html{background:#EDF1EC}
         body{
-            background:radial-gradient(circle at top right,rgba(212,175,55,.16),transparent 36%),
-                       radial-gradient(circle at bottom left,rgba(160,22,22,.20),transparent 42%),
-                       linear-gradient(180deg,#2B150E 0%,#211005 52%,#180A03 100%);
+            background:radial-gradient(circle at top right,rgba(212,175,55,.14),transparent 36%),
+                       radial-gradient(circle at bottom left,rgba(14,122,61,.10),transparent 42%),
+                       linear-gradient(180deg,#F7FAF5 0%,#EDF1EC 52%,#E3EBE1 100%);
             background-attachment:fixed;
-            color:#FBF3E2;
+            color:#16261B;
         }
-        /* chocolate surfaces */
+        /* ===== Customer App: silver-white surfaces, green + golden accents ===== */
         .glass-panel,main .glass-panel{
-            background:linear-gradient(160deg,rgba(75,40,18,.93) 0%,rgba(43,21,10,.97) 100%);
-            border:1px solid rgba(212,175,55,.34);
+            background:linear-gradient(160deg,#FFFFFF 0%,#F4F7F3 100%);
+            border:1px solid var(--pb-silver-line);
             box-shadow:var(--pb-shadow-sm);
-            color:#FBF3E2;
+            color:#16261B;
         }
         header.glass-panel{
-            background:linear-gradient(135deg,#1B0C04 0%,#2B150E 58%,#400F06 100%);
+            background:linear-gradient(135deg,#052A16 0%,#065F2C 58%,#0E7A3D 100%);
             border-bottom:1.5px solid #D4AF37;
-            box-shadow:0 8px 24px rgba(10,4,0,.55);
+            box-shadow:0 8px 24px rgba(6,60,30,.35);
+            color:#FFFFFF;
         }
+        header .text-white{color:#FFFFFF}
         nav.glass-panel{
-            background:rgba(27,12,4,.98);
-            border-top:1.5px solid #D4AF37;
-            box-shadow:0 -8px 28px rgba(10,4,0,.60);
+            background:rgba(255,255,255,.98);
+            border-top:1.5px solid var(--pb-silver);
+            box-shadow:0 -8px 28px rgba(20,50,30,.14);
         }
-        nav.glass-panel button{color:#D9BE8E!important}
-        nav.glass-panel button:hover,nav.glass-panel button:focus-visible{color:#F5C518!important;background:rgba(212,175,55,.14)}
+        nav.glass-panel button{color:#33523C!important}
+        nav.glass-panel button:hover,nav.glass-panel button:focus-visible{color:#065F2C!important;background:rgba(212,175,55,.16)}
         nav.glass-panel button span{white-space:nowrap;font-size:10.5px!important}
-        #brandSub{color:#D3B98C!important}
-        /* readable pearl text on chocolate */
+        #brandSub{color:#CDE7CF!important}
+        /* readable dark-green ink on light surfaces */
         main .text-white,#quickMenuModal .text-white,#categoriesModal .text-white,
-        #marketDirectoryModal .text-white,#vendorQrModal .text-white,#customerCareModal .text-white,#adminReauthModal .text-white{color:#FFF9EC}
-        body .text-zinc-200{color:#F3E7CB}
-        body .text-zinc-300{color:#E9D6AE}
-        body .text-zinc-400{color:#D3B98C}
-        body .text-zinc-500{color:#B99B6B}
-        main .glossy-button,main .glossy-button *,main .bg-darkRed,main .bg-darkRed *,
-        main .bg-emerald-600,main .bg-amber-600,main .bg-sky-600,main .bg-red-700{color:#FFFFFF!important}
+        #marketDirectoryModal .text-white,#vendorQrModal .text-white,#customerCareModal .text-white{color:#16261B}
+        header .text-white,header.glass-panel .text-white{color:#FFFFFF!important}
+        body .text-zinc-200{color:#26382B}
+        body .text-zinc-300{color:#3D5241}
+        body .text-zinc-400{color:#5A7263}
+        body .text-zinc-500{color:#74887B}
+        /* keep white text on genuinely coloured buttons/badges */
+        main .bg-darkRed,main .bg-darkRed *,main .bg-emerald-600,main .bg-emerald-600 *,
+        main .bg-amber-600,main .bg-amber-600 *,main .bg-sky-600,main .bg-sky-600 *,
+        main .bg-red-700,main .bg-red-700 *,main .pb-badge,main .pb-discount{color:#FFFFFF!important}
         /* inset panels / chips that used zinc */
-        body .bg-zinc-900,body .bg-zinc-900\/80{background-color:rgba(33,16,6,.88);color:#F7EDD8}
-        body .bg-zinc-800{background-color:rgba(95,52,24,.55);color:#F7EDD8}
-        body .bg-zinc-700{background-color:rgba(122,72,32,.62);color:#FFF9EC}
-        body .hover\:bg-zinc-700:hover{background-color:rgba(122,72,32,.85)}
-        body .bg-black\/40,body .bg-black\/50{background-color:rgba(18,8,2,.78);color:#FDE68A}
-        body .border-zinc-800{border-color:rgba(212,175,55,.18)}
-        body .border-zinc-700{border-color:rgba(212,175,55,.42)}
-        /* forms: dark chocolate fields, pearl text, gold focus */
+        body .bg-zinc-900,body .bg-zinc-900\/80{background-color:#EDF1EC;color:#16261B}
+        body .bg-zinc-800{background-color:#DCE5DC;color:#16261B}
+        body .bg-zinc-700{background-color:#C3D2C4;color:#16261B}
+        body .hover\:bg-zinc-700:hover{background-color:#B3C6B4}
+        body .bg-black\/40,body .bg-black\/50{background-color:rgba(237,241,236,.92);color:#5C4A00}
+        body .border-zinc-800{border-color:#D8DFD8}
+        body .border-zinc-700{border-color:#B7C4B8}
+        /* forms: white fields, dark text, green focus */
         main input,main select,main textarea{
-            background-color:rgba(27,12,4,.88)!important;
-            color:#FBF3E2!important;
-            border-color:rgba(212,175,55,.38)!important;
+            background-color:#FFFFFF!important;
+            color:#16261B!important;
+            border-color:#B9C6BB!important;
         }
-        main input::placeholder,main textarea::placeholder{color:#B99B6B!important}
+        main input::placeholder,main textarea::placeholder{color:#7D8F80!important}
         main input:focus,main select:focus,main textarea:focus{
-            border-color:#D4AF37!important;
-            box-shadow:0 0 0 3px rgba(212,175,55,.26);
+            border-color:#0E7A3D!important;
+            box-shadow:0 0 0 3px rgba(14,122,61,.20);
         }
-        main input[type="file"]{background:rgba(33,16,6,.88)!important;border-color:rgba(212,175,55,.55)}
-        #adminReauthModal input,#adminReauthModal select,#adminReauthModal textarea,
+        main input[type="file"]{background:#F2F5F1!important;border-color:rgba(212,175,55,.55)}
         #categoriesModal input,#marketDirectoryModal input,#customerCareModal input,#customerCareModal textarea{
-            background-color:rgba(27,12,4,.92)!important;color:#FBF3E2!important;border-color:rgba(212,175,55,.42)!important;
+            background-color:#FFFFFF!important;color:#16261B!important;border-color:#B9C6BB!important;
         }
-        #adminReauthModal input::placeholder,#categoriesModal input::placeholder,#marketDirectoryModal input::placeholder,#customerCareModal input::placeholder{color:#B99B6B!important}
-        .pw-eye{color:#F5C518}
-        /* primary action: dark red gradient (its 3D navy border comes from the universal button rule below) */
+        #categoriesModal input::placeholder,#marketDirectoryModal input::placeholder,#customerCareModal input::placeholder{color:#7D8F80!important}
+        .pw-eye{color:#94700A}
+        /* primary action: golden gradient, dark text (customer scope) */
         .glossy-button{
-            background:linear-gradient(135deg,#C22424 0%,#8E1414 58%,#4A0D06 100%);
-            color:#FFF9EC!important;
+            background:linear-gradient(135deg,#E9C766 0%,#D4AF37 55%,#B8912A 100%);
+            color:#241A00!important;
         }
-        .glossy-button:hover{background:linear-gradient(135deg,#D92B2B 0%,#A31616 58%,#571006 100%)}
-        /* banners */
+        .glossy-button,.glossy-button *{color:#241A00!important}
+        .glossy-button:hover{background:linear-gradient(135deg,#F2D47E 0%,#DFBB45 55%,#C29C33 100%)}
+        /* ===== Promotional Campaign areas: Gold + Dark Red ===== */
         #appInstallBanner,#vendorShopBanner{
-            background:linear-gradient(135deg,rgba(75,40,18,.96) 0%,rgba(43,21,10,.97) 70%,rgba(94,52,10,.60) 100%);
-            border:1.5px solid rgba(212,175,55,.65)!important;
+            background:linear-gradient(135deg,#7F1D1D 0%,#991B1B 48%,#5C0E0E 100%);
+            border:1.5px solid #D4AF37!important;
+            color:#FFF7E0;
         }
-        #prodCountBadge{background:rgba(212,175,55,.18)!important;border-color:rgba(212,175,55,.55)!important;color:#F5C518!important}
+        #appInstallBanner .text-white,#vendorShopBanner .text-white{color:#FFF7E0!important}
+        #appInstallBanner .text-zinc-300,#vendorShopBanner .text-zinc-300{color:#F3D9A4!important}
+        #appInstallBanner .text-zinc-400,#vendorShopBanner .text-zinc-400{color:#EBCB8B!important}
+        #appInstallBanner .bg-zinc-900,#vendorShopBanner .bg-zinc-900{background-color:rgba(0,0,0,.28);color:#FFF7E0}
+        #prodCountBadge{background:rgba(212,175,55,.16)!important;border-color:rgba(212,175,55,.55)!important;color:#7A5B00!important}
         /* product cards + media */
-        .pb-product-card{background:linear-gradient(165deg,rgba(75,40,18,.95),rgba(43,21,10,.98));border:1px solid rgba(212,175,55,.30)!important;color:#FBF3E2}
-        .pb-product-card:hover{border-color:rgba(212,175,55,.80)!important}
+        .pb-product-card{background:linear-gradient(165deg,#FFFFFF,#F4F7F3);border:1px solid var(--pb-silver-line)!important;color:#16261B}
+        .pb-product-card:hover{border-color:rgba(212,175,55,.85)!important}
         .pb-media,.pb-detail-media{
-            background:radial-gradient(circle at 50% 32%,rgba(212,175,55,.20),transparent 58%),
-                       linear-gradient(145deg,#5F3418 0%,#2B150E 100%);
-            border-color:rgba(212,175,55,.25);
+            background:radial-gradient(circle at 50% 32%,rgba(212,175,55,.18),transparent 58%),
+                       linear-gradient(145deg,#FDF8E7 0%,#E7F0E4 100%);
+            border-color:#D8DFD8;
         }
-        .pb-media .pb-emoji,.pb-detail-media .pb-emoji{filter:drop-shadow(0 10px 18px rgba(10,4,0,.60))}
-        .pb-price{color:#FF9E86}
-        .pb-detail-price{color:#FF9E86!important}
-        .pb-old-price{color:#C4A878}
-        .pb-vendor{color:#D3B98C}
-        .pb-discount{background:#1B0C04;color:#F5C518;border-color:rgba(212,175,55,.75)}
-        .pb-empty{background:rgba(33,16,6,.90);border-color:rgba(212,175,55,.30);color:#D3B98C}
-        /* modals */
+        .pb-media .pb-emoji,.pb-detail-media .pb-emoji{filter:drop-shadow(0 10px 18px rgba(20,50,30,.18))}
+        .pb-price{color:#94700A}
+        .pb-detail-price{color:#94700A!important}
+        .pb-vendor{color:#5A7263}
+        .pb-empty{background:#F4F7F3;border-color:#C9D4C9;color:#5A7263}
+        /* ===== Flash Sale areas: Red + White + Maroon ===== */
+        .pb-discount{background:linear-gradient(135deg,#DC2626 0%,#6D0F1B 100%);color:#FFFFFF!important;border:1px solid #FFFFFF;box-shadow:0 5px 14px rgba(109,15,27,.35)}
+        .pb-badge{background:linear-gradient(135deg,#EF4444 0%,#7F1D1D 100%);color:#FFFFFF;box-shadow:0 5px 14px rgba(127,29,29,.35)}
+        .pb-old-price{color:#8A2432}
+        /* modals (customer scope) */
         #quickMenuModal .glass-panel,#categoriesModal .glass-panel,#marketDirectoryModal .glass-panel,
-        #vendorQrModal .glass-panel,#customerCareModal .glass-panel,#adminReauthModal .glass-panel{
-            background:linear-gradient(165deg,#3A1D0F 0%,#211005 100%);
-            color:#FBF3E2;
+        #vendorQrModal .glass-panel,#customerCareModal .glass-panel{
+            background:linear-gradient(165deg,#FFFFFF 0%,#F4F7F3 100%);
+            color:#16261B;
             border:1.5px solid rgba(212,175,55,.60);
         }
         #quickMenuModal .bg-zinc-900,#categoriesModal .bg-zinc-900,
-        #marketDirectoryModal .bg-zinc-900,#vendorQrModal .bg-zinc-900,#adminReauthModal .bg-zinc-900{background-color:rgba(33,16,6,.88);border-color:rgba(212,175,55,.22)}
-        #quickMenuModal .text-zinc-200,#categoriesModal .text-zinc-200{color:#F3E7CB}
-        #customerCareModal .bg-zinc-900{background-color:rgba(27,12,4,.94);color:#FFF9EC}
-        #customerCareModal #chatMessages{background-color:rgba(24,11,3,.95)}
-        #customerCareModal #chatInput{background-color:rgba(27,12,4,.92);color:#FBF3E2}
-        /* bazaar-entry animation backdrop follows the chocolate theme */
-        #marketAnim{background:radial-gradient(circle at 50% 35%,#5F3418 0%,#1B0C04 64%)}
-        /* dashboards (admin / vendor / portal) in the same chocolate theme */
-        #tab-admin,#tab-vendor_dashboard{
-            background:linear-gradient(160deg,#211005 0%,#2B150E 55%,#1B0C04 100%);
-            border:1px solid rgba(212,175,55,.38);
+        #marketDirectoryModal .bg-zinc-900,#vendorQrModal .bg-zinc-900{background-color:#EDF1EC;border-color:#D8DFD8}
+        #quickMenuModal .text-zinc-200,#categoriesModal .text-zinc-200{color:#26382B}
+        #customerCareModal .bg-zinc-900{background-color:#EDF1EC;color:#16261B}
+        #customerCareModal #chatMessages{background-color:#F4F7F3}
+        #customerCareModal #chatInput{background-color:#FFFFFF;color:#16261B}
+        /* bazaar-entry animation backdrop follows the green theme */
+        #marketAnim{background:radial-gradient(circle at 50% 35%,#0E7A3D 0%,#052A16 64%)}
+        /* ===== buttons (customer scope): silver border, soft shadow ===== */
+        button{
+            border:1.5px solid #A9B7AB!important;
+            box-shadow:0 2px 6px rgba(20,50,30,.14),inset 0 1px 0 rgba(255,255,255,.55)!important;
+        }
+        button:active{transform:translateY(1px)}
+        .glossy-button{
+            border:1.5px solid #96771C!important;
+            box-shadow:0 4px 12px rgba(150,119,28,.30),inset 0 1px 0 rgba(255,240,190,.65)!important;
+        }
+        /* ===== Vendor Dashboard: Deep Navy + White + Green ===== */
+        #tab-vendor_dashboard{
+            background:linear-gradient(160deg,#061630 0%,#0A1F44 55%,#081A38 100%);
+            border:1px solid rgba(120,160,220,.35);
             border-radius:20px;
-            color:#FBF3E2;
+            color:#F2F7FF;
             color-scheme:dark;
-            box-shadow:0 24px 60px rgba(10,4,0,.60),inset 0 1px 0 rgba(255,235,190,.07);
+            box-shadow:0 24px 60px rgba(3,12,30,.50),inset 0 1px 0 rgba(255,255,255,.06);
+            padding:14px;
+        }
+        #tab-vendor_dashboard .glass-panel{
+            background:#FFFFFF;
+            border:1px solid #D5DEE9;
+            box-shadow:0 4px 14px rgba(3,12,30,.25);
+            color:#0A1F44;
+        }
+        #tab-vendor_dashboard .text-white{color:#0A1F44}
+        #tab-vendor_dashboard .text-zinc-200{color:#22344F}
+        #tab-vendor_dashboard .text-zinc-300{color:#3C5878}
+        #tab-vendor_dashboard .text-zinc-400{color:#5A718C}
+        #tab-vendor_dashboard .text-zinc-500{color:#7488A3}
+        #tab-vendor_dashboard .text-amber-200{color:#92600A}
+        #tab-vendor_dashboard .bg-zinc-900,#tab-vendor_dashboard .bg-zinc-900\/80{background-color:#EDF2F7;color:#0A1F44}
+        #tab-vendor_dashboard .bg-zinc-800{background-color:#DCE6F2;color:#0A1F44}
+        #tab-vendor_dashboard .bg-zinc-700{background-color:#C9D6E8;color:#0A1F44}
+        #tab-vendor_dashboard .hover\:bg-zinc-700:hover{background-color:#B9CCE4}
+        #tab-vendor_dashboard .border-zinc-800{border-color:#D5DEE9}
+        #tab-vendor_dashboard .border-zinc-700{border-color:#B9C8DC}
+        #tab-vendor_dashboard input,#tab-vendor_dashboard select,#tab-vendor_dashboard textarea{
+            background-color:#FFFFFF!important;
+            color:#0A1F44!important;
+            border-color:#B9C8DC!important;
+        }
+        #tab-vendor_dashboard input::placeholder,#tab-vendor_dashboard textarea::placeholder{color:#7A8CA3!important}
+        #tab-vendor_dashboard input:focus,#tab-vendor_dashboard select:focus,#tab-vendor_dashboard textarea:focus{
+            border-color:#0E7A3D!important;
+            box-shadow:0 0 0 3px rgba(14,122,61,.22);
+        }
+        #tab-vendor_dashboard button{border-color:#9FB4CC!important}
+        #tab-vendor_dashboard .glossy-button{
+            background:linear-gradient(135deg,#0E7A3D 0%,#065F2C 100%);
+            border-color:#0B5A2E!important;
+        }
+        #tab-vendor_dashboard .glossy-button,#tab-vendor_dashboard .glossy-button *{color:#FFFFFF!important}
+        #tab-vendor_dashboard .bg-darkRed,#tab-vendor_dashboard .bg-darkRed *,
+        #tab-vendor_dashboard .bg-emerald-600,#tab-vendor_dashboard .bg-emerald-600 *,
+        #tab-vendor_dashboard .bg-red-700,#tab-vendor_dashboard .bg-red-700 *{color:#FFFFFF!important}
+        /* ===== Admin Dashboard: Navy + Silver ===== */
+        #tab-admin{
+            background:linear-gradient(160deg,#081A38 0%,#0D2447 60%,#071426 100%);
+            border:1px solid rgba(199,205,214,.35);
+            border-radius:20px;
+            color:#E8EDF4;
+            color-scheme:dark;
+            box-shadow:0 24px 60px rgba(2,8,22,.55),inset 0 1px 0 rgba(255,255,255,.05);
+            padding:14px;
         }
         #portalAdmin{
-            background:linear-gradient(165deg,#2B150E 0%,#1B0C04 100%);
-            border:1px solid rgba(212,175,55,.30);
+            background:linear-gradient(165deg,#0D2447 0%,#081A38 100%);
+            border:1px solid rgba(199,205,214,.30);
             border-radius:16px;
-            color:#FBF3E2;
+            color:#E8EDF4;
             color-scheme:dark;
+            padding:12px;
         }
-        /* ===== EVERY button: 3D navy-blue border + offset navy shadow + press effect (approved preview) ===== */
-        button{
-            border:2.5px solid var(--pb-navy-border)!important;
-            box-shadow:0 4px 0 var(--pb-navy-deep),0 10px 22px rgba(10,4,0,.45),inset 0 1px 0 rgba(255,255,255,.28)!important;
+        #tab-admin .glass-panel,#portalAdmin .glass-panel{
+            background:linear-gradient(160deg,#142C52 0%,#0C2142 100%);
+            border:1px solid rgba(199,205,214,.30);
+            box-shadow:0 4px 14px rgba(2,8,22,.40);
+            color:#E8EDF4;
         }
-        button:active{
-            transform:translateY(3px);
-            box-shadow:0 1px 0 var(--pb-navy-deep),0 4px 10px rgba(10,4,0,.40),inset 0 1px 0 rgba(255,255,255,.22)!important;
+        #tab-admin .text-white,#portalAdmin .text-white{color:#F2F5F9}
+        #tab-admin .text-zinc-200,#portalAdmin .text-zinc-200{color:#D7DDE6}
+        #tab-admin .text-zinc-300,#portalAdmin .text-zinc-300{color:#B9C4D4}
+        #tab-admin .text-zinc-400,#portalAdmin .text-zinc-400{color:#93A3B8}
+        #tab-admin .text-zinc-500,#portalAdmin .text-zinc-500{color:#7C8DA6}
+        #tab-admin .bg-zinc-900,#tab-admin .bg-zinc-900\/80,#portalAdmin .bg-zinc-900{background-color:rgba(10,26,54,.85);color:#E8EDF4}
+        #tab-admin .bg-zinc-800,#portalAdmin .bg-zinc-800{background-color:rgba(38,64,104,.55);color:#E8EDF4}
+        #tab-admin .bg-zinc-700,#portalAdmin .bg-zinc-700{background-color:rgba(70,98,140,.55);color:#FFFFFF}
+        #tab-admin .hover\:bg-zinc-700:hover,#portalAdmin .hover\:bg-zinc-700:hover{background-color:rgba(70,98,140,.75)}
+        #tab-admin .border-zinc-800,#portalAdmin .border-zinc-800{border-color:rgba(199,205,214,.18)}
+        #tab-admin .border-zinc-700,#portalAdmin .border-zinc-700{border-color:rgba(199,205,214,.38)}
+        #tab-admin input,#tab-admin select,#tab-admin textarea,
+        #portalAdmin input,#portalAdmin select,#portalAdmin textarea,
+        #adminReauthModal input,#adminReauthModal select,#adminReauthModal textarea{
+            background-color:rgba(6,20,42,.92)!important;
+            color:#E8EDF4!important;
+            border-color:rgba(199,205,214,.40)!important;
         }
-        .glossy-button{
-            border:2.5px solid var(--pb-navy-border)!important;
-            box-shadow:0 4px 0 var(--pb-navy-deep),0 10px 22px rgba(10,4,0,.45),inset 0 1px 0 rgba(255,230,150,.50)!important;
+        #tab-admin input::placeholder,#tab-admin textarea::placeholder,
+        #portalAdmin input::placeholder,#portalAdmin textarea::placeholder,
+        #adminReauthModal input::placeholder{color:#7C8DA6!important}
+        #tab-admin input:focus,#tab-admin select:focus,#tab-admin textarea:focus,
+        #portalAdmin input:focus,#portalAdmin select:focus,#portalAdmin textarea:focus,
+        #adminReauthModal input:focus,#adminReauthModal select:focus,#adminReauthModal textarea:focus{
+            border-color:#C7CDD6!important;
+            box-shadow:0 0 0 3px rgba(199,205,214,.22);
         }
+        #tab-admin button,#portalAdmin button{border-color:rgba(199,205,214,.55)!important}
+        #tab-admin .glossy-button,#portalAdmin .glossy-button{
+            background:linear-gradient(135deg,#E3E8EF 0%,#AEB9C8 100%);
+            border-color:#7E8CA0!important;
+        }
+        #tab-admin .glossy-button,#tab-admin .glossy-button *,
+        #portalAdmin .glossy-button,#portalAdmin .glossy-button *{color:#0A1F44!important}
+        #tab-admin .bg-darkRed,#tab-admin .bg-darkRed *,
+        #portalAdmin .bg-darkRed,#portalAdmin .bg-darkRed *{color:#FFFFFF!important}
+        #adminReauthModal .glass-panel{
+            background:linear-gradient(165deg,#142C52 0%,#0C2142 100%);
+            color:#E8EDF4;
+            border:1.5px solid rgba(199,205,214,.55);
+        }
+        #adminReauthModal .text-white{color:#F2F5F9}
+        #adminReauthModal .bg-zinc-900{background-color:rgba(10,26,54,.88);border-color:rgba(199,205,214,.22)}
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
