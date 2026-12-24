@@ -1359,17 +1359,17 @@
                     </div>
 
                     <div id="customerLoginForm" class="space-y-3">
-                        <input type="email" id="custLoginEmail" maxlength="80" placeholder="ক্রেতার ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="password" id="custLoginPass" maxlength="64" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="text" id="custLoginId" maxlength="80" autocomplete="username" placeholder="ক্রেতার মোবাইল নম্বর বা ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="password" id="custLoginPass" maxlength="64" autocomplete="current-password" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                         <button id="custLoginBtn" onclick="loginCustomer()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">ক্রেতা হিসেবে লগইন করুন</button>
-                        <button type="button" onclick="requestPasswordReset('custLoginEmail')" class="w-full py-1 text-[11px] font-semibold text-zinc-400 hover:text-white">পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক পাঠান</button>
+                        <button type="button" onclick="requestCustomerPasswordReset()" class="w-full py-1 text-[11px] font-semibold text-zinc-400 hover:text-white">পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক পাঠান</button>
                     </div>
 
                     <div id="customerSignupForm" class="space-y-3 hidden">
                         <input type="text" id="regUserName" maxlength="60" placeholder="আপনার পূর্ণ নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="email" id="regUserEmail" maxlength="80" placeholder="আপনার ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="tel" id="regUserPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="password" id="regUserPass" maxlength="64" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="text" id="regUserId" maxlength="80" autocomplete="username" placeholder="মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <input type="password" id="regUserPass" maxlength="64" autocomplete="new-password" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <p class="text-[11px] text-zinc-400">প্রথমবার মোবাইল নম্বর বা ইমেইল—যেকোনো একটি দিয়ে সাইন আপ করুন। অ্যাকাউন্ট সঙ্গে সঙ্গে চালু হবে; পরে একই মোবাইল/ইমেইল ও পাসওয়ার্ড দিয়ে একবারেই লগইন হবে।</p>
                         <button onclick="registerCustomer()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">ক্রেতা অ্যাকাউন্ট তৈরি করুন</button>
                     </div>
                 </div>
@@ -1569,8 +1569,17 @@
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC_MAP[c]);
 
         const toEn = s => String(s ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-        const normPhone = s => toEn(s).replace(/[\s\-()]/g, '');
+        const normPhone = s => {
+            let phone = toEn(s).replace(/[\s\-()]/g, '');
+            if (phone.startsWith('+880')) phone = '0' + phone.slice(4);
+            else if (phone.startsWith('880')) phone = '0' + phone.slice(3);
+            return phone;
+        };
         const isPhone = s => /^01[3-9]\d{8}$/.test(normPhone(s));
+        const isCustomerIdentifier = s => {
+            const value = String(s ?? '').trim();
+            return value.includes('@') ? isEmail(value.toLowerCase()) : isPhone(value);
+        };
         const isEmail = s => /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s ?? '').trim());
         const isStrong = (s, min) => typeof s === 'string' && s.length >= min && s.length <= 64 && /[A-Za-z]/.test(s) && /\d/.test(s);
         const isAdminStrong = s => isStrong(s, 10) && /[A-Z]/.test(s) && /[a-z]/.test(s) && /[^A-Za-z0-9]/.test(s);
@@ -1618,9 +1627,12 @@
                 'auth/email-already-in-use': 'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।',
                 'auth/invalid-email': 'সঠিক ইমেইল ঠিকানা দিন।',
                 'auth/weak-password': 'পাসওয়ার্ড আরও শক্তিশালী করুন।',
-                'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড ভুল।',
-                'auth/user-not-found': 'এই ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি।',
-                'auth/wrong-password': 'ইমেইল বা পাসওয়ার্ড ভুল।',
+                'auth/invalid-credential': 'মোবাইল নম্বর/ইমেইল বা পাসওয়ার্ড ভুল।',
+                'auth/user-not-found': 'এই মোবাইল নম্বর/ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি।',
+                'auth/wrong-password': 'মোবাইল নম্বর/ইমেইল বা পাসওয়ার্ড ভুল।',
+                'pocket-bazar/invalid-customer-identifier': 'সঠিক মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল দিন।',
+                'pocket-bazar/customer-identifier-in-use': 'এই মোবাইল নম্বর/ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।',
+                'pocket-bazar/phone-password-reset-unavailable': 'মোবাইল নম্বর দিয়ে খোলা অ্যাকাউন্টে ইমেইল রিসেট লিংক পাঠানো যায় না। হেল্পলাইনে যোগাযোগ করুন।',
                 'auth/too-many-requests': 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
                 'auth/network-request-failed': 'ইন্টারনেট সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।',
                 'auth/operation-not-allowed': 'Firebase Console-এ Email/Password লগইন চালু করুন।',
@@ -2281,6 +2293,9 @@
             'হেল্পলাইন চ্যাটে বার্তা পাঠান': 'Send a message in the helpline chat',
             'পণ্য, জেনেরিক নাম বা দোকান খুঁজুন...': 'Search products, generic names or shops...',
             'আপনার পূর্ণ নাম *': 'Your Full Name *', 'মোবাইল নম্বর (01XXXXXXXXX) *': 'Mobile Number (01XXXXXXXXX) *',
+            'ক্রেতার মোবাইল নম্বর বা ইমেইল *': 'Customer Mobile Number or Email *',
+            'মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল *': 'Mobile Number (01XXXXXXXXX) or Email *',
+            'প্রথমবার মোবাইল নম্বর বা ইমেইল—যেকোনো একটি দিয়ে সাইন আপ করুন। অ্যাকাউন্ট সঙ্গে সঙ্গে চালু হবে; পরে একই মোবাইল/ইমেইল ও পাসওয়ার্ড দিয়ে একবারেই লগইন হবে।': 'Sign up the first time with either a mobile number or an email. Your account is active immediately; afterwards, log in in one try with the same mobile/email and password.',
             'বাসা/রোড নং এবং এলাকার নাম *': 'House/Road No. and Area Name *',
             'বাসা/রোড নং এবং এলাকার নাম': 'House/Road No. and Area Name',
             'জেলা / শহরের নাম *': 'District / City Name *',
@@ -2928,6 +2943,19 @@
             toast('এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স/স্প্যাম দেখুন।', 'success');
         }
 
+        async function requestCustomerPasswordReset() {
+            const identifier = cap($('custLoginId')?.value, 80);
+            if (!isCustomerIdentifier(identifier)) return toast('আগে উপরে আপনার মোবাইল নম্বর বা ইমেইলটি লিখুন', 'error');
+            if (isPhone(identifier)) return toast('মোবাইল নম্বর দিয়ে খোলা অ্যাকাউন্টে ইমেইল রিসেট লিংক পাঠানো যায় না। হেল্পলাইনে যোগাযোগ করুন।', 'error');
+            try {
+                await (await fb()).resetCustomerPassword(identifier);
+            } catch (e) {
+                if (e?.code === 'auth/too-many-requests') return toast('অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।', 'error');
+                // Generic message below also covers unknown emails.
+            }
+            toast('এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স/স্প্যাম দেখুন।', 'success');
+        }
+
         /* ---------- কার্ট ও অর্ডার ---------- */
         function addToCart(id) {
             const prod = products.find(p => p.id === id && p.status !== 'cancelled');
@@ -3113,7 +3141,9 @@
                     orderCode: '#' + groupId + (byVendor.size > 1 ? '-' + (index + 1) : ''),
                     groupId,
                     customerId: s.id,
-                    customerEmail: currentProfile?.email || '',
+                    customerEmail: currentProfile?.identifierType === 'phone'
+                        ? (currentProfile?.contactEmail || '')
+                        : (currentProfile?.email || ''),
                     customer: { name, phone: normPhone(phoneRaw), address, city },
                     vendorIds: [vendorId],
                     ...(referralVendorId ? { referralVendorId } : {}),
@@ -3762,20 +3792,14 @@
 
         async function registerCustomer() {
             const name = cap($('regUserName').value, 60);
-            const email = cap($('regUserEmail').value, 80).toLowerCase();
-            const phoneRaw = $('regUserPhone').value;
+            const identifier = cap($('regUserId').value, 80);
             const pass = $('regUserPass').value;
             if (name.length < 2) return toast('আপনার নাম দিন', 'error');
-            if (!isEmail(email)) return toast('সঠিক ইমেইল দিন', 'error');
-            if (!isPhone(phoneRaw)) return toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', 'error');
+            if (!isCustomerIdentifier(identifier)) return toast('সঠিক মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল দিন', 'error');
             if (!isStrong(pass, 8)) return toast('পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন', 'error');
             try {
-                await (await fb()).registerCustomer(email, pass, {
-                    name,
-                    email,
-                    phone: normPhone(phoneRaw)
-                });
-                ['regUserName', 'regUserEmail', 'regUserPhone', 'regUserPass']
+                await (await fb()).registerCustomer(identifier, pass, { name });
+                ['regUserName', 'regUserId', 'regUserPass']
                     .forEach(id => $(id).value = '');
                 toast('ক্রেতা অ্যাকাউন্ট তৈরি হয়েছে', 'success');
                 updateAccountUI();
@@ -3798,11 +3822,11 @@
 
         async function loginCustomer() {
             if (isPortalLocked('customer')) return toast('অনেকবার ভুল চেষ্টা। ২ মিনিট পর চেষ্টা করুন।', 'error');
-            const email = cap($('custLoginEmail').value, 80).toLowerCase();
+            const identifier = cap($('custLoginId').value, 80);
             const pass = $('custLoginPass').value;
-            if (!isEmail(email) || !pass) return toast('ইমেইল ও পাসওয়ার্ড দিন', 'error');
+            if (!isCustomerIdentifier(identifier) || !pass) return toast('সঠিক মোবাইল নম্বর বা ইমেইল ও পাসওয়ার্ড দিন', 'error');
             try {
-                await (await fb()).login(email, pass, 'customer');
+                await (await fb()).login(identifier, pass, 'customer');
                 $('custLoginPass').value = '';
                 toast('ক্রেতা লগইন সফল', 'success');
                 updateAccountUI();
@@ -3906,8 +3930,10 @@
                     const u = customers.find(x => x.id === s.id);
                     $('sessionIcon').textContent = '🛒';
                     $('sessionTitle').textContent = u ? u.name : 'ক্রেতা';
-                    $('sessionSub').textContent = u ? u.phone : '';
-                    const email = (u && u.email) || currentProfile?.email || '';
+                    $('sessionSub').textContent = u ? (u.phone || u.loginId || '') : '';
+                    const email = (u && u.identifierType === 'phone')
+                        ? (u.contactEmail || '')
+                        : ((u && u.email) || currentProfile?.email || '');
                     if (email) {
                         $('sessionEmail').textContent = email;
                         $('sessionEmail').classList.remove('hidden');
@@ -4053,8 +4079,8 @@
                         <h4 class="font-bold text-white">${esc(u.name)}</h4>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSuspended ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">${isSuspended ? 'সাময়িক বন্ধ' : 'চালু'}</span>
                     </div>
-                    <div class="text-zinc-400">মোবাইল: <strong class="text-zinc-200">${esc(u.phone)}</strong></div>
-                    <div class="text-zinc-400">ইমেইল: ${esc(u.email || '')}</div>
+                    <div class="text-zinc-400">মোবাইল: <strong class="text-zinc-200">${esc(u.phone || '—')}</strong></div>
+                    <div class="text-zinc-400">লগইন আইডি: ${esc(u.loginId || u.contactEmail || (u.identifierType === 'phone' ? '' : (u.email || '')))}</div>
                     <div class="flex gap-2 pt-2 border-t border-zinc-800">
                         <button class="act-toggle px-3 py-1.5 rounded-lg ${isSuspended ? 'bg-emerald-600' : 'bg-amber-600'} text-white font-bold text-[11px]">${isSuspended ? 'চালু করুন' : 'সাময়িক বন্ধ'}</button>
                         <button class="act-delete px-3 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>

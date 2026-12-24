@@ -36,6 +36,67 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/* ---------- Customer phone/email identifier ----------
+   Firebase Auth here is Email/Password only. A customer who signs up with
+   a Bangladeshi mobile number therefore gets an internal, non-deliverable
+   pseudo-email (pb-<phone>@phone.pocket-bazar.app) as the Firebase Auth
+   email; the customer's real login ID remains the phone number itself.
+   Login derives the pseudo-email from the typed phone number, so no
+   public phone->account lookup collection (an enumeration risk) and no
+   SMS cost are needed. The Firestore profile keeps email == the Firebase
+   Auth email, which the published firestore.rules require, and stores the
+   human-facing identifier separately in loginId/identifierType/phone. */
+const PHONE_AUTH_DOMAIN = 'phone.pocket-bazar.app';
+
+function normalizeBdPhone(value) {
+  let phone = String(value ?? '')
+    .replace(/[০-৯]/g, (digit) => '০১২৩৪৫৬৭৮৯'.indexOf(digit))
+    .replace(/[\s\-()]/g, '');
+  if (phone.startsWith('+880')) phone = '0' + phone.slice(4);
+  else if (phone.startsWith('880')) phone = '0' + phone.slice(3);
+  return phone;
+}
+
+function isBdPhone(value) {
+  return /^01[3-9]\d{8}$/.test(normalizeBdPhone(value));
+}
+
+function phoneAuthEmail(phone) {
+  return `pb-${normalizeBdPhone(phone)}@${PHONE_AUTH_DOMAIN}`;
+}
+
+function parseCustomerIdentifier(value) {
+  const raw = String(value ?? '').trim();
+  if (raw.includes('@')) {
+    const email = raw.toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email)) {
+      const error = new Error('invalid-customer-identifier');
+      error.code = 'pocket-bazar/invalid-customer-identifier';
+      throw error;
+    }
+    return {
+      type: 'email',
+      loginId: email,
+      authEmail: email,
+      phone: '',
+      contactEmail: email,
+    };
+  }
+  const phone = normalizeBdPhone(raw);
+  if (!/^01[3-9]\d{8}$/.test(phone)) {
+    const error = new Error('invalid-customer-identifier');
+    error.code = 'pocket-bazar/invalid-customer-identifier';
+    throw error;
+  }
+  return {
+    type: 'phone',
+    loginId: phone,
+    authEmail: phoneAuthEmail(phone),
+    phone,
+    contactEmail: '',
+  };
+}
+
 const ORDER_LABELS = {
   pending: 'অর্ডার গৃহীত (Pending)',
   confirmed: 'নিশ্চিতকৃত (Confirmed)',
@@ -480,6 +541,7 @@ async function createProfile(user, profileData) {
     ...clean(profileData),
     uid: user.uid,
     email: user.email.toLowerCase(),
+    authEmail: user.email.toLowerCase(),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
@@ -503,6 +565,8 @@ const api = {
     }
   },
   currentUser: () => auth.currentUser,
+  normalizeBdPhone,
+  isBdPhone,
 
   // Quota-saving on-demand loads: one category (or one vendor shop) at a
   // time, cached for the session so re-selecting costs no extra reads.
@@ -544,17 +608,38 @@ const api = {
     }
   },
 
-  async registerCustomer(email, password, profileData) {
+  async registerCustomer(identifier, password, profileData) {
+    // identifier: the customer's mobile number OR email (Chief, 2026-12-24).
+    // New customers are 'active' immediately — no approval wait.
+    const parsed = parseCustomerIdentifier(identifier);
     suppressAuthNotice = true;
     authOperationDepth += 1;
     try {
-      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      let credential;
+      try {
+        credential = await createUserWithEmailAndPassword(auth, parsed.authEmail, password);
+      } catch (error) {
+        if (error?.code === 'auth/email-already-in-use') {
+          const inUse = new Error('customer-identifier-in-use');
+          inUse.code = 'pocket-bazar/customer-identifier-in-use';
+          throw inUse;
+        }
+        throw error;
+      }
       const created = await createProfile(credential.user, {
         ...profileData,
         role: 'customer',
         status: 'active',
+        identifierType: parsed.type,
+        loginId: parsed.loginId,
+        phone: parsed.phone,
+        contactEmail: parsed.contactEmail,
       });
-      sendEmailVerification(credential.user).catch(() => {});
+      // Phone accounts use a non-deliverable pseudo-email; only real
+      // email accounts can receive a verification message.
+      if (parsed.type === 'email') {
+        sendEmailVerification(credential.user).catch(() => {});
+      }
       return created;
     } finally {
       authOperationDepth -= 1;
@@ -610,11 +695,17 @@ const api = {
     }
   },
 
-  async login(email, password, expectedRole) {
+  async login(identifier, password, expectedRole) {
+    // Customers may type their mobile number OR their email; the phone
+    // form is converted to the account's internal pseudo-email here.
+    // Vendor/admin callers keep the original email-only behaviour.
+    const authEmail = expectedRole === 'customer'
+      ? parseCustomerIdentifier(identifier).authEmail
+      : String(identifier || '').trim().toLowerCase();
     suppressAuthNotice = true;
     authOperationDepth += 1;
     try {
-      const credential = await signInWithEmailAndPassword(auth, email, password);
+      const credential = await signInWithEmailAndPassword(auth, authEmail, password);
       const snap = await getDoc(doc(db, 'users', credential.user.uid));
       const found = snap.exists() ? { ...snap.data(), id: credential.user.uid } : null;
       const allowed = found
@@ -720,6 +811,20 @@ const api = {
 
   async resetPassword(email) {
     await sendPasswordResetEmail(auth, String(email || '').trim().toLowerCase());
+    return true;
+  },
+
+  // Password reset for customers: email accounts get the Firebase reset
+  // link. Phone accounts have no inbox (pseudo-email), so report that
+  // honestly instead of pretending a link was sent.
+  async resetCustomerPassword(identifier) {
+    const parsed = parseCustomerIdentifier(identifier);
+    if (parsed.type === 'phone') {
+      const error = new Error('phone-password-reset-unavailable');
+      error.code = 'pocket-bazar/phone-password-reset-unavailable';
+      throw error;
+    }
+    await sendPasswordResetEmail(auth, parsed.authEmail);
     return true;
   },
 
