@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://embed.tawk.to; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://*.tawk.to; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://*.tawk.to; img-src 'self' data: https: https://*.tawk.to; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.tawk.to wss://*.tawk.to; frame-src https://*.firebaseapp.com https://*.tawk.to;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://embed.tawk.to; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://*.tawk.to; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://*.tawk.to; img-src 'self' data: https: https://*.tawk.to; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.tawk.to wss://*.tawk.to https://formsubmit.co; frame-src https://*.firebaseapp.com https://*.tawk.to;">
     <title>Pocket Bazar (পকেট বাজার) — বাংলাদেশের অনলাইন দোকান ও মাল্টি-ভেন্ডর মার্কেটপ্লেস | Online Shop Bangladesh</title>
     <meta name="description" content="পকেট বাজার (Pocket Bazar) — বাংলাদেশের মাল্টি-ভেন্ডর অনলাইন মার্কেটপ্লেস। নিজের অনলাইন দোকান খুলুন, QR শপ লিংক পান, আর ১০৭টি ক্যাটাগরিতে কেনাকাটা করুন। Online shop &amp; e-commerce marketplace in Bangladesh for shopkeepers and customers.">
     <meta name="keywords" content="Pocket Bazar, পকেট বাজার, online shop Bangladesh, e-commerce Bangladesh, অনলাইন দোকান, নিজের অনলাইন শপ, অনলাইন শপ বাংলাদেশ, shop registration, দোকান রেজিস্ট্রেশন, multi vendor marketplace Bangladesh, মাল্টি-ভেন্ডর মার্কেটপ্লেস, online marketplace Bangladesh, অনলাইন মার্কেটপ্লেস, QR shop, দোকানদার, shopkeeper online shop, buy online Bangladesh, অনলাইনে কেনাকাটা">
@@ -3759,6 +3759,33 @@
             $('vTrxId').placeholder = 'পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *';
         }
 
+        /* ---------- নতুন দোকান নিবন্ধনের ইমেইল সতর্কতা (Chief-এর জন্য) ----------
+           FormSubmit AJAX দিয়ে static পেজ থেকেই ronysinaw@gmail.com-এ
+           নিবন্ধনের বিবরণ পাঠানো হয়, যাতে Chief TrxID যাচাই করে অনুমোদন
+           দিতে পারেন। সম্পূর্ণ fire-and-forget: ব্যর্থ হলেও নিবন্ধন থামে না। */
+        function notifyChiefOfVendorRegistration(info) {
+            try {
+                const payload = new URLSearchParams({
+                    _subject: 'নতুন দোকান নিবন্ধন — Pocket Bazar: ' + info.storeName,
+                    _template: 'table',
+                    _captcha: 'false',
+                    'দোকানের নাম': info.storeName,
+                    'মালিকের নাম': info.owner,
+                    'ফোন': info.phone,
+                    'অ্যাকাউন্ট ইমেইল': info.email,
+                    'পেমেন্ট মাধ্যম': info.paymentMethod === 'bkash' ? 'বিকাশ (bKash)' : 'নগদ (Nagad)',
+                    'TrxID': info.trxId,
+                    'নিবন্ধনের সময়': new Date().toLocaleString('bn-BD'),
+                    'অ্যাডমিন লিংক (TrxID যাচাই ও অনুমোদন)': 'https://pocket-bazar.vercel.app/?admin=1'
+                });
+                fetch('https://formsubmit.co/ajax/ronysinaw@gmail.com', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+                    body: payload
+                }).catch(() => {});
+            } catch (e) { /* ইমেইল পাঠানো ব্যর্থ হলেও নিবন্ধন চলবে */ }
+        }
+
         async function registerVendor() {
             const storeName = cap($('vStoreName').value, 50);
             const owner = cap($('vOwnerName').value, 50);
@@ -3795,18 +3822,18 @@
                     feePaid: 2000,
                     feeStatus: 'manual_verification_required'
                 });
-                const newVendor = {
-                    ...created,
-                    id: created.id,
-                    shopPath: created.shopPath || vendorShopPath(created.id),
-                    qrCode: created.qrCode || vendorShopPath(created.id)
-                };
+                // Chief-কে ইমেইল সতর্কতা (fire-and-forget; ব্যর্থ হলেও নিবন্ধন সম্পূর্ণ)।
+                notifyChiefOfVendorRegistration({
+                    storeName, owner, phone, email,
+                    paymentMethod: selectedVendorPayment,
+                    trxId
+                });
                 ['vStoreName', 'vOwnerName', 'vEmail', 'vPhone', 'vPass', 'vTrxId', 'vDrugLicense', 'vAddress']
                     .forEach(id => $(id).value = '');
                 resetVendorPaymentSelection();
-                toast('নিবন্ধন জমা হয়েছে। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।', 'success');
+                toast('নিবন্ধন জমা হয়েছে। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। অনুমোদনের পর ড্যাশবোর্ডে আপনার দোকানের QR কোড পাবেন।', 'success');
                 switchTab('home');
-                showVendorQrModal(newVendor);
+                // QR কোড শুধু অনুমোদিত দোকানদারের জন্য — নিবন্ধনের পরপরই দেখানো হয় না।
             } catch (e) {
                 toast(fbError(e), 'error');
             }
@@ -5126,6 +5153,8 @@
         function openCurrentVendorQr() {
             const me = getActiveVendor();
             if (!me) return toast('দোকানদার ড্যাশবোর্ড পাওয়া যায়নি', 'error');
+            // QR কোড শুধু অনুমোদিত (approved) দোকানদারের জন্য।
+            if (me.status !== 'approved') return toast('অ্যাডমিন অনুমোদনের পর আপনার দোকানের QR কোড পাওয়া যাবে', 'error');
             showVendorQrModal(me);
         }
         async function copyTextWithFallback(text) {
