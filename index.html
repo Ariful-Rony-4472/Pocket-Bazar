@@ -988,6 +988,53 @@
             box-shadow:0 1px 3px rgba(0,0,0,.25);
         }
         .pb-cat-circle .pb-circ-label{display:block;margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.3}
+        /* PB-REVIEW-FIXES-V1 — 2026-12-25: customer-review fixes, CUSTOMER scope only.
+           Leftover old-theme green/teal accents in customer areas move to the
+           maroon/golden family; categories view must never clip at the right
+           edge on narrow screens. Vendor (#tab-vendor_dashboard) and Admin
+           (#tab-admin / #portalAdmin) scopes are NOT touched by this block. */
+        #customerCareModal .pb-helpline-strip{
+            background:linear-gradient(135deg,#7A0C22 0%,#56081A 100%);
+            color:#FFFFFF;
+        }
+        #sessionRoleBadge.pb-customer-badge{
+            background:rgba(122,12,34,.10)!important;
+            color:#7A0C22!important;
+            border:1px solid rgba(212,175,55,.60);
+        }
+        header button[onclick="toggleLanguage()"],
+        header button[onclick="toggleLanguage()"] #langBtnText{color:#7A0C22!important}
+        header button[onclick="toggleLanguage()"]{border-color:rgba(212,175,55,.65)!important}
+        #pharmaNoticeBanner{
+            background:rgba(122,12,34,.05)!important;
+            border-color:rgba(212,175,55,.55)!important;
+            color:#54424A!important;
+        }
+        #pharmaNoticeBanner strong,#pharmaNoticeBanner .text-emerald-400{color:#7A0C22!important}
+        #rxAckWrap{
+            background:rgba(122,12,34,.05)!important;
+            border-color:rgba(212,175,55,.55)!important;
+            color:#54424A!important;
+        }
+        #rxAckWrap .accent-emerald-500{accent-color:#7A0C22!important}
+        #tab-details .bg-emerald-950\/30{background-color:rgba(122,12,34,.05)!important}
+        #tab-details .border-emerald-500\/40{border-color:rgba(212,175,55,.55)!important}
+        #tab-details .text-emerald-400{color:#7A0C22!important}
+        #productGrid .text-emerald-600{color:#7A0C22!important}
+        #quickMenuModal .text-emerald-400{color:#7A0C22!important}
+        #quickMenuModal .hover\:border-emerald-500:hover{border-color:#7A0C22!important}
+        /* Categories view: fit fully inside the viewport, no right-edge cut-off */
+        #categoriesModal .glass-panel{max-width:min(48rem,calc(100vw - 16px))}
+        .pb-cat-circles{min-width:0;overflow-x:hidden}
+        @media (max-width:560px){
+            #categoriesModal{padding:8px}
+            .pb-cat-rail{width:84px}
+            .pb-cat-rail button{font-size:11px;padding:8px}
+            .pb-cat-circles{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px;padding:10px 6px}
+            .pb-cat-circle{min-width:0}
+            .pb-cat-circle .pb-circ-img{width:58px;height:58px;font-size:25px}
+            .pb-cat-circle .pb-circ-label{font-size:10.5px;overflow-wrap:break-word}
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
@@ -1247,6 +1294,9 @@
                 <div class="flex justify-between text-zinc-400"><span>অর্ডার আইডি:</span> <span id="resOrderId" class="text-white font-mono font-bold">#PB000000</span></div>
                 <div class="flex justify-between text-zinc-400"><span>পেমেন্ট:</span> <span class="text-white">ক্যাশ অন ডেলিভারি</span></div>
                 <div class="flex justify-between text-zinc-400"><span>স্ট্যাটাস:</span> <span class="text-accentRed font-bold">অর্ডার গৃহীত (Pending)</span></div>
+                <div class="flex justify-between text-zinc-400"><span>সাবটোটাল:</span> <span id="resSubtotal" class="text-white font-bold">৳০</span></div>
+                <div class="flex justify-between text-zinc-400"><span>ডেলিভারি চার্জ:</span> <span id="resDelivery" class="text-white font-bold">৳০</span></div>
+                <div class="flex justify-between text-zinc-400 border-t border-zinc-800 pt-2"><span>সর্বমোট:</span> <span id="resTotal" class="text-accentRed font-bold">৳০</span></div>
             </div>
             <button onclick="switchTab('home')" class="px-6 py-2.5 rounded-xl glossy-button text-white text-xs font-bold">হোমে ফিরে যান</button>
         </div>
@@ -1766,7 +1816,7 @@
                 </div>
                 <button onclick="closeCustomerCare()" class="text-zinc-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <div class="flex items-center justify-center gap-2 px-3.5 py-2.5 bg-emerald-700/60 text-white text-xs font-bold">
+            <div class="flex items-center justify-center gap-2 px-3.5 py-2.5 pb-helpline-strip text-white text-xs font-bold">
                 <i class="fa-solid fa-headset text-base"></i> হেল্পলাইন চ্যাটে বার্তা পাঠান
             </div>
             <div class="px-3 pt-3 bg-zinc-900 grid grid-cols-2 gap-2">
@@ -1935,7 +1985,7 @@
         }
 
         /* ---------- ১০৭টি ক্যাটাগরি ---------- */
-        const categories105 = [{"id": "all", "bn": "সব বিভাগ", "en": "All Categories", "emoji": "✨"}, {"id": "pharmaceuticals", "bn": "ফার্মাসিউটিক্যালস ও ঔষধ", "en": "Pharmaceuticals & Medicine", "emoji": "💊"}, {"id": "otc_medicine", "bn": "ওটিসি ঔষধ ও ফার্স্ট এইড", "en": "OTC Medicine & First Aid", "emoji": "🩹"}, {"id": "vitamins", "bn": "ভিটামিন ও সাপ্লিমেন্ট", "en": "Vitamins & Supplements", "emoji": "🧪"}, {"id": "surgical", "bn": "সার্জিক্যাল ও ডায়াগনস্টিক", "en": "Surgical & Diagnostics", "emoji": "🩺"}, {"id": "women", "bn": "নারী ফ্যাশন", "en": "Women Fashion", "emoji": "👗"}, {"id": "men", "bn": "পুরুষ ফ্যাশন", "en": "Men Fashion", "emoji": "👔"}, {"id": "mobiles", "bn": "স্মার্টফোন ও গ্যাজেট", "en": "Smartphones & Gadgets", "emoji": "📱"}, {"id": "electronics", "bn": "ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্স", "en": "Electronics & Appliances", "emoji": "📺"}, {"id": "groceries", "bn": "কাঁচা বাজার ও গ্রোসারি", "en": "Groceries & Kitchen", "emoji": "🥬"}, {"id": "perfumes", "bn": "পারফিউম ও সুগন্ধি", "en": "Perfumes & Fragrances", "emoji": "🧴"}, {"id": "toys", "bn": "খেলনা ও বেবি কেয়ার", "en": "Toys & Baby Care", "emoji": "🧸"}, {"id": "accessories", "bn": "মোবাইল এক্সেসরিজ", "en": "Mobile Accessories", "emoji": "🎧"}, {"id": "software", "bn": "সফটওয়্যার ও ডিজিটাল লাইসেন্স", "en": "Software & Digital", "emoji": "💻"}, {"id": "laptops", "bn": "ল্যাপটপ ও কম্পিউটার", "en": "Laptops & Computers", "emoji": "🖥️"}, {"id": "watches", "bn": "ঘড়ি ও সানগ্লাস", "en": "Watches & Sunglasses", "emoji": "⌚"}, {"id": "shoes", "bn": "জুতা ও পাদুকা", "en": "Footwear", "emoji": "👞"}, {"id": "furniture", "bn": "ফার্নিচার ও হোম ডেকোর", "en": "Furniture & Decor", "emoji": "🪑"}, {"id": "books", "bn": "বই ও স্টেশনারি", "en": "Books & Stationery", "emoji": "📚"}, {"id": "sports", "bn": "খেলাধুলা ও ফিটনেস", "en": "Sports & Fitness", "emoji": "⚽"}, {"id": "cosmetics", "bn": "প্রসাধন ও রূপচর্চা", "en": "Beauty & Cosmetics", "emoji": "💄"}, {"id": "kitchen", "bn": "রান্নাঘর ও ডাইনিং", "en": "Kitchen & Dining", "emoji": "🍳"}, {"id": "organic", "bn": "অর্গানিক ফুড ও মধু", "en": "Organic Food & Honey", "emoji": "🍯"}, {"id": "fruits", "bn": "তাজা ফলমূল", "en": "Fresh Fruits", "emoji": "🍎"}, {"id": "meat", "bn": "মাছ, মাংস ও ডিম", "en": "Fish, Meat & Eggs", "emoji": "🥩"}, {"id": "islamic", "bn": "ইসলামিক পণ্য ও আতর", "en": "Islamic Items & Attar", "emoji": "🕌"}, {"id": "tools", "bn": "হার্ডওয়্যার ও টুলস", "en": "Hardware & Tools", "emoji": "🛠️"}, {"id": "automotive", "bn": "গাড়ি ও বাইক এক্সেসরিজ", "en": "Automotive Parts", "emoji": "🏍️"}, {"id": "motorcycle_parts", "bn": "মোটরসাইকেল স্পেয়ার পার্টস", "en": "Motorcycle Spare Parts", "emoji": "🔩"}, {"id": "motorcycle_service", "bn": "মোটরসাইকেল রিপেয়ার ও সার্ভিসিং", "en": "Motorcycle Repair & Servicing", "emoji": "🔧"}, {"id": "pets", "bn": "পোষা প্রাণীর খাদ্য", "en": "Pet Supplies", "emoji": "🐾"}, {"id": "lighting", "bn": "লাইটিং ও ডেকোরেশন", "en": "Lighting & Decor", "emoji": "💡"}, {"id": "bags", "bn": "ব্যাগ ও লাগেজ", "en": "Bags & Luggage", "emoji": "🎒"}, {"id": "sunglasses", "bn": "আইওয়্যার ও ফ্রেম", "en": "Eyewear", "emoji": "🕶️"}, {"id": "fitness", "bn": "জিম ও এক্সারসাইজ", "en": "Gym Equipment", "emoji": "🏋️"}, {"id": "gardening", "bn": "বাগান ও বীজ", "en": "Gardening & Seeds", "emoji": "🌱"}, {"id": "medical", "bn": "স্বাস্থ্য ও চিকিৎসা সরঞ্জাম", "en": "Medical & Healthcare", "emoji": "🏥"}, {"id": "stationery", "bn": "অফিস স্টেশনারি", "en": "Office Stationery", "emoji": "📎"}, {"id": "crafts", "bn": "হস্তশিল্প ও অ্যান্টিক", "en": "Handicrafts & Antiques", "emoji": "🏺"}, {"id": "bedding", "bn": "বেডিং ও তোশক", "en": "Bedding & Pillows", "emoji": "🛏️"}, {"id": "curtains", "bn": "পর্দা ও কুশন", "en": "Curtains & Cushions", "emoji": "🪟"}, {"id": "hardware_auto", "bn": "স্বয়ংক্রিয় হার্ডওয়্যার যন্ত্রাংশ", "en": "Auto Hardware", "emoji": "⚙️"}, {"id": "embroidery", "bn": "এমব্রয়ডারি ডিজাইন সফটওয়্যার", "en": "Embroidery Software", "emoji": "🧵"}, {"id": "water_cups", "bn": "সিলড ১০০মিঃলিঃ পানির কাপ", "en": "Sealed 100ml Water Cups", "emoji": "💧"}, {"id": "apparel_women", "bn": "মহিলাদের থ্রিপিস ও কুর্তি", "en": "Women Three-Piece & Kurtis", "emoji": "👘"}, {"id": "mens_shirt", "bn": "পুরুষদের ফরমাল শার্ট", "en": "Men Formal Shirts", "emoji": "👔"}, {"id": "mens_tshirt", "bn": "ক্যাজুয়াল টি-শার্ট", "en": "Casual T-Shirts", "emoji": "👕"}, {"id": "pants", "bn": "প্যান্ট ও জিন্স", "en": "Pants & Jeans", "emoji": "👖"}, {"id": "jacket", "bn": "জ্যাকেট ও হুডি", "en": "Jackets & Hoodies", "emoji": "🧥"}, {"id": "saree", "bn": "জামদানি ও কাতান শাড়ি", "en": "Jamdani & Katan Sarees", "emoji": "🥻"}, {"id": "hijab", "bn": "হিজাব ও বোরকা", "en": "Hijab & Abaya", "emoji": "🧕"}, {"id": "undergarments", "bn": "ইনারওয়্যার", "en": "Undergarments", "emoji": "🩲"}, {"id": "sunglasses_men", "bn": "পুরুষদের সানগ্লাস", "en": "Men Sunglasses", "emoji": "🕶️"}, {"id": "wallet", "bn": "লেদার ওয়ালেট ও বেল্ট", "en": "Leather Wallets & Belts", "emoji": "💼"}, {"id": "trolley", "bn": "ট্রলি ব্যাগ", "en": "Trolley Bags", "emoji": "🧳"}, {"id": "umbrella", "bn": "ছাতা ও রেইনকোট", "en": "Umbrellas & Raincoats", "emoji": "☂️"}, {"id": "smartwatch", "bn": "স্মার্ট ওয়াচ ও ব্যান্ড", "en": "Smartwatches & Bands", "emoji": "⌚"}, {"id": "earbuds", "bn": "ওয়্যারলেস ইয়ারবাডস", "en": "Wireless Earbuds", "emoji": "🎧"}, {"id": "powerbank", "bn": "পাওয়ার ব্যাংক", "en": "Power Banks", "emoji": "🔋"}, {"id": "charger", "bn": "ফাস্ট চার্জার ও কেবল", "en": "Fast Chargers & Cables", "emoji": "🔌"}, {"id": "memory_card", "bn": "মেমোরি কার্ড ও পেনড্রাইভ", "en": "Memory Cards & Pendrives", "emoji": "💾"}, {"id": "router", "bn": "ওয়াইফাই রাউটার", "en": "WiFi Routers", "emoji": "📡"}, {"id": "speaker", "bn": "ব্লুটুথ স্পিকার", "en": "Bluetooth Speakers", "emoji": "🔊"}, {"id": "camera", "bn": "ডিজিটাল ক্যামেরা ও লেন্স", "en": "Cameras & Lenses", "emoji": "📷"}, {"id": "tripod", "bn": "ট্রিপড ও রিংলাইট", "en": "Tripods & Ringlights", "emoji": "📸"}, {"id": "tv", "bn": "স্মার্ট এলইডি টেলিভিশন", "en": "Smart LED TVs", "emoji": "📺"}, {"id": "ac", "bn": "এয়ার কন্ডিশনার (AC)", "en": "Air Conditioners", "emoji": "❄️"}, {"id": "fridge", "bn": "রেফ্রিজারেটর ও ডিপ ফ্রিজ", "en": "Refrigerators", "emoji": "🧊"}, {"id": "washing_machine", "bn": "ওয়াশিং মেশিন", "en": "Washing Machines", "emoji": "🌀"}, {"id": "microwave", "bn": "মাইক্রোওয়েভ ওভেন", "en": "Microwave Ovens", "emoji": "♨️"}, {"id": "blender", "bn": "ব্লেন্ডার ও জুসার", "en": "Blenders & Juicers", "emoji": "🍹"}, {"id": "iron", "bn": "ইলেকট্রিক আয়রন", "en": "Electric Irons", "emoji": "🔌"}, {"id": "fan", "bn": "সিলিং ও টেবিল ফ্যান", "en": "Ceiling & Table Fans", "emoji": "💨"}, {"id": "bulb", "bn": "এলইডি লাইট ও বাল্ব", "en": "LED Bulbs", "emoji": "💡"}, {"id": "rice_cooker", "bn": "রাইস কুকার", "en": "Rice Cookers", "emoji": "🍚"}, {"id": "kettle", "bn": "ইলেকট্রিক কেটল", "en": "Electric Kettles", "emoji": "☕"}, {"id": "pan", "bn": "ননস্টিক কুকওয়্যার সেট", "en": "Nonstick Cookware Sets", "emoji": "🍳"}, {"id": "bottle", "bn": "থার্মোফ্লাস্ক ও ওয়াটার বটল", "en": "Thermos Flasks & Bottles", "emoji": "🍼"}, {"id": "lunchbox", "bn": "লাঞ্চ বক্স", "en": "Lunch Boxes", "emoji": "🍱"}, {"id": "tissue", "bn": "টিস্যু পেপার ও ন্যাপকিন", "en": "Tissue & Napkins", "emoji": "🧻"}, {"id": "soap", "bn": "সোপ ও হ্যান্ডওয়াশ", "en": "Soaps & Handwash", "emoji": "🧼"}, {"id": "shampoo", "bn": "শ্যাম্পু ও কন্ডিশনার", "en": "Shampoo & Conditioner", "emoji": "🧴"}, {"id": "toothpaste", "bn": "টুথপেস্ট ও ব্রাশ", "en": "Toothpaste & Brushes", "emoji": "🦷"}, {"id": "oil", "bn": "হেয়ার অয়েল ও লোশন", "en": "Hair Oils & Lotions", "emoji": "🌿"}, {"id": "powder", "bn": "ট্যালকম পাউডার", "en": "Talcum Powders", "emoji": "✨"}, {"id": "diaper", "bn": "বেবি ডায়াপার ও ওয়াইপস", "en": "Baby Diapers & Wipes", "emoji": "👶"}, {"id": "milk", "bn": "গুঁড়ো দুধ ও লিকুইড মিল্ক", "en": "Milk Powder & Dairy", "emoji": "🥛"}, {"id": "tea", "bn": "চা পাতা ও কফি", "en": "Tea & Coffee", "emoji": "☕"}, {"id": "sugar", "bn": "চিনি, লবণ ও মসলা", "en": "Sugar, Salt & Spices", "emoji": "🧂"}, {"id": "oil_cooking", "bn": "ভোজ্য তেল ও ঘি", "en": "Cooking Oils & Ghee", "emoji": "🌻"}, {"id": "rice", "bn": "চাল ও ডাল", "en": "Rice & Lentils", "emoji": "🍚"}, {"id": "biscuits", "bn": "বিস্কুট ও স্ন্যাক্স", "en": "Biscuits & Snacks", "emoji": "🍪"}, {"id": "noodles", "bn": "নুডলস ও পাস্তা", "en": "Noodles & Pasta", "emoji": "🍜"}, {"id": "sauce", "bn": "সস ও কেচাপ", "en": "Sauces & Ketchup", "emoji": "🥫"}, {"id": "chocolate", "bn": "চকোলেট ও ক্যান্ডি", "en": "Chocolates & Candies", "emoji": "🍫"}, {"id": "cold_drinks", "bn": "কোল্ড ড্রিংকস ও জুস", "en": "Cold Drinks & Juices", "emoji": "🥤"}, {"id": "icecream", "bn": "আইসক্রিম ও ডেজার্ট", "en": "Ice Creams & Desserts", "emoji": "🍨"}, {"id": "honey_jar", "bn": "খাঁটি সুন্দরবনের মধু", "en": "Pure Honey Jars", "emoji": "🍯"}, {"id": "dates", "bn": "আবরাবি ও আজওয়া খেজুর", "en": "Premium Dates", "emoji": "🌴"}, {"id": "nuts", "bn": "কাজু বাদাম ও পেস্তা", "en": "Cashews & Pistachios", "emoji": "🥜"}, {"id": "gym_dumbbells", "bn": "ডাম্বেল ও কেটেলবেল", "en": "Dumbbells & Kettlebells", "emoji": "🏋️"}, {"id": "yoga_mat", "bn": "যোগা ম্যাট", "en": "Yoga Mats", "emoji": "🧘"}, {"id": "badminton", "bn": "ব্যাডমিন্টন ব্যাট ও শাটল", "en": "Badminton Sets", "emoji": "🏸"}, {"id": "football", "bn": "ফুটবল ও ক্রিকেট ব্যাট", "en": "Footballs & Cricket Bats", "emoji": "⚽"}, {"id": "cycle", "bn": "বাইসাইকেল ও হেলমেট", "en": "Bicycles & Helmets", "emoji": "🚲"}, {"id": "herbal", "bn": "হার্বাল ও আয়ুর্বেদিক", "en": "Herbal & Ayurvedic", "emoji": "🌿"}, {"id": "maternal", "bn": "মাতৃ ও প্রসূতি সেবা", "en": "Maternal Care", "emoji": "🤰"}, {"id": "dental", "bn": "ডেন্টাল ও ওরাল কেয়ার", "en": "Dental & Oral Care", "emoji": "🪥"}];
+        const categories105 = [{"id": "all", "bn": "সব বিভাগ", "en": "All Categories", "emoji": "✨"}, {"id": "pharmaceuticals", "bn": "ফার্মাসিউটিক্যালস ও ঔষধ", "en": "Pharmaceuticals & Medicine", "emoji": "💊"}, {"id": "otc_medicine", "bn": "ওটিসি ঔষধ ও ফার্স্ট এইড", "en": "OTC Medicine & First Aid", "emoji": "🩹"}, {"id": "vitamins", "bn": "ভিটামিন ও সাপ্লিমেন্ট", "en": "Vitamins & Supplements", "emoji": "🧪"}, {"id": "surgical", "bn": "সার্জিক্যাল ও ডায়াগনস্টিক", "en": "Surgical & Diagnostics", "emoji": "🩺"}, {"id": "women", "bn": "নারী ফ্যাশন", "en": "Women Fashion", "emoji": "👗"}, {"id": "men", "bn": "পুরুষ ফ্যাশন", "en": "Men Fashion", "emoji": "👔"}, {"id": "mobiles", "bn": "স্মার্টফোন ও গ্যাজেট", "en": "Smartphones & Gadgets", "emoji": "📱"}, {"id": "electronics", "bn": "ইলেকট্রনিক্স ও হোম অ্যাপ্লায়েন্স", "en": "Electronics & Appliances", "emoji": "📺"}, {"id": "groceries", "bn": "কাঁচা বাজার ও গ্রোসারি", "en": "Groceries & Kitchen", "emoji": "🧺"}, {"id": "perfumes", "bn": "পারফিউম ও সুগন্ধি", "en": "Perfumes & Fragrances", "emoji": "🧴"}, {"id": "toys", "bn": "খেলনা ও বেবি কেয়ার", "en": "Toys & Baby Care", "emoji": "🧸"}, {"id": "accessories", "bn": "মোবাইল এক্সেসরিজ", "en": "Mobile Accessories", "emoji": "🎧"}, {"id": "software", "bn": "সফটওয়্যার ও ডিজিটাল লাইসেন্স", "en": "Software & Digital", "emoji": "💻"}, {"id": "laptops", "bn": "ল্যাপটপ ও কম্পিউটার", "en": "Laptops & Computers", "emoji": "🖥️"}, {"id": "watches", "bn": "ঘড়ি ও সানগ্লাস", "en": "Watches & Sunglasses", "emoji": "⌚"}, {"id": "shoes", "bn": "জুতা ও পাদুকা", "en": "Footwear", "emoji": "👞"}, {"id": "furniture", "bn": "ফার্নিচার ও হোম ডেকোর", "en": "Furniture & Decor", "emoji": "🪑"}, {"id": "books", "bn": "বই ও স্টেশনারি", "en": "Books & Stationery", "emoji": "📚"}, {"id": "sports", "bn": "খেলাধুলা ও ফিটনেস", "en": "Sports & Fitness", "emoji": "⚽"}, {"id": "cosmetics", "bn": "প্রসাধন ও রূপচর্চা", "en": "Beauty & Cosmetics", "emoji": "💄"}, {"id": "kitchen", "bn": "রান্নাঘর ও ডাইনিং", "en": "Kitchen & Dining", "emoji": "🍳"}, {"id": "organic", "bn": "অর্গানিক ফুড ও মধু", "en": "Organic Food & Honey", "emoji": "🍯"}, {"id": "fruits", "bn": "তাজা ফলমূল", "en": "Fresh Fruits", "emoji": "🍎"}, {"id": "meat", "bn": "মাছ, মাংস ও ডিম", "en": "Fish, Meat & Eggs", "emoji": "🥩"}, {"id": "islamic", "bn": "ইসলামিক পণ্য ও আতর", "en": "Islamic Items & Attar", "emoji": "🕌"}, {"id": "tools", "bn": "হার্ডওয়্যার ও টুলস", "en": "Hardware & Tools", "emoji": "🛠️"}, {"id": "automotive", "bn": "গাড়ি ও বাইক এক্সেসরিজ", "en": "Automotive Parts", "emoji": "🏍️"}, {"id": "motorcycle_parts", "bn": "মোটরসাইকেল স্পেয়ার পার্টস", "en": "Motorcycle Spare Parts", "emoji": "🔩"}, {"id": "motorcycle_service", "bn": "মোটরসাইকেল রিপেয়ার ও সার্ভিসিং", "en": "Motorcycle Repair & Servicing", "emoji": "🔧"}, {"id": "pets", "bn": "পোষা প্রাণীর খাদ্য", "en": "Pet Supplies", "emoji": "🐾"}, {"id": "lighting", "bn": "লাইটিং ও ডেকোরেশন", "en": "Lighting & Decor", "emoji": "💡"}, {"id": "bags", "bn": "ব্যাগ ও লাগেজ", "en": "Bags & Luggage", "emoji": "🎒"}, {"id": "sunglasses", "bn": "আইওয়্যার ও ফ্রেম", "en": "Eyewear", "emoji": "🕶️"}, {"id": "fitness", "bn": "জিম ও এক্সারসাইজ", "en": "Gym Equipment", "emoji": "🏋️"}, {"id": "gardening", "bn": "বাগান ও বীজ", "en": "Gardening & Seeds", "emoji": "🌱"}, {"id": "medical", "bn": "স্বাস্থ্য ও চিকিৎসা সরঞ্জাম", "en": "Medical & Healthcare", "emoji": "🏥"}, {"id": "stationery", "bn": "অফিস স্টেশনারি", "en": "Office Stationery", "emoji": "📎"}, {"id": "crafts", "bn": "হস্তশিল্প ও অ্যান্টিক", "en": "Handicrafts & Antiques", "emoji": "🏺"}, {"id": "bedding", "bn": "বেডিং ও তোশক", "en": "Bedding & Pillows", "emoji": "🛏️"}, {"id": "curtains", "bn": "পর্দা ও কুশন", "en": "Curtains & Cushions", "emoji": "🪟"}, {"id": "hardware_auto", "bn": "স্বয়ংক্রিয় হার্ডওয়্যার যন্ত্রাংশ", "en": "Auto Hardware", "emoji": "⚙️"}, {"id": "embroidery", "bn": "এমব্রয়ডারি ডিজাইন সফটওয়্যার", "en": "Embroidery Software", "emoji": "🧵"}, {"id": "water_cups", "bn": "সিলড ১০০মিঃলিঃ পানির কাপ", "en": "Sealed 100ml Water Cups", "emoji": "💧"}, {"id": "apparel_women", "bn": "মহিলাদের থ্রিপিস ও কুর্তি", "en": "Women Three-Piece & Kurtis", "emoji": "👘"}, {"id": "mens_shirt", "bn": "পুরুষদের ফরমাল শার্ট", "en": "Men Formal Shirts", "emoji": "👔"}, {"id": "mens_tshirt", "bn": "ক্যাজুয়াল টি-শার্ট", "en": "Casual T-Shirts", "emoji": "👕"}, {"id": "pants", "bn": "প্যান্ট ও জিন্স", "en": "Pants & Jeans", "emoji": "👖"}, {"id": "jacket", "bn": "জ্যাকেট ও হুডি", "en": "Jackets & Hoodies", "emoji": "🧥"}, {"id": "saree", "bn": "জামদানি ও কাতান শাড়ি", "en": "Jamdani & Katan Sarees", "emoji": "🥻"}, {"id": "hijab", "bn": "হিজাব ও বোরকা", "en": "Hijab & Abaya", "emoji": "🧕"}, {"id": "undergarments", "bn": "ইনারওয়্যার", "en": "Undergarments", "emoji": "🩲"}, {"id": "sunglasses_men", "bn": "পুরুষদের সানগ্লাস", "en": "Men Sunglasses", "emoji": "🕶️"}, {"id": "wallet", "bn": "লেদার ওয়ালেট ও বেল্ট", "en": "Leather Wallets & Belts", "emoji": "💼"}, {"id": "trolley", "bn": "ট্রলি ব্যাগ", "en": "Trolley Bags", "emoji": "🧳"}, {"id": "umbrella", "bn": "ছাতা ও রেইনকোট", "en": "Umbrellas & Raincoats", "emoji": "☂️"}, {"id": "smartwatch", "bn": "স্মার্ট ওয়াচ ও ব্যান্ড", "en": "Smartwatches & Bands", "emoji": "⌚"}, {"id": "earbuds", "bn": "ওয়্যারলেস ইয়ারবাডস", "en": "Wireless Earbuds", "emoji": "🎧"}, {"id": "powerbank", "bn": "পাওয়ার ব্যাংক", "en": "Power Banks", "emoji": "🔋"}, {"id": "charger", "bn": "ফাস্ট চার্জার ও কেবল", "en": "Fast Chargers & Cables", "emoji": "🔌"}, {"id": "memory_card", "bn": "মেমোরি কার্ড ও পেনড্রাইভ", "en": "Memory Cards & Pendrives", "emoji": "💾"}, {"id": "router", "bn": "ওয়াইফাই রাউটার", "en": "WiFi Routers", "emoji": "📡"}, {"id": "speaker", "bn": "ব্লুটুথ স্পিকার", "en": "Bluetooth Speakers", "emoji": "🔊"}, {"id": "camera", "bn": "ডিজিটাল ক্যামেরা ও লেন্স", "en": "Cameras & Lenses", "emoji": "📷"}, {"id": "tripod", "bn": "ট্রিপড ও রিংলাইট", "en": "Tripods & Ringlights", "emoji": "📸"}, {"id": "tv", "bn": "স্মার্ট এলইডি টেলিভিশন", "en": "Smart LED TVs", "emoji": "📺"}, {"id": "ac", "bn": "এয়ার কন্ডিশনার (AC)", "en": "Air Conditioners", "emoji": "❄️"}, {"id": "fridge", "bn": "রেফ্রিজারেটর ও ডিপ ফ্রিজ", "en": "Refrigerators", "emoji": "🧊"}, {"id": "washing_machine", "bn": "ওয়াশিং মেশিন", "en": "Washing Machines", "emoji": "🌀"}, {"id": "microwave", "bn": "মাইক্রোওয়েভ ওভেন", "en": "Microwave Ovens", "emoji": "♨️"}, {"id": "blender", "bn": "ব্লেন্ডার ও জুসার", "en": "Blenders & Juicers", "emoji": "🍹"}, {"id": "iron", "bn": "ইলেকট্রিক আয়রন", "en": "Electric Irons", "emoji": "🔌"}, {"id": "fan", "bn": "সিলিং ও টেবিল ফ্যান", "en": "Ceiling & Table Fans", "emoji": "💨"}, {"id": "bulb", "bn": "এলইডি লাইট ও বাল্ব", "en": "LED Bulbs", "emoji": "💡"}, {"id": "rice_cooker", "bn": "রাইস কুকার", "en": "Rice Cookers", "emoji": "🍚"}, {"id": "kettle", "bn": "ইলেকট্রিক কেটল", "en": "Electric Kettles", "emoji": "☕"}, {"id": "pan", "bn": "ননস্টিক কুকওয়্যার সেট", "en": "Nonstick Cookware Sets", "emoji": "🍳"}, {"id": "bottle", "bn": "থার্মোফ্লাস্ক ও ওয়াটার বটল", "en": "Thermos Flasks & Bottles", "emoji": "🍼"}, {"id": "lunchbox", "bn": "লাঞ্চ বক্স", "en": "Lunch Boxes", "emoji": "🍱"}, {"id": "tissue", "bn": "টিস্যু পেপার ও ন্যাপকিন", "en": "Tissue & Napkins", "emoji": "🧻"}, {"id": "soap", "bn": "সোপ ও হ্যান্ডওয়াশ", "en": "Soaps & Handwash", "emoji": "🧼"}, {"id": "shampoo", "bn": "শ্যাম্পু ও কন্ডিশনার", "en": "Shampoo & Conditioner", "emoji": "🧴"}, {"id": "toothpaste", "bn": "টুথপেস্ট ও ব্রাশ", "en": "Toothpaste & Brushes", "emoji": "🦷"}, {"id": "oil", "bn": "হেয়ার অয়েল ও লোশন", "en": "Hair Oils & Lotions", "emoji": "🌿"}, {"id": "powder", "bn": "ট্যালকম পাউডার", "en": "Talcum Powders", "emoji": "✨"}, {"id": "diaper", "bn": "বেবি ডায়াপার ও ওয়াইপস", "en": "Baby Diapers & Wipes", "emoji": "👶"}, {"id": "milk", "bn": "গুঁড়ো দুধ ও লিকুইড মিল্ক", "en": "Milk Powder & Dairy", "emoji": "🥛"}, {"id": "tea", "bn": "চা পাতা ও কফি", "en": "Tea & Coffee", "emoji": "☕"}, {"id": "sugar", "bn": "চিনি, লবণ ও মসলা", "en": "Sugar, Salt & Spices", "emoji": "🧂"}, {"id": "oil_cooking", "bn": "ভোজ্য তেল ও ঘি", "en": "Cooking Oils & Ghee", "emoji": "🌻"}, {"id": "rice", "bn": "চাল ও ডাল", "en": "Rice & Lentils", "emoji": "🍚"}, {"id": "biscuits", "bn": "বিস্কুট ও স্ন্যাক্স", "en": "Biscuits & Snacks", "emoji": "🍪"}, {"id": "noodles", "bn": "নুডলস ও পাস্তা", "en": "Noodles & Pasta", "emoji": "🍜"}, {"id": "sauce", "bn": "সস ও কেচাপ", "en": "Sauces & Ketchup", "emoji": "🥫"}, {"id": "chocolate", "bn": "চকোলেট ও ক্যান্ডি", "en": "Chocolates & Candies", "emoji": "🍫"}, {"id": "cold_drinks", "bn": "কোল্ড ড্রিংকস ও জুস", "en": "Cold Drinks & Juices", "emoji": "🥤"}, {"id": "icecream", "bn": "আইসক্রিম ও ডেজার্ট", "en": "Ice Creams & Desserts", "emoji": "🍨"}, {"id": "honey_jar", "bn": "খাঁটি সুন্দরবনের মধু", "en": "Pure Honey Jars", "emoji": "🍯"}, {"id": "dates", "bn": "আবরাবি ও আজওয়া খেজুর", "en": "Premium Dates", "emoji": "🌴"}, {"id": "nuts", "bn": "কাজু বাদাম ও পেস্তা", "en": "Cashews & Pistachios", "emoji": "🥜"}, {"id": "gym_dumbbells", "bn": "ডাম্বেল ও কেটেলবেল", "en": "Dumbbells & Kettlebells", "emoji": "🏋️"}, {"id": "yoga_mat", "bn": "যোগা ম্যাট", "en": "Yoga Mats", "emoji": "🧘"}, {"id": "badminton", "bn": "ব্যাডমিন্টন ব্যাট ও শাটল", "en": "Badminton Sets", "emoji": "🏸"}, {"id": "football", "bn": "ফুটবল ও ক্রিকেট ব্যাট", "en": "Footballs & Cricket Bats", "emoji": "⚽"}, {"id": "cycle", "bn": "বাইসাইকেল ও হেলমেট", "en": "Bicycles & Helmets", "emoji": "🚲"}, {"id": "herbal", "bn": "হার্বাল ও আয়ুর্বেদিক", "en": "Herbal & Ayurvedic", "emoji": "🌿"}, {"id": "maternal", "bn": "মাতৃ ও প্রসূতি সেবা", "en": "Maternal Care", "emoji": "🤰"}, {"id": "dental", "bn": "ডেন্টাল ও ওরাল কেয়ার", "en": "Dental & Oral Care", "emoji": "🪥"}];
         const catMap = Object.fromEntries(categories105.map(c => [c.id, c]));
 
         let currentLang = 'bn';
@@ -2608,7 +2658,17 @@
             'আমার দোকান': 'My Shop', 'অফিশিয়াল': 'Official', 'পেন্ডিং': 'Pending', 'নতুন': 'New',
             'অ্যাডমিনিস্ট্রেটর': 'Administrator', 'অ্যাডমিন সক্রিয়': 'Admin Active',
             'স্বাগতম! পকেট বাজার কাস্টমার কেয়ারে আপনার প্রশ্ন লিখুন।': 'Welcome! Write your question to Pocket Bazar Customer Care.',
-            'আপনার বার্তাটি গৃহীত হয়েছে। আমাদের প্রতিনিধি দ্রুত যোগাযোগ করবেন।': 'Your message has been received. Our representative will contact you soon.'
+            'আপনার বার্তাটি গৃহীত হয়েছে। আমাদের প্রতিনিধি দ্রুত যোগাযোগ করবেন।': 'Your message has been received. Our representative will contact you soon.',
+            'আমার অর্ডার ও ডেলিভারি অবস্থা': 'My Orders & Delivery Status',
+            'অর্ডারের অবস্থা অ্যাডমিন আপডেট করলেই এখানে ধাপে ধাপে দেখা যাবে।': 'Order status appears here step by step as the admin updates it.',
+            'অর্ডার গৃহীত': 'Order Received', 'নিশ্চিতকৃত': 'Confirmed', 'প্যাকিং সম্পন্ন': 'Packed',
+            'ডেলিভারিতে পাঠানো হয়েছে': 'Shipped', 'ডেলিভারি সম্পন্ন': 'Delivered',
+            '❌ এই অর্ডারটি বাতিল করা হয়েছে।': '❌ This order has been cancelled.',
+            'সর্বমোট (ডেলিভারি চার্জসহ):': 'Total (incl. delivery charge):',
+            'রিভিউ জমা দিন': 'Submit Review', 'আপনার অভিজ্ঞতা লিখুন (ঐচ্ছিক)': 'Write your experience (optional)',
+            'গোপনীয়তা নীতি': 'Privacy Policy', 'ডেলিভারি ও রিটার্ন শর্ত': 'Delivery & Return Terms',
+            'সহায়তা': 'Support', 'অ্যাকাউন্ট মুছুন': 'Delete Account',
+            'পকেট বাজার (Pocket Bazar) • ঢাকার ভেতরে ডেলিভারি ৳৮০ • ঢাকার বাইরে ৳১৬০ • ক্যাশ অন ডেলিভারি': 'Pocket Bazar • Delivery ৳80 inside Dhaka • ৳160 outside Dhaka • Cash on Delivery'
         };
         // বাক্যাংশ: গতিশীল লেখার (যেমন "মালিক: নাম", "স্টক: ১২") ভেতরের অংশ।
         const I18N_PHRASES = [
@@ -2634,7 +2694,8 @@
             ['কাঁচাবাজার', 'fresh market'], ['বাজার', 'Bazaar'], ['মার্কেট', 'Market'],
             ['দোকানদার', 'Vendor'], ['ক্রেতা', 'Customer'], ['অ্যাডমিন', 'Admin'],
             ['ক্যাশ অন ডেলিভারি', 'Cash on Delivery'], ['বিকাশ পার্সোনাল', 'bKash Personal'],
-            ['নগদ পার্সোনাল', 'Nagad Personal'], ['কমিশন', 'Commission']
+            ['নগদ পার্সোনাল', 'Nagad Personal'], ['কমিশন', 'Commission'],
+            ['সর্বশেষ আপডেট:', 'Last updated:'], ['রিভিউ দিন:', 'Give a review:'], ['কুপন ছাড়', 'Coupon discount']
         ].sort((a, b) => b[0].length - a[0].length);
         const i18nTextOriginal = new WeakMap();
         const i18nTextShown = new WeakMap();
@@ -3018,6 +3079,24 @@
                 return true;
             });
 
+            if (query) {
+                // হালকা র‍্যাংকিং: নামে হুবহু/শুরুতে/ভেতরে মিল আগে, তারপর জেনেরিক,
+                // শেষে শুধু ক্যাটাগরি/বিবরণে মিল — যাতে অপ্রাসঙ্গিক পণ্য নিচে থাকে।
+                const rankTokens = query.split(/\s+/).filter(Boolean);
+                const rankOf = (item) => {
+                    const name = String(item.name || '').toLowerCase();
+                    if (name === query) return 0;
+                    if (name.startsWith(query)) return 1;
+                    if (name.includes(query)) return 2;
+                    if (rankTokens.some(t => name.includes(t))) return 3;
+                    const generic = item.pharma && item.pharma.generic
+                        ? String(item.pharma.generic).toLowerCase() : '';
+                    if (generic && (generic.includes(query) || rankTokens.some(t => generic.includes(t)))) return 4;
+                    return 5;
+                };
+                filtered.sort((a, b) => rankOf(a) - rankOf(b));
+            }
+
             $('prodCountBadge').textContent = query
                 ? `${filtered.length} ${currentLang === 'bn' ? 'টি ফলাফল' : 'results'}`
                 : (selectedCategory === 'all' && !referralVendorId && totalActiveProducts !== null
@@ -3113,6 +3192,14 @@
                     ${pharmaHtml}
                     <p class="text-xs text-zinc-300 leading-relaxed pt-1">${esc(p.description || 'যাচাইকৃত পণ্য।')}</p>
                 </div>
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <span class="text-xs font-bold text-zinc-300">পরিমাণ:</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="detailQtyMinus" aria-label="পরিমাণ কমান" class="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 text-white font-bold">−</button>
+                        <span id="detailQtyVal" class="min-w-[3ch] text-center text-sm font-bold text-white">1</span>
+                        <button type="button" id="detailQtyPlus" aria-label="পরিমাণ বাড়ান" class="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 text-white font-bold">+</button>
+                    </div>
+                </div>
                 <button id="addToCartDetailBtn" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs flex items-center justify-center gap-2">
                     <i class="fa-solid fa-cart-plus"></i> কার্টে যুক্ত করুন
                 </button>
@@ -3121,7 +3208,13 @@
                     <div id="productReviewsList" class="text-[11px] text-zinc-400">রিভিউ লোড হচ্ছে…</div>
                 </div>
             `;
-            $('addToCartDetailBtn').onclick = () => addToCart(p.id);
+            let detailQty = 1;
+            const detailMaxQty = Number(p.stock) > 0 ? Number(p.stock) : 999;
+            const detailQtyValEl = $('detailQtyVal');
+            const paintDetailQty = () => { if (detailQtyValEl) detailQtyValEl.textContent = String(detailQty); };
+            if ($('detailQtyMinus')) $('detailQtyMinus').onclick = () => { detailQty = Math.max(1, detailQty - 1); paintDetailQty(); };
+            if ($('detailQtyPlus')) $('detailQtyPlus').onclick = () => { detailQty = Math.min(detailMaxQty, detailQty + 1); paintDetailQty(); };
+            $('addToCartDetailBtn').onclick = () => addToCart(p.id, detailQty);
             switchTab('details');
             loadProductReviews(p.id);
         }
@@ -3210,11 +3303,12 @@
         }
 
         /* ---------- কার্ট ও অর্ডার ---------- */
-        function addToCart(id) {
+        function addToCart(id, qty = 1) {
             const prod = products.find(p => p.id === id && p.status !== 'cancelled');
             if (!prod) return;
+            const addQty = Math.max(1, Math.floor(Number(qty) || 1));
             const existing = cart.find(c => c.id === id);
-            if (existing) existing.qty += 1;
+            if (existing) existing.qty += addQty;
             else cart.push({
                 id: prod.id,
                 name: prod.name,
@@ -3224,7 +3318,7 @@
                 vendor: prod.vendor || 'পকেট বাজার অফিশিয়াল',
                 rx: !!(prod.pharma && prod.pharma.rx),
                 stock: Number(prod.stock) || 0,
-                qty: 1
+                qty: addQty
             });
             save(K.cart, cart);
             updateCartBadge();
@@ -3450,6 +3544,11 @@
                 save(K.cart, cart);
                 updateCartBadge();
                 $('resOrderId').textContent = orderDocs.map(o => o.orderCode).join(', ');
+                const resSubtotal = orderDocs.reduce((sum, o) => sum + (Number(o.subtotal) || 0), 0);
+                const resDelivery = orderDocs.reduce((sum, o) => sum + (Number(o.deliveryCharge) || 0), 0);
+                if ($('resSubtotal')) $('resSubtotal').textContent = formatPrice(resSubtotal);
+                if ($('resDelivery')) $('resDelivery').textContent = formatPrice(resDelivery);
+                if ($('resTotal')) $('resTotal').textContent = formatPrice(resSubtotal + resDelivery);
                 switchTab('success');
             } catch (e) {
                 toast(fbError(e), 'error');
@@ -3478,8 +3577,8 @@
             const current = Math.max(0, ORDER_STEPS.findIndex(([c]) => c === code));
             const updated = o.updatedAt ? new Date(o.updatedAt).toLocaleString('bn-BD') : '';
             return `<div class="space-y-1.5">${ORDER_STEPS.map(([c, bn], i) => `
-                <div class="flex items-center gap-2 ${i <= current ? 'text-emerald-400' : 'text-zinc-500'}">
-                    <span>${i < current ? '✅' : i === current ? '🟢' : '⚪'}</span>
+                <div class="flex items-center gap-2 ${i <= current ? 'text-accentRed' : 'text-zinc-500'}">
+                    <span>${i < current ? '✅' : i === current ? '🔴' : '⚪'}</span>
                     <span class="${i === current ? 'font-bold text-white' : ''}">${bn}</span>
                 </div>`).join('')}
                 ${updated ? `<div class="text-[10px] text-zinc-500">সর্বশেষ আপডেট: ${esc(updated)}</div>` : ''}
@@ -4174,6 +4273,7 @@
 
             if (s) {
                 box.classList.remove('hidden');
+                $('sessionRoleBadge').classList.toggle('pb-customer-badge', s.role === 'customer');
                 forms.classList.add('hidden');
                 dashBtn.classList.add('hidden');
                 $('sessionEmail')?.classList.add('hidden');
