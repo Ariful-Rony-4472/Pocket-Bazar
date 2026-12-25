@@ -117,6 +117,8 @@ let searchedProducts = [];
 let supportMessages = [];
 let coupons = [];
 let users = [];
+let fallbackVendors = [];
+let vendorFallbackStarted = false;
 let orders = [];
 let auditLogs = [];
 let session = null;
@@ -196,10 +198,23 @@ function mergedProducts() {
     String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
 
+// অ্যাডমিনের দোকানদার তালিকা: মূল `users` feed থেকে, আর feedটি published
+// rules-এ আটকে গেলে publicShops fallback থেকে (নিচে দেখুন)। Pending আগে,
+// তারপর নতুন থেকে পুরোনো।
+function mergedVendors() {
+  const byId = new Map();
+  for (const v of users.filter((u) => u.role === 'vendor')) byId.set(v.id, v);
+  for (const v of fallbackVendors) if (!byId.has(v.id)) byId.set(v.id, v);
+  const rank = { pending: 0, approved: 1, suspended: 2 };
+  return [...byId.values()].sort((a, b) =>
+    ((rank[a.status] ?? 3) - (rank[b.status] ?? 3))
+    || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
 function publish() {
   window.PBApp?.applyData({
     products: mergedProducts(),
-    vendors: users.filter((u) => u.role === 'vendor'),
+    vendors: mergedVendors(),
     customers: users.filter((u) => u.role === 'customer'),
     orders,
     auditLogs,
@@ -226,6 +241,46 @@ function listenOptional(q, onData, label) {
   return onSnapshot(q, onData, (error) => {
     console.warn(`Pocket Bazar ${label} unavailable (rules publish pending?)`, error?.code || error);
   });
+}
+
+/* ---------- Admin vendors fallback ----------
+   মূল `users` collection read published rules-এ permission-denied হলে
+   (rules-এর পুরোনো কপি Publish থাকলে এমন হয়) অ্যাডমিন প্যানেলে কোনো
+   দোকানদারই দেখা যায় না — অথচ দোকানগুলো আছেই। publicShops design
+   অনুযায়ীই public (শুধু দোকানের নাম/অবস্থা/ঠিকানা; ফোন/ইমেইল/TrxID
+   কখনো নয়), তাই সেখান থেকে তালিকা সাজিয়ে প্রতিটি দোকানের private
+   প্রোফাইল আলাদা admin getDoc দিয়ে enrich করার চেষ্টা করা হয়। সেটাও
+   denied হলে দোকানটি public তথ্য নিয়েই তালিকায় থাকে — approve/suspend
+   তখন নিজের আসল error দেখাবে, নীরবে হারিয়ে যাবে না। private `users`
+   collection public করা হয়নি; নিরাপত্তা আগের মতোই। */
+function startAdminVendorFallback() {
+  if (vendorFallbackStarted) return;
+  vendorFallbackStarted = true;
+  const unsub = onSnapshot(collection(db, 'publicShops'), async (snap) => {
+    const shops = snap.docs.map(docData);
+    fallbackVendors = await Promise.all(shops.map(async (shop) => {
+      const id = shop.vendorId || shop.id;
+      const base = {
+        id,
+        role: 'vendor',
+        storeName: shop.storeName || '',
+        status: shop.status || 'pending',
+        address: shop.shopAddress || '',
+        shopAddress: shop.shopAddress || '',
+        createdAt: shop.createdAt || '',
+        publicOnly: true,
+      };
+      try {
+        const profileSnap = await getDoc(doc(db, 'users', id));
+        if (profileSnap.exists()) return { ...docData(profileSnap), role: 'vendor' };
+      } catch { /* private profile read denied by the published rules */ }
+      return base;
+    }));
+    publish();
+  }, (error) => {
+    console.warn('Pocket Bazar publicShops fallback failed', error?.code || error);
+  });
+  roleUnsubscribers.push(unsub);
 }
 
 /* ---------- Phase 1: Bangla/English search index fields ----------
@@ -385,6 +440,8 @@ async function handleAuthUser(user, generation) {
   clearRoleSubscriptions();
   extraProducts = [];
   users = [];
+  fallbackVendors = [];
+  vendorFallbackStarted = false;
   orders = [];
   auditLogs = [];
   supportMessages = [];
@@ -394,6 +451,15 @@ async function handleAuthUser(user, generation) {
   publish();
   if (!user) return;
 
+  // অ্যাডমিন সেশনে listeners শুরুর আগে ID token জোর করে রিফ্রেশ: rules
+  // token-এর email_verified/admin claim দেখে যাচাই করে; ক্যাশে থাকা
+  // পুরোনো token-এ claim হালনাগাদ না থাকলে admin collection read
+  // permission-denied হতে পারে।
+  if ((user.email || '').toLowerCase() === ADMIN_EMAIL) {
+    await user.getIdToken(true).catch(() => {});
+    if (generation !== authGeneration) return;
+  }
+
   const admin = await isAdminUser(user);
   if (generation !== authGeneration) return;
 
@@ -402,10 +468,17 @@ async function handleAuthUser(user, generation) {
     if (generation !== authGeneration) return;
     session = { role: 'admin', id: user.uid, email: user.email };
     roleUnsubscribers.push(
-      listen(collection(db, 'users'), (snap) => {
+      onSnapshot(collection(db, 'users'), (snap) => {
         users = snap.docs.map(docData);
         publish();
-      }, 'users'),
+      }, (error) => {
+        console.warn('Pocket Bazar users subscription failed', error?.code || error);
+        window.PBApp?.firebaseNotice?.(
+          'Firebase থেকে কিছু তথ্য পড়া যায়নি। Firestore rules Publish করা হয়েছে কি না যাচাই করুন।',
+        );
+        // মূল feed আটকে গেলে দোকানদার তালিকা যেন খালি না দেখায়।
+        startAdminVendorFallback();
+      }),
       listen(collection(db, 'products'), (snap) => {
         extraProducts = snap.docs.map(docData);
         publish();
