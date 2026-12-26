@@ -2389,6 +2389,27 @@
                 .test(navigator.userAgent || '');
         }
         function installHelpHtml() {
+            if (currentLang === 'en') {
+                if (isIosDevice()) {
+                    if (isInAppBrowser()) {
+                        return 'To install on iPhone, first open this link in <strong class="text-white">Safari</strong> '
+                            + '(from the menu, choose <strong class="text-white">Open in Safari</strong>, or copy the link and paste it in Safari). '
+                            + 'Then tap the <strong class="text-white">Share ⬆️</strong> button and choose '
+                            + '<strong class="text-white">Add to Home Screen</strong>, then tap <strong class="text-white">Add</strong>.';
+                    }
+                    return 'To install on iPhone, tap the <strong class="text-white">Share ⬆️</strong> button at the bottom/top of Safari, '
+                        + 'then choose <strong class="text-white">Add to Home Screen</strong> and tap <strong class="text-white">Add</strong>. '
+                        + 'The Pocket Bazar app icon will appear on your home screen.';
+                }
+                if (isInAppBrowser()) {
+                    return 'To install, first open this link in <strong class="text-white">Chrome</strong> '
+                        + '(from the menu, choose <strong class="text-white">Open in Chrome</strong>, or copy the link and paste it in Chrome). '
+                        + 'Then open the <strong class="text-white">⋮ menu</strong> and tap '
+                        + '<strong class="text-white">Install app</strong> or <strong class="text-white">Add to Home screen</strong>.';
+                }
+                return 'In Chrome, open the top <strong class="text-white">⋮ menu</strong> and tap '
+                    + '<strong class="text-white">Install app</strong> or <strong class="text-white">Add to Home screen</strong>.';
+            }
             if (isIosDevice()) {
                 if (isInAppBrowser()) {
                     return 'আইফোনে ইনস্টল করতে প্রথমে এই লিংকটি <strong class="text-white">Safari</strong>-তে খুলুন '
@@ -2412,6 +2433,21 @@
 
         function iosInstallStepsHtml() {
             const step = (n,t)=>'<div style="display:flex;gap:12px;margin:12px 0"><span style="background:#DC2626;color:#fff;border-radius:999px;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:800">'+n+'</span><span>'+t+'</span></div>';
+            if (currentLang === 'en') {
+                if (isIosDevice() && isInAppBrowser()) return step(1,'First, open this page in <strong>Safari</strong> — from the top/bottom menu, choose <strong>Open in Safari</strong>. If you cannot find it, copy the link with the button below and paste it in Safari.')
+                    + step(2,'At the bottom of Safari, tap the <strong>Share ⬆️</strong> button.')
+                    + step(3,'From the list, choose <strong>Add to Home Screen</strong>.')
+                    + step(4,'At the top right, tap <strong>Add</strong> — the Pocket Bazar icon will appear on your home screen.');
+                if (isIosDevice()) return step(1,'At the bottom of Safari, tap the <strong>Share ⬆️</strong> button. (If you do not see the share button, tap the page once)')
+                    + step(2,'Scroll the list down and choose <strong>Add to Home Screen</strong>.')
+                    + step(3,'At the top right, tap <strong>Add</strong>.')
+                    + step(4,'The <strong>Pocket Bazar</strong> icon will appear on your home screen — open the app from there.');
+                if (isInAppBrowser()) return step(1,'First, open this link in <strong>Chrome</strong> — from the menu, choose <strong>Open in Chrome</strong>, or copy the link below and paste it in Chrome.')
+                    + step(2,'Open the <strong>⋮ menu</strong> in Chrome.')
+                    + step(3,'Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.');
+                return step(1,'At the top of Chrome, open the <strong>⋮ menu</strong>.')
+                    + step(2,'Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.');
+            }
             if (isIosDevice() && isInAppBrowser()) return step(1,'প্রথমে এই পেজটি <strong>Safari</strong>-তে খুলুন — উপরে/নিচে মেনু থেকে <strong>Open in Safari</strong> বেছে নিন। না পেলে নিচের বোতামে লিংক কপি করে Safari-তে বসান।')
                 + step(2,'Safari-র নিচে <strong>Share ⬆️</strong> বোতামে চাপ দিন।')
                 + step(3,'তালিকা থেকে <strong>Add to Home Screen</strong> বেছে নিন।')
@@ -3085,7 +3121,191 @@
             'আপনার অ্যাকাউন্ট তৈরি হয়েছে। এখন পেমেন্ট মাধ্যম বেছে TrxID দিয়ে নিবন্ধন সম্পূর্ণ করুন।': 'Your account has been created. Now choose a payment method and complete the registration with the TrxID.',
             'ফ্রি নিবন্ধন সম্পূর্ণ হয়েছে! দোকানদার পোর্টালে লগইন করুন — ড্যাশবোর্ড থেকে পেমেন্ট করে TrxID জমা দিলে অ্যাডমিন অনুমোদনের পর আপনার QR কোড ও পণ্য যোগ চালু হবে।': 'Free registration complete! Log in to the vendor portal — pay from the dashboard and submit the TrxID; after admin approval, your QR code and product adding will be activated.',
             'এখনো জমা হয়নি (ফ্রি নিবন্ধন)': 'Not submitted yet (free registration)',
-            'জমা হয়নি': 'Not submitted', 'যাচাই করুন': 'Verify'
+            'জমা হয়নি': 'Not submitted', 'যাচাই করুন': 'Verify',
+            /* ইংরেজি মোডের বাকি ফাঁক বন্ধ — placeholders, toasts, errors, empty states (2026-12-26) */
+            'পণ্য, জেনেরিক নাম বা দোকান খুঁজুন (বাংলা / English)...': 'Search products, generic names or shops (Bangla / English)...',
+            'কুপন কোড থাকলে লিখুন (ঐচ্ছিক)': 'Enter coupon code if you have one (optional)',
+            'কোড (যেমন: EID100)': 'Code (e.g. EID100)',
+            'ছাড়ের পরিমাণ *': 'Discount Amount *',
+            'সর্বোচ্চ ছাড় (৳, % হলে)': 'Maximum Discount (৳, if %)',
+            'ব্যবহারের সীমা (০ = সীমাহীন)': 'Usage Limit (0 = unlimited)',
+            'আপনার নাম (ঐচ্ছিক)': 'Your Name (Optional)',
+            'মোবাইল / ইমেইল (উত্তরের জন্য)': 'Mobile / Email (for reply)',
+            'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।': 'An account already exists with this email. Please log in.',
+            'সঠিক ইমেইল ঠিকানা দিন।': 'Enter a valid email address.',
+            'পাসওয়ার্ড আরও শক্তিশালী করুন।': 'Use a stronger password.',
+            'মোবাইল নম্বর/ইমেইল বা পাসওয়ার্ড ভুল।': 'Incorrect mobile number/email or password.',
+            'এই মোবাইল নম্বর/ইমেইলে অ্যাকাউন্ট পাওয়া যায়নি।': 'No account found for this mobile number/email.',
+            'সঠিক মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল দিন।': 'Enter a valid mobile number (01XXXXXXXXX) or email.',
+            'এই মোবাইল নম্বর/ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।': 'An account already exists with this mobile number/email. Please log in.',
+            'মোবাইল নম্বর দিয়ে খোলা অ্যাকাউন্টে ইমেইল রিসেট লিংক পাঠানো যায় না। হেল্পলাইনে যোগাযোগ করুন।': 'Accounts opened with a mobile number cannot receive an email reset link. Please contact the helpline.',
+            'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।': 'Too many attempts. Please try again after a while.',
+            'ইন্টারনেট সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।': 'No internet connection found. Please try again.',
+            'Firebase Console-এ Email/Password লগইন চালু করুন।': 'Enable Email/Password login in the Firebase Console.',
+            'Firestore অনুমতি পাওয়া যায়নি। firestore.rules Publish করা হয়েছে কি না যাচাই করুন।': 'Firestore permission denied. Check whether firestore.rules has been published.',
+            'দোকানের আবেদন এখনো অ্যাডমিন অনুমোদন করেননি।': 'The admin has not approved the shop application yet.',
+            'এই পোর্টালের জন্য অ্যাকাউন্টটি অনুমোদিত নয় বা সাময়িক বন্ধ।': 'This account is not authorised for this portal, or it is temporarily suspended.',
+            'এটি নির্ধারিত অ্যাডমিন ইমেইল নয়।': 'This is not the designated admin email.',
+            'পর্যাপ্ত স্টক নেই। কার্টের পরিমাণ কমিয়ে আবার চেষ্টা করুন।': 'Not enough stock. Reduce the cart quantity and try again.',
+            'কুপনটি এখন ব্যবহার করা যাচ্ছে না।': 'This coupon cannot be used right now.',
+            'অ্যাডমিন ইমেইল যাচাই হয়নি। ইমেইলে পাঠানো verification লিংকে ক্লিক করে আবার লগইন করুন।': 'Admin email is not verified. Click the verification link sent to your email, then log in again.',
+            'Firebase অনুরোধ সম্পন্ন হয়নি। সেটআপ ও ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।': 'The Firebase request did not complete. Check the setup and internet connection, then try again.',
+            'পকেট বাজার অ্যাপ ইনস্টল হয়েছে': 'Pocket Bazar app installed',
+            'হোম স্ক্রিনে পকেট বাজার অ্যাপের আইকন এসে যাবে।': 'The Pocket Bazar app icon will appear on your home screen.',
+            'লিংক কপি হয়েছে — Safari-তে বসান': 'Link copied — paste it in Safari',
+            'এখন সব দোকানের পণ্য দেখা যাবে': 'Now products from all shops will be shown',
+            'ইনস্টল তৈরি হচ্ছে, এক মুহূর্ত…': 'Preparing the install, one moment…',
+            'অ্যাডমিন পোর্টালে লগইন করুন': 'Log in to the admin portal',
+            'দোকানদার পোর্টালে লগইন করুন': 'Log in to the vendor portal',
+            'সেশন সমাপ্ত': 'Session ended',
+            'নিরাপদে লগআউট সম্পন্ন হয়েছে': 'Logged out safely',
+            'ছবিটি অনেক বড়, ছোট ছবি দিন': 'The image is too large, please use a smaller one',
+            'পণ্যের ছবি তৈরি হয়েছে': 'Product image created',
+            'কার্টে যোগ করুন': 'Add to Cart',
+            '⭐ ক্রেতাদের রিভিউ': '⭐ Customer Reviews',
+            'রিভিউ লোড হচ্ছে…': 'Loading reviews…',
+            'এখনো কোনো রিভিউ নেই। ডেলিভারি পাওয়ার পর ক্রেতারা রিভিউ দিতে পারবেন।': 'No reviews yet. Customers can leave a review after receiving their delivery.',
+            'রিভিউ এখন দেখা যাচ্ছে না।': 'Reviews cannot be shown right now.',
+            'কুপন যাচাই করা যায়নি। কুপন ছাড়াই অর্ডার করতে পারবেন।': 'The coupon could not be verified. You can place the order without the coupon.',
+            'আগে উপরে আপনার ইমেইলটি লিখুন': 'First enter your email above',
+            'সঠিক ইমেইল ঠিকানা দিন': 'Enter a valid email address',
+            'এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স/স্প্যাম দেখুন।': 'If an account exists for this email, a password reset link has been sent. Check your inbox/spam.',
+            'আগে উপরে আপনার মোবাইল নম্বর বা ইমেইলটি লিখুন': 'First enter your mobile number or email above',
+            'পণ্যটি কার্টে যুক্ত হয়েছে': 'Product added to cart',
+            'স্টকে এর বেশি পণ্য নেই': 'No more stock available',
+            'অর্ডার করতে ক্রেতা পোর্টালে লগইন করুন': 'Log in to the customer portal to place an order',
+            'Rx ঔষধের জন্য প্রেসক্রিপশন শর্তে টিক দিন': 'Tick the prescription condition for Rx medicine',
+            'সঠিক নাম দিন': 'Enter a valid name',
+            'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)': 'Enter a valid mobile number (01XXXXXXXXX)',
+            'সঠিক ঠিকানা দিন': 'Enter a valid address',
+            'জেলা বা শহরের নাম দিন': 'Enter the district or city name',
+            'কুপন ব্যবস্থা এখনো চালু হয়নি। কুপনটি সরিয়ে অর্ডার করুন, অথবা কিছুক্ষণ পর আবার চেষ্টা করুন।': 'The coupon system is not active yet. Remove the coupon and place the order, or try again after a while.',
+            'ধন্যবাদ! আপনার রিভিউ জমা হয়েছে।': 'Thank you! Your review has been submitted.',
+            'রিভিউ জমা হয়েছে ✓': 'Review submitted ✓',
+            'রিভিউ জমা হয়নি। নতুন Firestore rules Publish হলে আবার চেষ্টা করুন।': 'The review could not be submitted. Try again once the new Firestore rules are published.',
+            'দোকানের নাম দিন': 'Enter the shop name',
+            'মালিকের নাম দিন': 'Enter the owner name',
+            'সঠিক ইমেইল দিন': 'Enter a valid email',
+            'দোকানের পূর্ণ ঠিকানা দিন': 'Enter the full shop address',
+            'পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন': 'Password must be 8+ characters with letters and numbers',
+            'ছবি তৈরি, এবার সংরক্ষণ করুন': 'Image ready, now save it',
+            'অনুমতি নেই': 'Not authorised',
+            'সঠিক Google Maps লিংক দিন (https://maps.app.goo.gl/...)': 'Enter a valid Google Maps link (https://maps.app.goo.gl/...)',
+            'দোকানের প্রোফাইল সংরক্ষণ হয়েছে': 'Shop profile saved',
+            'দোকান অনুমোদিত নয় বা সাময়িক বন্ধ': 'Shop is not approved or is temporarily suspended',
+            'সঠিক ক্যাটাগরি নির্বাচন করুন': 'Select a valid category',
+            'পণ্যের নাম দিন': 'Enter the product name',
+            'সঠিক মূল্য দিন': 'Enter a valid price',
+            'পণ্যটি যুক্ত হয়েছে': 'Product added',
+            'সঠিক মূল্য লিখুন': 'Enter a valid price',
+            'মূল্য আপডেট হয়েছে': 'Price updated',
+            'পণ্যটি বাতিল করা হয়েছে': 'Product has been deactivated',
+            'পণ্যটি পুনরায় চালু হয়েছে': 'Product has been reactivated',
+            'পণ্য স্থায়ীভাবে মুছে ফেলা হয়েছে': 'Product permanently deleted',
+            '১০+ অক্ষর, বড়/ছোট অক্ষর, সংখ্যা ও বিশেষ চিহ্ন দিন': 'Use 10+ characters with upper/lowercase letters, numbers and symbols',
+            'অ্যাডমিন ইমেইল আগেই যাচাই করা আছে। এখন লগইন করুন।': 'The admin email is already verified. Log in now.',
+            'Verification ইমেইল পাঠানো হয়েছে। লিংকে ক্লিক করে তারপর লগইন করুন।': 'Verification email sent. Click the link, then log in.',
+            'আপনার নাম দিন': 'Enter your name',
+            'সঠিক মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল দিন': 'Enter a valid mobile number (01XXXXXXXXX) or email',
+            'ক্রেতা অ্যাকাউন্ট তৈরি হয়েছে': 'Customer account created',
+            'অনেকবার ভুল চেষ্টা। ২ মিনিট পর চেষ্টা করুন।': 'Too many wrong attempts. Try again after 2 minutes.',
+            'সঠিক মোবাইল নম্বর বা ইমেইল ও পাসওয়ার্ড দিন': 'Enter a valid mobile number or email and password',
+            'ক্রেতা লগইন সফল': 'Customer login successful',
+            'ইমেইল ও পাসওয়ার্ড দিন': 'Enter email and password',
+            'লগইন সফল। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।': 'Login successful. You can add products after payment verification and admin approval.',
+            'দোকানদার লগইন সফল': 'Vendor login successful',
+            'অ্যাডমিন লগইন সফল': 'Admin login successful',
+            'ডেলিভারি ঠিকানা সংরক্ষণ হয়েছে': 'Delivery address saved',
+            'ঠিকানা এই ফোনে সংরক্ষণ হয়েছে, তবে অ্যাকাউন্টে সংরক্ষণ হয়নি। পরে আবার চেষ্টা করুন।': 'The address was saved on this phone but not to your account. Please try again later.',
+            'দোকান অনুমোদিত হয়েছে': 'Shop approved',
+            'দোকান সাময়িক বন্ধ করা হয়েছে': 'Shop has been suspended',
+            'দোকানদারের প্রোফাইল মুছে ফেলা হয়েছে': 'Vendor profile deleted',
+            'ক্রেতার অবস্থা আপডেট হয়েছে': 'Customer status updated',
+            'ক্রেতার প্রোফাইল মুছে ফেলা হয়েছে': 'Customer profile deleted',
+            'পণ্য ইতিমধ্যে আছে, নতুন নমুনা যোগ হয়নি': 'Products already exist; no new samples were added',
+            'সঠিক ক্যাটাগরি দিন': 'Enter a valid category',
+            'অ্যাডমিন পণ্য পাবলিশ হয়েছে': 'Admin product published',
+            'ক্যামেরা সার্চের সেটআপ এখনো বাকি আছে — Google Cloud Vision API যুক্ত হলেই এই সার্চ চালু হবে। ততদিন উপরের লেখা সার্চ ব্যবহার করুন।': 'Camera search setup is still pending — this search will start once the Google Cloud Vision API is connected. Until then, please use the text search above.',
+            'item-টি object নয়': 'item is not an object',
+            'name নেই বা খুব ছোট (কমপক্ষে ২ অক্ষর)': 'name is missing or too short (at least 2 characters)',
+            'name ১৫০ অক্ষরের বেশি': 'name is longer than 150 characters',
+            '(খালি)': '(empty)',
+            'price সঠিক নয় (১–৯৯৯৯৯৯৯ হতে হবে)': 'price is invalid (must be 1–9999999)',
+            'oldPrice সঠিক নয়': 'oldPrice is invalid',
+            'oldPrice, price-এর চেয়ে বেশি হতে হবে': 'oldPrice must be greater than price',
+            'stock সঠিক নয় (০–৯৯৯৯৯৯ পূর্ণসংখ্যা)': 'stock is invalid (whole number 0–999999)',
+            'description লেখা (string) হতে হবে': 'description must be text (string)',
+            'description ৫০০ অক্ষরের বেশি': 'description is longer than 500 characters',
+            'badge লেখা (string) হতে হবে': 'badge must be text (string)',
+            'badge ৩০ অক্ষরের বেশি': 'badge is longer than 30 characters',
+            'emoji লেখা (string) হতে হবে': 'emoji must be text (string)',
+            'vendorId শুধু official হতে পারবে': 'vendorId can only be official',
+            'vendorStatus শুধু official হতে পারবে': 'vendorStatus can only be official',
+            'status শুধু active বা draft হতে পারবে': 'status can only be active or draft',
+            'image শুধু data:image/jpeg|png|webp;base64,... হতে পারবে (external URL নয়)': 'image must be data:image/jpeg|png|webp;base64,... (not an external URL)',
+            'ফাইলের মূল অংশ JSON array নয়': 'The file root is not a JSON array',
+            'আগে JSON ফাইল বেছে যাচাই করুন': 'First choose a JSON file and verify it',
+            '(নাম নেই)': '(No name)',
+            'ফাইলটি ২৫ MB-এর বড় — ছোট ফাইলে ভাগ করে import করুন।': 'The file is larger than 25 MB — split it into smaller files and import.',
+            'JSON ফাইল পড়া যায়নি — ফাইলটি সঠিক JSON কি না যাচাই করুন।': 'The JSON file could not be read — check whether the file is valid JSON.',
+            'ফাইলের মূল অংশ JSON array হতে হবে ( [ {...}, {...} ] )।': 'The file root must be a JSON array ( [ {...}, {...} ] ).',
+            'ভুল item-এর কারণ:': 'Reasons for invalid items:',
+            'ছবি update হবে:': 'Image updates:',
+            'Import করার মতো নতুন পণ্য বা ছবি update নেই।': 'No new products or image updates to import.',
+            'Import চলছে… পেজ বন্ধ করবেন না': 'Import in progress… do not close the page',
+            'Firestore-এ লেখা শুরু হচ্ছে…': 'Starting to write to Firestore…',
+            'একই ফাইল আবার import করলে নতুন পণ্য দ্বিগুণ হবে না; image থাকা আগের পণ্যের ছবি আবার একই ছবি দিয়ে update হবে।': 'Importing the same file again will not duplicate products; products that already have an image will have it updated with the same image.',
+            'Import সম্পন্ন হয়নি': 'Import did not complete',
+            'অর্ডার স্ট্যাটাস আপডেট হয়েছে': 'Order status updated',
+            'সার্চ ইনডেক্স বসানো হচ্ছে…': 'Applying search index…',
+            'সার্চ ইনডেক্স সম্পন্ন হয়েছে': 'Search index applied',
+            'সার্চ ইনডেক্স বসানো যায়নি। অ্যাডমিন লগইন ও ইন্টারনেট যাচাই করে আবার চেষ্টা করুন।': 'The search index could not be applied. Check the admin login and internet, then try again.',
+            'কোনো হেল্পলাইন বার্তা নেই। (নতুন rules Publish না হলে বার্তা এখানে আসবে না।)': 'No helpline messages. (Messages will not arrive here until the new rules are published.)',
+            'উত্তর লিখুন (ক্রেতা চ্যাটে দেখতে পাবেন)': 'Write a reply (the customer will see it in chat)',
+            'উত্তর দেওয়া': 'Replied',
+            'সেভ': 'Save',
+            'উত্তর সংরক্ষণ হয়েছে': 'Reply saved',
+            'কুপন কোড ইংরেজি অক্ষর/সংখ্যায় ৩–৩২ অক্ষরের দিন': 'Coupon code must be 3–32 English letters/numbers',
+            'ছাড়ের পরিমাণ দিন': 'Enter the discount amount',
+            'শতকরা ছাড় ১০০%-এর বেশি হতে পারে না': 'Percentage discount cannot exceed 100%',
+            'কোনো কুপন নেই। উপরে নতুন কুপন তৈরি করুন। (নতুন rules Publish না হলে কুপন কাজ করবে না।)': 'No coupons. Create a new coupon above. (Coupons will not work until the new rules are published.)',
+            'কুপন আপডেট হয়েছে': 'Coupon updated',
+            'কুপন ডিলিট হয়েছে': 'Coupon deleted',
+            'QR তৈরি করা যায়নি': 'Could not generate the QR code',
+            'দোকানের QR কোড': 'Shop QR Code',
+            'আপনার নিজস্ব QR তৈরি। অ্যাডমিন অনুমোদনের পর দোকানের পণ্য ক্রেতারা দেখতে পাবেন।': 'Your personal QR has been created. After admin approval, customers will be able to see your shop products.',
+            'শেয়ার লেখা ও লিংক কপি হয়েছে': 'Share text and link copied',
+            'কাস্টমার কেয়ার চ্যাট': 'Customer Care Chat',
+            'চ্যাট করুন': 'Chat Now',
+            '📱 আইফোনে অ্যাপ ইনস্টল': '📱 Install the App on iPhone',
+            '🔗 অ্যাপের লিংক কপি করুন': '🔗 Copy the App Link',
+            'বুঝেছি, বন্ধ করুন': 'Got it, Close',
+            'কুপন প্রয়োগ': 'Apply Coupon',
+            'হেল্পলাইন বার্তা': 'Helpline Messages',
+            'কুপন': 'Coupons',
+            'JSON ফাইল থেকে একসাথে অনেক পণ্য (Bulk Import)': 'Import many products at once from a JSON file (Bulk Import)',
+            '🔎 সার্চ ইনডেক্স (বাংলা / English)': '🔎 Search Index (Bangla / English)',
+            'নতুন পণ্যে সার্চের শব্দ নিজে থেকেই যোগ হয়। পুরোনো সব পণ্যে একবার এই বোতামে সার্চের শব্দ বসিয়ে দিন, যাতে বাংলা ও English দুই ভাষাতেই সব পণ্য খুঁজে পাওয়া যায়। এটি একবারের কাজ; হোমপেজে সব পণ্য লোড হয় না।': 'Search words are added automatically to new products. Use this button once to add search words to all old products, so every product can be found in both Bangla and English. This is a one-time task; the homepage does not load all products.',
+            'পুরোনো পণ্যে সার্চ ইনডেক্স বসান (একবার)': 'Apply Search Index to Old Products (One Time)',
+            'হেল্পলাইন বার্তা (সর্বশেষ ১০০টি)': 'Helpline Messages (Latest 100)',
+            'নতুন Firestore rules Publish না করা পর্যন্ত বার্তা এখানে আসবে না; তখন ক্রেতাকে ইমেইলে যোগাযোগ করতে বলা হয়।': 'Messages will not arrive here until the new Firestore rules are published; until then customers are asked to contact by email.',
+            '🎟️ নতুন কুপন তৈরি করুন': '🎟️ Create a New Coupon',
+            'নির্দিষ্ট টাকা ছাড় (৳)': 'Fixed Amount Discount (৳)',
+            'শতকরা ছাড় (%)': 'Percentage Discount (%)',
+            'মেয়াদ শেষের তারিখ (ঐচ্ছিক)': 'Expiry Date (Optional)',
+            'কুপন সংরক্ষণ করুন': 'Save Coupon',
+            'নতুন Firestore rules Publish না করা পর্যন্ত কুপন ক্রেতার কাছে কাজ করবে না।': 'Coupons will not work for customers until the new Firestore rules are published.',
+            'পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক পাঠান': 'Forgot your password? Send a reset link by email',
+            'বার্তা পাঠান, আমরা উত্তর দেব': 'Send a message, we will reply',
+            'Firebase থেকে কিছু তথ্য পড়া যায়নি। Firestore rules Publish করা হয়েছে কি না যাচাই করুন।': 'Some data could not be read from Firebase. Check whether the Firestore rules have been published.',
+            'Firebase লগইন সম্পন্ন হয়নি। Email/Password চালু ও rules Publish করা আছে কি না যাচাই করুন।': 'Firebase login did not complete. Check whether Email/Password is enabled and the rules are published.',
+            'অ্যাকাউন্টটি সাময়িক বন্ধ আছে।': 'This account is temporarily suspended.',
+            'এই অ্যাকাউন্টের প্রোফাইল পাওয়া যায়নি। আবার নিবন্ধন করুন।': 'No profile was found for this account. Please register again.',
+            'কুপন কোডটি পাওয়া যায়নি।': 'Coupon code not found.',
+            'কুপনটি এখন চালু নেই।': 'This coupon is not active right now.',
+            'কুপনটির ব্যবহারের সীমা শেষ হয়ে গেছে।': 'This coupon has reached its usage limit.',
+            'কুপনটির মেয়াদ শেষ হয়ে গেছে।': 'This coupon has expired.',
+            'সঠিক কুপন কোড দিন।': 'Enter a valid coupon code.'
         };
         // বাক্যাংশ: গতিশীল লেখার (যেমন "মালিক: নাম", "স্টক: ১২") ভেতরের অংশ।
         const I18N_PHRASES = [
@@ -3116,7 +3336,266 @@
             ['(অপেক্ষায়)', '(pending)'], ['টি মিলে যাওয়া পণ্য পাওয়া গেছে:', ' matching products found:'],
             ['টি দোকান', ' shops'], ['মাধ্যম:', 'Method:'], ['মালিক:', 'Owner:'], ['এলাকা:', 'Area:'],
             ['অ্যাপ খুলুন অথবা', 'Open the app or'], ['পিন দিয়ে পেমেন্ট নিশ্চিত করুন।', 'PIN to confirm the payment.'],
-            ['সফল হলে SMS/অ্যাপ থেকে', 'If successful, from the SMS/app']
+            ['সফল হলে SMS/অ্যাপ থেকে', 'If successful, from the SMS/app'],
+            /* EN-mode fragments: payment steps, import report, markets directory (2026-12-26) */
+            ['বিকাশ', 'bKash'],
+            ['নগদ', 'Nagad'],
+            ['আপনার ', 'Your '],
+            [' নম্বর কপি হয়েছে: ', ' number copied: '],
+            ['নম্বরটি হাতে লিখে নিন: ', 'Please write down the number: '],
+            ['লিংকটি হাতে কপি করুন: ', 'Copy the link manually: '],
+            [' TrxID (৬–২০ অক্ষর/সংখ্যা) *', ' TrxID (6–20 letters/numbers) *'],
+            
+            ['কুপন সংরক্ষণ হয়েছে: ', 'Coupon saved: '],
+            ['অজানা categoryId: ', 'Unknown categoryId: '],
+            
+            ['ছাড়: ', 'Discount: '],
+            ['পণ্যটি এখন পাওয়া যাচ্ছে না: ', 'This product is no longer available: '],
+            ['পর্যাপ্ত স্টক নেই: ', 'Not enough stock: '],
+            ['যোগাযোগ: ', 'Contact: '],
+            ['পেমেন্ট: ', 'Payment: '],
+            ['লগইন আইডি: ', 'Login ID: '],
+            ['টি রিভিউ)', ' reviews)'],
+            ['টি নমুনা পণ্য যোগ হয়েছে', ' sample products added'],
+            ['image অনেক বড় (সর্বোচ্চ ', 'image is too large (max '],
+            [' অক্ষর)', ' characters)'],
+            ['টি পণ্য import করা যাবে; ফাইলে আছে ', ' products can be imported; the file has '],
+            [' — মোট ', ' — total '],
+            ['টি item', ' items'],
+            ['যাচাই শেষ: ', 'Verification complete: '],
+            ['✅ import হবে: ', '✅ will be imported: '],
+            ['টি (চালু/active ', ' (live/active '],
+            ['টি · খসড়া/draft ', ' · draft '],
+            ['টি)', ')'],
+            ['✅ Import শেষ: ', '✅ Import complete: '],
+            ['টি নতুন পণ্য যোগ হয়েছে (active ', ' new products added (active '],
+            ['টি লাইভ · draft ', ' live · draft '],
+            
+            
+            ['টি শুধু admin প্যানেলে খসড়া)।', ' as drafts in the admin panel only).'],
+            ['🖼️ ছবি update হবে: ', '🖼️ Image updates: '],
+            ['টি (আগে থাকা পণ্যের শুধু ছবি বদলাবে, অন্য তথ্য নয়)', ' (only the images of existing products will change, no other information)'],
+            ['⏭️ duplicate বাদ: ', '⏭️ Duplicates skipped: '],
+            ['টি (একই নাম + ক্যাটাগরি আগে আছে বা ফাইলে দুবার)', ' (same name + category already exists, or appears twice in the file)'],
+            ['❌ ভুল বাদ: ', '❌ Errors skipped: '],
+            ['এখনো কিছু লেখা হয়নি। নিচের বোতাম চাপলেই কেবল active ', 'Nothing has been written yet. Only when the button below is pressed will the active '],
+            ['টি লাইভ হবে, draft ', ' go live, draft '],
+            ['টি admin প্যানেলে খসড়া থাকবে, আর ', ' stay as drafts in the admin panel, and '],
+            ['টি আগের পণ্যের ছবি update হবে।', ' of the previous products\' images will be updated.'],
+            ['নতুন পণ্য: Batch ', 'New products: Batch '],
+            ['টি পণ্য লেখা হয়েছে', ' products written'],
+            ['ছবি update: Batch ', 'Image updates: Batch '],
+            ['টি পণ্যের ছবি update হয়েছে', ' products\' images updated'],
+            ['টি ছবি update হয়েছে', ' image updates completed'],
+            ['টি পণ্য import ও ', ' products imported and '],
+            ['টি নতুন পণ্য লেখা ও ', ' new products written and '],
+            [' আবার চেষ্টা করুন', ' — please try again'],
+            ['টি পণ্য import', ' products to import'],
+            ['টি ছবি update', ' image updates to apply'],
+            [' করুন', ''],
+            ['সার্চ ইনডেক্স বসানো হচ্ছে… ', 'Applying search index… '],
+            ['✅ সম্পন্ন: ', '✅ Done: '],
+            ['টি পণ্যে বাংলা/English সার্চ ইনডেক্স বসেছে।', ' products now have Bangla/English search index.'],
+            ['ব্যবহৃত ', 'Used '],
+            
+            ['এখনো জমা হয়নি (ফ্রি নিবন্ধন)', 'Not submitted yet (free registration)'],
+            ['জমা হয়নি', 'Not submitted'],
+            ['জুরাইন বাজার', 'Jurain Bazar'],
+            ['পোস্তগোলা বাজার', 'Postogola Bazar'],
+            ['পাগলা বাজার', 'Pagla Bazar'],
+            ['ফতুল্লা বাজার', 'Fatulla Bazar'],
+            ['টানবাজার', 'Tanbazar'],
+            ['ডেমরা বাজার', 'Demra Bazar'],
+            ['শনির আখড়া বাজার', 'Shanir Akhra Bazar'],
+            ['যাত্রাবাড়ী বাজার', 'Jatrabari Bazar'],
+            ['গুলিস্তান মার্কেট', 'Gulistan Market'],
+            ['ইসলামপুর মার্কেট', 'Islampur Market'],
+            ['সদরঘাট মার্কেট', 'Sadarghat Market'],
+            ['মিটফোর্ড মার্কেট', 'Mitford Market'],
+            ['চকবাজার', 'Chawkbazar'],
+            ['লালবাগ বাজার', 'Lalbagh Bazar'],
+            ['ঢাকা নিউ মার্কেট', 'Dhaka New Market'],
+            ['বসুন্ধরা সিটি', 'Bashundhara City'],
+            ['যমুনা ফিউচার পার্ক', 'Jamuna Future Park'],
+            ['মিরপুর ১০ মার্কেট', 'Mirpur 10 Market'],
+            ['উত্তরা রাজলক্ষ্মী মার্কেট', 'Uttara Rajlaxmi Market'],
+            ['বনানী মার্কেট', 'Banani Market'],
+            ['ধানমন্ডি হকার্স মার্কেট', 'Dhanmondi Hawkers Market'],
+            ['কারওয়ান বাজার', 'Karwan Bazar'],
+            ['শাহবাগ মার্কেট', 'Shahbagh Market'],
+            ['বঙ্গবাজার', 'Bangabazar'],
+            ['গাউছিয়া মার্কেট', 'Gausia Market'],
+            ['চাঁদনী চক', 'Chadni Chawk'],
+            ['নবাবপুর মার্কেট', 'Nawabpur Market'],
+            ['ধোলাইখাল মার্কেট', 'Dholaikhal Market'],
+            ['বায়তুল মোকাররম মার্কেট', 'Baitul Mukarram Market'],
+            ['স্টেডিয়াম মার্কেট', 'Stadium Market'],
+            ['গাজীপুর চৌরাস্তা বাজার', 'Gazipur Chowrasta Bazar'],
+            ['টঙ্গী বাজার', 'Tongi Bazar'],
+            ['সাভার বাজার', 'Savar Bazar'],
+            ['কেরানীগঞ্জ বাজার', 'Keraniganj Bazar'],
+            ['মুন্সীগঞ্জ বাজার', 'Munshiganj Bazar'],
+            ['ফরিদপুর নিউ মার্কেট', 'Faridpur New Market'],
+            ['টাঙ্গাইল বড় বাজার', 'Tangail Boro Bazar'],
+            ['রিয়াজউদ্দিন বাজার', 'Riazuddin Bazar'],
+            ['টেরিবাজার', 'Teribazar'],
+            ['খাতুনগঞ্জ', 'Khatunganj'],
+            ['আগ্রাবাদ মার্কেট', 'Agrabad Market'],
+            ['কক্সবাজার বার্মিজ মার্কেট', 'Cox\'s Bazar Burmese Market'],
+            ['খুলনা নিউ মার্কেট', 'Khulna New Market'],
+            ['ডাকবাংলা বাজার', 'Dakbangla Bazar'],
+            ['যশোর বড় বাজার', 'Jashore Boro Bazar'],
+            ['কুষ্টিয়া বড় বাজার', 'Kushtia Boro Bazar'],
+            ['জিন্দাবাজার', 'Zindabazar'],
+            ['সাহেব বাজার', 'Saheb Bazar'],
+            ['বগুড়া সাতমাথা বাজার', 'Bogura Satmatha Bazar'],
+            ['বরিশাল সদর রোড মার্কেট', 'Barishal Sadar Road Market'],
+            ['জাহাজ কোম্পানি মোড় বাজার', 'Jahaj Company Mor Bazar'],
+            ['গাঙ্গিনার পাড় বাজার', 'Ganginar Par Bazar'],
+            ['কান্দিরপাড় মার্কেট', 'Kandirpar Market'],
+            ['মোহাম্মদপুর টাউন হল মার্কেট', 'Mohammadpur Town Hall Market'],
+            ['বাড্ডা বাজার', 'Badda Bazar'],
+            ['রামপুরা বাজার', 'Rampura Bazar'],
+            ['খিলগাঁও বাজার', 'Khilgaon Bazar'],
+            ['চাষাড়া বাজার', 'Chashara Bazar'],
+            ['চট্টগ্রাম নিউ মার্কেট', 'Chattogram New Market'],
+            ['রাজগঞ্জ বাজার', 'Rajganj Bazar'],
+            ['বাহাদুর বাজার', 'Bahadur Bazar'],
+            ['পাবনা বড় বাজার', 'Pabna Boro Bazar'],
+            ['মাইজদী বাজার', 'Maijdee Bazar'],
+            ['জুরাইন, ঢাকা', 'Jurain, Dhaka'],
+            ['পোস্তগোলা, ঢাকা', 'Postogola, Dhaka'],
+            ['পাগলা, ফতুল্লা, নারায়ণগঞ্জ', 'Pagla, Fatulla, Narayanganj'],
+            ['ফতুল্লা, নারায়ণগঞ্জ', 'Fatulla, Narayanganj'],
+            ['টানবাজার, নারায়ণগঞ্জ সদর', 'Tanbazar, Narayanganj Sadar'],
+            ['ডেমরা, ঢাকা', 'Demra, Dhaka'],
+            ['শনির আখড়া, যাত্রাবাড়ী, ঢাকা', 'Shanir Akhra, Jatrabari, Dhaka'],
+            ['যাত্রাবাড়ী, ঢাকা', 'Jatrabari, Dhaka'],
+            ['গুলিস্তান, ঢাকা', 'Gulistan, Dhaka'],
+            ['ইসলামপুর, পুরান ঢাকা', 'Islampur, Old Dhaka'],
+            ['সদরঘাট, পুরান ঢাকা', 'Sadarghat, Old Dhaka'],
+            ['মিটফোর্ড, পুরান ঢাকা', 'Mitford, Old Dhaka'],
+            ['চকবাজার, পুরান ঢাকা', 'Chawkbazar, Old Dhaka'],
+            ['লালবাগ, ঢাকা', 'Lalbagh, Dhaka'],
+            ['নিউ মার্কেট, ঢাকা', 'New Market, Dhaka'],
+            ['পান্থপথ, ঢাকা', 'Panthapath, Dhaka'],
+            ['কুড়িল, ঢাকা', 'Kuril, Dhaka'],
+            ['মিরপুর ১০, ঢাকা', 'Mirpur 10, Dhaka'],
+            ['উত্তরা, ঢাকা', 'Uttara, Dhaka'],
+            ['বনানী, ঢাকা', 'Banani, Dhaka'],
+            ['ধানমন্ডি, ঢাকা', 'Dhanmondi, Dhaka'],
+            ['কারওয়ান বাজার, ঢাকা', 'Karwan Bazar, Dhaka'],
+            ['শাহবাগ, ঢাকা', 'Shahbagh, Dhaka'],
+            ['বঙ্গবাজার, গুলিস্তান, ঢাকা', 'Bangabazar, Gulistan, Dhaka'],
+            ['নিউ মার্কেট এলাকা, ঢাকা', 'New Market Area, Dhaka'],
+            ['নবাবপুর, পুরান ঢাকা', 'Nawabpur, Old Dhaka'],
+            ['ধোলাইখাল, পুরান ঢাকা', 'Dholaikhal, Old Dhaka'],
+            ['বায়তুল মোকাররম, ঢাকা', 'Baitul Mukarram, Dhaka'],
+            ['গুলিস্তান স্টেডিয়াম, ঢাকা', 'Gulistan Stadium, Dhaka'],
+            ['চৌরাস্তা, গাজীপুর', 'Chowrasta, Gazipur'],
+            ['টঙ্গী, গাজীপুর', 'Tongi, Gazipur'],
+            ['সাভার, ঢাকা', 'Savar, Dhaka'],
+            ['কেরানীগঞ্জ, ঢাকা', 'Keraniganj, Dhaka'],
+            ['মুন্সীগঞ্জ সদর', 'Munshiganj Sadar'],
+            ['ফরিদপুর সদর', 'Faridpur Sadar'],
+            ['টাঙ্গাইল সদর', 'Tangail Sadar'],
+            ['রিয়াজউদ্দিন বাজার, চট্টগ্রাম', 'Riazuddin Bazar, Chattogram'],
+            ['টেরিবাজার, চট্টগ্রাম', 'Teribazar, Chattogram'],
+            ['খাতুনগঞ্জ, চট্টগ্রাম', 'Khatunganj, Chattogram'],
+            ['আগ্রাবাদ, চট্টগ্রাম', 'Agrabad, Chattogram'],
+            ['বার্মিজ মার্কেট, কক্সবাজার', 'Burmese Market, Cox\'s Bazar'],
+            ['নিউ মার্কেট, খুলনা', 'New Market, Khulna'],
+            ['ডাকবাংলা, খুলনা', 'Dakbangla, Khulna'],
+            ['যশোর সদর', 'Jashore Sadar'],
+            ['কুষ্টিয়া সদর', 'Kushtia Sadar'],
+            ['জিন্দাবাজার, সিলেট', 'Zindabazar, Sylhet'],
+            ['সাহেব বাজার, রাজশাহী', 'Saheb Bazar, Rajshahi'],
+            ['সাতমাথা, বগুড়া', 'Satmatha, Bogura'],
+            ['সদর রোড, বরিশাল', 'Sadar Road, Barishal'],
+            ['জাহাজ কোম্পানি মোড়, রংপুর', 'Jahaj Company Mor, Rangpur'],
+            ['গাঙ্গিনার পাড়, ময়মনসিংহ', 'Ganginar Par, Mymensingh'],
+            ['কান্দিরপাড়, কুমিল্লা', 'Kandirpar, Cumilla'],
+            ['মোহাম্মদপুর, ঢাকা', 'Mohammadpur, Dhaka'],
+            ['বাড্ডা, ঢাকা', 'Badda, Dhaka'],
+            ['রামপুরা, ঢাকা', 'Rampura, Dhaka'],
+            ['খিলগাঁও, ঢাকা', 'Khilgaon, Dhaka'],
+            ['চাষাড়া, নারায়ণগঞ্জ', 'Chashara, Narayanganj'],
+            ['নিউ মার্কেট, চট্টগ্রাম', 'New Market, Chattogram'],
+            ['রাজগঞ্জ, কুমিল্লা', 'Rajganj, Cumilla'],
+            ['বাহাদুর বাজার, দিনাজপুর', 'Bahadur Bazar, Dinajpur'],
+            ['পাবনা সদর', 'Pabna Sadar'],
+            ['মাইজদী, নোয়াখালী', 'Maijdee, Noakhali'],
+            ['নিত্যপণ্য, কাঁচাবাজার ও খুচরা দোকান', 'Daily essentials, fresh market & retail shops'],
+            ['পাইকারি ও খুচরা নিত্যপণ্য', 'Wholesale & retail daily essentials'],
+            ['নিত্যপণ্য ও খুচরা বাজার', 'Daily essentials & retail market'],
+            ['কাঁচাবাজার ও নিত্যপণ্য', 'Fresh market & daily essentials'],
+            ['পাইকারি হোসিয়ারি ও কাপড়', 'Wholesale hosiery & fabrics'],
+            ['খুচরা দোকান ও নিত্যপণ্য', 'Retail shops & daily essentials'],
+            ['পাইকারি কাঁচাবাজার ও মাছ', 'Wholesale fresh market & fish'],
+            ['খুচরা কাপড়, জুতা ও নিত্যপণ্য', 'Retail clothing, shoes & daily essentials'],
+            ['পাইকারি কাপড়ের সবচেয়ে বড় বাজার', 'The largest wholesale fabric market'],
+            ['পাইকারি নিত্যপণ্য ও লঞ্চঘাট এলাকা', 'Wholesale daily essentials & launch-ghat area'],
+            ['পাইকারি ঔষধ ও সার্জিক্যাল পণ্য', 'Wholesale medicine & surgical items'],
+            ['পাইকারি প্লাস্টিক, খেলনা ও নিত্যপণ্য', 'Wholesale plastic, toys & daily essentials'],
+            ['কাঁচাবাজার ও খুচরা দোকান', 'Fresh market & retail shops'],
+            ['কাপড়, জুতা, বই ও খুচরা কেনাকাটা', 'Clothing, shoes, books & retail shopping'],
+            ['ব্র্যান্ডের দোকান ও আধুনিক শপিং মল', 'Brand shops & modern shopping mall'],
+            ['বড় শপিং মল ও ব্র্যান্ড আউটলেট', 'Large shopping mall & brand outlets'],
+            ['খুচরা কাপড় ও নিত্যপণ্য', 'Retail clothing & daily essentials'],
+            ['খুচরা কেনাকাটা ও ব্র্যান্ড দোকান', 'Retail shopping & brand shops'],
+            ['ব্র্যান্ড আউটলেট ও রেস্তোরাঁ', 'Brand outlets & restaurants'],
+            ['কাপড় ও খুচরা কেনাকাটা', 'Clothing & retail shopping'],
+            ['পাইকারি কাঁচাবাজার ও মাছ-মাংস', 'Wholesale fresh market, fish & meat'],
+            ['ফুলের বাজার ও বই', 'Flower market & books'],
+            ['সাশ্রয়ী তৈরি পোশাক', 'Affordable ready-made garments'],
+            ['কাপড় ও প্রসাধনী', 'Fabrics & cosmetics'],
+            ['পাইকারি হার্ডওয়্যার ও যন্ত্রপাতি', 'Wholesale hardware & machinery'],
+            ['গাড়ির যন্ত্রাংশ ও পুরনো মেশিন', 'Vehicle parts & used machinery'],
+            ['স্বর্ণ, কাপড় ও খুচরা দোকান', 'Gold, fabrics & retail shops'],
+            ['খেলাধুলার সরঞ্জাম ও কাপড়', 'Sports goods & clothing'],
+            ['নিত্যপণ্য ও পাইকারি বাজার', 'Daily essentials & wholesale market'],
+            ['তাঁতের শাড়ি ও নিত্যপণ্য', 'Handloom sarees & daily essentials'],
+            ['পাইকারি কাপড় ও নিত্যপণ্য', 'Wholesale fabrics & daily essentials'],
+            ['পাইকারি কাপড়ের বাজার', 'Wholesale fabric market'],
+            ['পাইকারি ভোগ্যপণ্য ও মসলা', 'Wholesale consumer goods & spices'],
+            ['খুচরা কেনাকাটা ও অফিস এলাকা', 'Retail shopping & office area'],
+            ['বার্মিজ পণ্য, শুঁটকি ও স্মারক', 'Burmese goods, dried fish & souvenirs'],
+            ['কাঁচাবাজার ও খাবারের দোকান', 'Fresh market & food shops'],
+            ['খুচরা ও পাইকারি নিত্যপণ্য', 'Retail & wholesale daily essentials'],
+            ['খুচরা কেনাকাটা ও নিত্যপণ্য', 'Retail shopping & daily essentials'],
+            ['একবারে সর্বোচ্চ ', 'At most '],
+            ['টি।', '.'],
+            [' TrxID দিন (৬–২০ অক্ষর/সংখ্যা)', ' TrxID (6–20 letters/numbers)'],
+            ['টি customer-দের দেখা যাবে না — শুধু admin প্যানেলে খসড়া হিসেবে থাকবে, পরে সেখান থেকে চালু করা যাবে।', ' will not be visible to customers — they will stay as drafts in the admin panel only, and can be activated from there later.'],
+            ['🖼️ ছবি update শেষ: ', '🖼️ Image updates complete: '],
+            ['টি আগের পণ্যের ছবি update হয়েছে।', " existing products' images have been updated."],
+            ['Import মাঝপথে থেমেছে: ', 'Import stopped midway: '],
+            ['এর মধ্যে ', 'Of these, '],
+            ['টি ছবি update হয়ে গেছে। সমস্যা ঠিক করে একই ফাইল আবার বেছে import করলে লেখা হয়ে যাওয়া পণ্য duplicate হিসেবে বাদ যাবে, বাকিগুলো যোগ হবে, আর ছবি update আবার চললেও একই ছবিই বসবে।', ' image updates were already completed. Fix the problem and import the same file again — products already written will be skipped as duplicates, the rest will be added, and re-running the image updates will apply the same images.'],
+            ['সঠিক বিকাশ', 'Enter a valid bKash'],
+            ['সঠিক নগদ', 'Enter a valid Nagad'],
+            ['item-টি object নয়', 'item is not an object'],
+            ['name নেই বা খুব ছোট (কমপক্ষে ২ অক্ষর)', 'name is missing or too short (at least 2 characters)'],
+            ['name ১৫০ অক্ষরের বেশি', 'name is over 150 characters'],
+            ['অজানা categoryId: ', 'Unknown categoryId: '],
+            ['(খালি)', '(empty)'],
+            ['price সঠিক নয় (১–৯৯৯৯৯৯৯ হতে হবে)', 'price is invalid (must be 1–9999999)'],
+            ['price সঠিক নয়', 'price is invalid'],
+            ['oldPrice সঠিক নয়', 'oldPrice is invalid'],
+            ['oldPrice, price-এর চেয়ে বেশি হতে হবে', 'oldPrice must be greater than price'],
+            ['stock সঠিক নয় (০–৯৯৯৯৯৯ পূর্ণসংখ্যা)', 'stock is invalid (whole number 0–999999)'],
+            ['stock সঠিক নয়', 'stock is invalid'],
+            ['description লেখা (string) হতে হবে', 'description must be text (string)'],
+            ['description ৫০০ অক্ষরের বেশি', 'description is over 500 characters'],
+            ['badge লেখা (string) হতে হবে', 'badge must be text (string)'],
+            ['badge ৩০ অক্ষরের বেশি', 'badge is over 30 characters'],
+            ['emoji লেখা (string) হতে হবে', 'emoji must be text (string)'],
+            ['vendorId শুধু official হতে পারবে', 'vendorId can only be official'],
+            ['vendorStatus শুধু official হতে পারবে', 'vendorStatus can only be official'],
+            ['status শুধু active বা draft হতে পারবে', 'status can only be active or draft'],
+            ['image অনেক বড় (সর্বোচ্চ ', 'image is too large (max '],
+            [' অক্ষর)', ' characters)'],
+            ['image শুধু data:image/jpeg|png|webp;base64,... হতে পারবে (external URL নয়)', 'image can only be data:image/jpeg|png|webp;base64,... (not an external URL)']
         ].sort((a, b) => b[0].length - a[0].length);
         const i18nTextOriginal = new WeakMap();
         const i18nTextShown = new WeakMap();
@@ -3689,7 +4168,7 @@
                     show(result.message, false);
                 } else {
                     appliedCoupon = result;
-                    show(`কুপন প্রয়োগ হয়েছে: ${formatPrice(result.discount)} ছাড়`, true);
+                    show(currentLang === 'en' ? `Coupon applied: ${formatPrice(result.discount)} discount` : `কুপন প্রয়োগ হয়েছে: ${formatPrice(result.discount)} ছাড়`, true);
                 }
             } catch (e) {
                 appliedCoupon = null;
@@ -4518,7 +4997,7 @@
             const url = vendorShopUrl(me.id);
             if (navigator.share) {
                 try {
-                    await navigator.share({ title: me.storeName || 'পকেট বাজার দোকান', text: 'স্ক্যান/ক্লিক করে সরাসরি আমার পকেট বাজার দোকানে ঢুকুন', url });
+                    await navigator.share({ title: me.storeName || (currentLang === 'en' ? 'Pocket Bazar Shop' : 'পকেট বাজার দোকান'), text: currentLang === 'en' ? 'Scan/click to enter my Pocket Bazar shop directly' : 'স্ক্যান/ক্লিক করে সরাসরি আমার পকেট বাজার দোকানে ঢুকুন', url });
                     return;
                 } catch (e) { if (e && e.name === 'AbortError') return; }
             }
@@ -4546,7 +5025,7 @@
             ctx.drawImage(qrCanvas, (poster.width - qrSize) / 2, 156, qrSize, qrSize);
             ctx.fillStyle = '#E5E7EB';
             ctx.font = '22px sans-serif';
-            ctx.fillText('স্ক্যান করলেই সরাসরি এই দোকান', poster.width / 2, 664);
+            ctx.fillText(currentLang === 'en' ? 'Scan to enter this shop directly' : 'স্ক্যান করলেই সরাসরি এই দোকান', poster.width / 2, 664);
             ctx.font = '19px monospace';
             ctx.fillText(vendorShopUrl(me.id), poster.width / 2, 704);
             const a = document.createElement('a');
@@ -4883,7 +5362,7 @@
         async function deleteProductPermanent(id) {
             if (!requireAdmin()) return toast('অনুমতি নেই', 'error');
             const prod = products.find(p => p.id === id);
-            if (!prod || !confirm('পণ্যটি স্থায়ীভাবে মুছে ফেলবেন?')) return;
+            if (!prod || !confirm(currentLang === 'en' ? 'Permanently delete this product?' : 'পণ্যটি স্থায়ীভাবে মুছে ফেলবেন?')) return;
             try {
                 await (await fb()).deleteProduct(id);
                 logAudit('admin', 'product_delete', prod.name);
@@ -5223,7 +5702,7 @@
                 if (susBtn) susBtn.onclick = async () => { try { await (await fb()).updateVendorStatus(v.id, 'suspended', v.storeName); logAudit('admin', 'vendor_suspend', v.storeName); toast('দোকান সাময়িক বন্ধ করা হয়েছে', 'success'); } catch (e) { toast(fbError(e), 'error'); } };
                 div.querySelector('.act-qr').onclick = () => showVendorQrModal(v);
                 div.querySelector('.act-delete').onclick = async () => {
-                    if (!confirm('দোকানদারের Firestore প্রোফাইল মুছে ফেলবেন? Firebase Auth অ্যাকাউন্ট আলাদাভাবে Console থেকে মুছতে হবে।')) return;
+                    if (!confirm(currentLang === 'en' ? "Delete this vendor's Firestore profile? The Firebase Auth account must be deleted separately from the Console." : 'দোকানদারের Firestore প্রোফাইল মুছে ফেলবেন? Firebase Auth অ্যাকাউন্ট আলাদাভাবে Console থেকে মুছতে হবে।')) return;
                     try {
                         await (await fb()).deleteUserProfile(v.id);
                         logAudit('admin', 'vendor_delete', v.storeName);
@@ -5266,7 +5745,7 @@
                     } catch (e) { toast(fbError(e), 'error'); }
                 };
                 div.querySelector('.act-delete').onclick = async () => {
-                    if (!confirm('ক্রেতার Firestore প্রোফাইল ডিলিট করবেন? Firebase Auth অ্যাকাউন্ট আলাদাভাবে Console থেকে মুছতে হবে।')) return;
+                    if (!confirm(currentLang === 'en' ? "Delete this customer's Firestore profile? The Firebase Auth account must be deleted separately from the Console." : 'ক্রেতার Firestore প্রোফাইল ডিলিট করবেন? Firebase Auth অ্যাকাউন্ট আলাদাভাবে Console থেকে মুছতে হবে।')) return;
                     try {
                         await (await fb()).deleteUserProfile(u.id);
                         logAudit('admin', 'customer_delete', u.phone);
@@ -5513,7 +5992,7 @@
             const shown = rows.slice(0, 20).map(r =>
                 '<li>#' + (r.index + 1) + ' ' + esc(r.name || '(নাম নেই)') +
                 (r.reasons ? ' — ' + esc(r.reasons.join('; ')) : ' (' + esc(r.categoryId || '') + ')') + '</li>').join('');
-            const more = rows.length > 20 ? '<li>…আরও ' + (rows.length - 20) + 'টি</li>' : '';
+            const more = rows.length > 20 ? (currentLang === 'en' ? '<li>…and ' + (rows.length - 20) + ' more</li>' : '<li>…আরও ' + (rows.length - 20) + 'টি</li>') : '';
             return '<div><strong class="text-zinc-200">' + esc(title) + '</strong><ul class="list-disc pl-4 text-zinc-400">' + shown + more + '</ul></div>';
         }
 
@@ -5572,7 +6051,11 @@
             const plan = bulkImportState.plan;
             const imageUpdates = (plan && plan.imageUpdates) || [];
             if (!plan || (!plan.valid.length && !imageUpdates.length) || bulkImportState.busy) return;
-            if (!confirm(plan.valid.length + 'টি অফিশিয়াল পণ্য import করবেন? (active ' + plan.validActive + 'টি লাইভ হবে, draft ' + plan.validDraft + 'টি শুধু admin প্যানেলে খসড়া থাকবে)\n' +
+            if (!confirm(currentLang === 'en'
+                ? 'Import ' + plan.valid.length + ' official products? (active ' + plan.validActive + ' will go live, draft ' + plan.validDraft + ' will stay as drafts in the admin panel)\n' +
+                'Images of ' + imageUpdates.length + ' existing products will be updated.\nDuplicates ' +
+                plan.duplicates.length + ' and invalid ' + plan.invalid.length + ' will be skipped.'
+                : plan.valid.length + 'টি অফিশিয়াল পণ্য import করবেন? (active ' + plan.validActive + 'টি লাইভ হবে, draft ' + plan.validDraft + 'টি শুধু admin প্যানেলে খসড়া থাকবে)\n' +
                 'আগে থাকা ' + imageUpdates.length + 'টি পণ্যের শুধু ছবি update হবে।\nDuplicate ' +
                 plan.duplicates.length + 'টি ও ভুল ' + plan.invalid.length + 'টি বাদ যাবে।')) return;
             bulkImportState.busy = true;
@@ -5626,8 +6109,9 @@
                 renderBulkImportReport([
                     '<p class="text-emerald-400 font-bold">✅ Import শেষ: ' + result.created + 'টি নতুন পণ্য যোগ হয়েছে (active ' + (result.createdActive ?? plan.validActive) + 'টি লাইভ · draft ' + (result.createdDraft ?? plan.validDraft) + 'টি শুধু admin প্যানেলে খসড়া)।</p>',
                     '<p class="text-sky-300 font-bold">🖼️ ছবি update শেষ: ' + imageResult.updated + 'টি আগের পণ্যের ছবি update হয়েছে।</p>',
-                    '<p class="text-zinc-300">Duplicate বাদ: ' + (plan.duplicates.length + result.skippedDuplicates) +
-                    'টি · ভুল বাদ: ' + skippedInvalidTotal + 'টি · Batch: ' + (result.batches + imageResult.batches) + 'টি</p>',
+                    currentLang === 'en'
+                        ? '<p class="text-zinc-300">Duplicates skipped: ' + (plan.duplicates.length + result.skippedDuplicates) + ' · Errors skipped: ' + skippedInvalidTotal + ' · Batches: ' + (result.batches + imageResult.batches) + '</p>'
+                        : '<p class="text-zinc-300">Duplicate বাদ: ' + (plan.duplicates.length + result.skippedDuplicates) + 'টি · ভুল বাদ: ' + skippedInvalidTotal + 'টি · Batch: ' + (result.batches + imageResult.batches) + 'টি</p>',
                     '<p class="text-zinc-400">একই ফাইল আবার import করলে নতুন পণ্য দ্বিগুণ হবে না; image থাকা আগের পণ্যের ছবি আবার একই ছবি দিয়ে update হবে।</p>'
                 ]);
                 toast(result.created + 'টি পণ্য import ও ' + imageResult.updated + 'টি ছবি update হয়েছে', 'success');
@@ -5862,7 +6346,7 @@
                         ${c.minSubtotal ? ` • কমপক্ষে ${formatPrice(c.minSubtotal)}` : ''}
                         ${c.maxDiscount ? ` • সর্বোচ্চ ${formatPrice(c.maxDiscount)}` : ''}
                         ${c.expiresAt ? ` • মেয়াদ ${esc(c.expiresAt)}` : ''}
-                        • ব্যবহৃত ${Number(c.usedCount) || 0}${c.usageLimit ? '/' + Number(c.usageLimit) : ''} বার</div>
+                        • ব্যবহৃত ${Number(c.usedCount) || 0}${c.usageLimit ? '/' + Number(c.usageLimit) : ''}${currentLang === 'en' ? ' times' : ' বার'}</div>
                     <div class="flex gap-2 pt-1">
                         <button class="toggle-btn px-3 py-1.5 rounded-lg bg-zinc-800 border border-zinc-700 text-white font-bold text-[11px]">${c.active ? 'বন্ধ করুন' : 'চালু করুন'}</button>
                         <button class="del-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>
@@ -5875,7 +6359,7 @@
                     } catch (e) { toast(fbError(e), 'error'); }
                 };
                 div.querySelector('.del-btn').onclick = async () => {
-                    if (!requireAdmin() || !confirm('কুপনটি ডিলিট করবেন?')) return;
+                    if (!requireAdmin() || !confirm(currentLang === 'en' ? 'Delete this coupon?' : 'কুপনটি ডিলিট করবেন?')) return;
                     try {
                         await (await fb()).deleteCoupon(c.code || c.id);
                         toast('কুপন ডিলিট হয়েছে', 'success');
@@ -5972,7 +6456,7 @@
         }
         async function sharePocketBazarApp() {
             const url = location.origin + location.pathname;
-            const text = '🛍️ পকেট বাজার — বাজার তো এখন পকেটেই! মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান খুলুন, অথবা ঘরে বসে বাজার করুন।';
+            const text = currentLang === 'en' ? '🛍️ Pocket Bazar — the bazaar is now in your pocket! Open your own online shop for just ৳2,000, or shop from home.' : '🛍️ পকেট বাজার — বাজার তো এখন পকেটেই! মাত্র ৳২,০০০-এ নিজের অনলাইন দোকান খুলুন, অথবা ঘরে বসে বাজার করুন।';
             if (navigator.share) {
                 try {
                     await navigator.share({ title: 'পকেট বাজার — Pocket Bazar', text, url });
@@ -5987,7 +6471,7 @@
             const url = currentQrUrl || vendorShopPath(currentQrVendor.id);
             if (navigator.share) {
                 try {
-                    await navigator.share({ title: currentQrVendor.storeName || 'পকেট বাজার দোকান', text: 'স্ক্যান/ক্লিক করে সরাসরি আমার পকেট বাজার দোকানে ঢুকুন', url });
+                    await navigator.share({ title: currentQrVendor.storeName || (currentLang === 'en' ? 'Pocket Bazar Shop' : 'পকেট বাজার দোকান'), text: currentLang === 'en' ? 'Scan/click to enter my Pocket Bazar shop directly' : 'স্ক্যান/ক্লিক করে সরাসরি আমার পকেট বাজার দোকানে ঢুকুন', url });
                     return;
                 } catch (e) { if (e && e.name === 'AbortError') return; }
             }
@@ -6008,10 +6492,10 @@
             ctx.font = '28px sans-serif'; ctx.fillStyle = '#F59E0B';
             ctx.fillText('Pocket Bazar', poster.width / 2, 128);
             ctx.fillStyle = '#0B0B0F'; ctx.font = 'bold 44px sans-serif';
-            const storeName = String(currentQrVendor.storeName || 'আমার দোকান');
+            const storeName = String(currentQrVendor.storeName || (currentLang === 'en' ? 'My Shop' : 'আমার দোকান'));
             ctx.fillText(storeName.length > 28 ? storeName.slice(0, 28) + '…' : storeName, poster.width / 2, 255);
             ctx.font = '30px sans-serif'; ctx.fillStyle = '#DC2626';
-            ctx.fillText('স্ক্যান করে সরাসরি দোকানে ঢুকুন', poster.width / 2, 310);
+            ctx.fillText(currentLang === 'en' ? 'Scan to enter the shop directly' : 'স্ক্যান করে সরাসরি দোকানে ঢুকুন', poster.width / 2, 310);
             const qrSize = 680;
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(qrCanvas, (poster.width - qrSize) / 2, 350, qrSize, qrSize);
@@ -6082,7 +6566,7 @@
             $('customerCareModal').classList.remove('hidden');
             const chatBox = $('chatMessages');
             if (!chatBox.children.length) {
-                appendChatMessage('support', 'স্বাগতম! পকেট বাজার কাস্টমার কেয়ারে আপনার প্রশ্ন লিখুন। উত্তর পেতে মোবাইল নম্বর বা ইমেইল দিয়ে রাখুন।');
+                appendChatMessage('support', currentLang === 'en' ? 'Welcome! Write your question to Pocket Bazar Customer Care. Leave your mobile number or email to get a reply.' : 'স্বাগতম! পকেট বাজার কাস্টমার কেয়ারে আপনার প্রশ্ন লিখুন। উত্তর পেতে মোবাইল নম্বর বা ইমেইল দিয়ে রাখুন।');
                 loadMyChatHistory();
             }
         }
@@ -6106,7 +6590,7 @@
             const contact = cap($('chatContact')?.value, 80);
             try {
                 await (await fb()).sendSupportMessage({ message: text, name, contact });
-                appendChatMessage('support', '✅ আপনার বার্তাটি আমাদের কাছে পৌঁছেছে। আমরা দ্রুত উত্তর দেব। লগইন করা থাকলে উত্তর এই চ্যাটেই দেখতে পাবেন।');
+                appendChatMessage('support', currentLang === 'en' ? '✅ Your message has reached us. We will reply soon. If you are logged in, you will see the reply in this chat.' : '✅ আপনার বার্তাটি আমাদের কাছে পৌঁছেছে। আমরা দ্রুত উত্তর দেব। লগইন করা থাকলে উত্তর এই চ্যাটেই দেখতে পাবেন।');
             } catch (e) {
                 // Honest fallback (e.g. new rules not published yet): never
                 // claim the message was received when it was not saved.
@@ -6117,7 +6601,7 @@
                 wrap.className = 'flex justify-start mb-2';
                 const bubble = document.createElement('div');
                 bubble.className = 'max-w-[85%] p-3 rounded-2xl bg-amber-900/60 border border-amber-600 text-amber-100 rounded-bl-none';
-                bubble.innerHTML = 'দুঃখিত, বার্তাটি এখন সরাসরি সংরক্ষণ করা যায়নি। অনুগ্রহ করে ইমেইলে পাঠান: '
+                bubble.innerHTML = (currentLang === 'en' ? 'Sorry, the message could not be saved directly right now. Please send it by email: ' : 'দুঃখিত, বার্তাটি এখন সরাসরি সংরক্ষণ করা যায়নি। অনুগ্রহ করে ইমেইলে পাঠান: ')
                     + `<a class="underline font-bold" href="${mail}">ronysinaw@gmail.com</a>`;
                 wrap.appendChild(bubble);
                 chatBox.appendChild(wrap);

@@ -2,7 +2,9 @@
 // Firebase Auth/Firestore/API অনুরোধ কখনো cache করা হয় না।
 // v43: শেল HTML network-first করা হলো, যাতে কোনো ডিভাইস পুরনো cache করা
 // কপিতে আটকে না থাকে (পুরনো কপির পেমেন্ট ধাপের তথ্য ভুল হতে পারে)।
-const CACHE_NAME = 'pocket-bazar-shell-v43';
+// v44: English মোডের বাকি অনূদিত লেখাগুলো (সার্চ placeholder, কার্ট বোতাম,
+// কাস্টমার কেয়ার চ্যাটসহ পুরো অ্যাপ) দ্বিভাষিক করা হলো।
+const CACHE_NAME = 'pocket-bazar-shell-v44';
 // শুধু সার্ভারে সত্যিই আছে এমন ফাইল। একটি ফাইলও 404 হলে আগের cache.addAll
 // পুরো service worker install ব্যর্থ করে দিত, ফলে Chrome ইনস্টল prompt দিত না।
 const SHELL_FILES = [
