@@ -1074,6 +1074,8 @@
         .pb-scan-video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
         .pb-home-tool-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 6px;border-radius:12px;background:rgba(122,12,34,.16);border:1px solid rgba(212,175,55,.55);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
         .pb-home-tool-btn:hover{background:rgba(122,12,34,.28)}
+        /* ফর্ম ঘরের নিচে ছোট পরিচিতি লেবেল (Chief-এর নির্দেশে, 2026-12-26) */
+        .pb-field-label{display:block;font-size:11px;line-height:1.35;margin-top:3px;font-weight:600}
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
@@ -1234,6 +1236,7 @@
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-zinc-400 text-sm"></i>
                     <input type="text" id="searchInput" oninput="filterProducts()" placeholder="পণ্য, জেনেরিক নাম বা দোকান খুঁজুন (বাংলা / English)..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-darkRed transition">
+                    <div class="pb-field-label text-zinc-500">পণ্য খুঁজুন</div>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" class="pb-home-tool-btn" onclick="openQrScanner()"><i class="fa-solid fa-qrcode"></i> দোকানের QR স্ক্যান</button>
@@ -1288,13 +1291,18 @@
             <div id="checkoutFormSection" class="glass-panel p-4 rounded-2xl space-y-3 hidden">
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">ডেলিভারি ঠিকানা ও জোন</h3>
                 <input type="text" id="custName" maxlength="60" placeholder="আপনার পূর্ণ নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">আপনার পূর্ণ নাম</div>
                 <input type="tel" id="custPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">মোবাইল নম্বর</div>
                 <select id="deliveryZone" onchange="renderCartItems()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-darkRed focus:outline-none">
                     <option value="80">ঢাকা সিটির ভেতরে (ডেলিভারি চার্জ ৳৮০)</option>
                     <option value="160">ঢাকার বাইরে সারাদেশ (ডেলিভারি চার্জ ৳১৬০)</option>
                 </select>
+                <div class="pb-field-label text-zinc-500">ডেলিভারি এলাকা</div>
                 <input type="text" id="custAddress" maxlength="120" placeholder="বাসা/রোড নং এবং এলাকার নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">ডেলিভারির ঠিকানা</div>
                 <input type="text" id="custCity" maxlength="40" placeholder="জেলা / শহরের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">জেলা / শহর</div>
 
                 <div id="rxAckWrap" class="hidden p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-xs text-emerald-200">
                     <label class="flex items-start gap-2 cursor-pointer">
@@ -1316,8 +1324,10 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <input type="text" id="couponInput" maxlength="32" placeholder="কুপন কোড থাকলে লিখুন (ঐচ্ছিক)" class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none uppercase">
-                    <button type="button" onclick="applyCoupon()" class="shrink-0 px-4 py-2.5 rounded-xl bg-zinc-800 border border-pulseGold text-white font-bold text-xs">কুপন প্রয়োগ</button>
+                    <div class="flex-1 min-w-0"><input type="text" id="couponInput" maxlength="32" placeholder="কুপন কোড থাকলে লিখুন (ঐচ্ছিক)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none uppercase">
+                    <div class="pb-field-label text-zinc-500">কুপন কোড</div>
+                    </div>
+                    <button type="button" onclick="applyCoupon()" class="self-start shrink-0 px-4 py-2.5 rounded-xl bg-zinc-800 border border-pulseGold text-white font-bold text-xs">কুপন প্রয়োগ</button>
                 </div>
                 <p id="couponMsg" class="hidden text-[11px] font-semibold"></p>
                 <div id="cartSummaryBox" class="bg-zinc-900/80 p-3.5 rounded-xl border border-zinc-800 space-y-1.5 text-xs"></div>
@@ -1404,15 +1414,23 @@
 
                 <div class="space-y-3 pt-1">
                     <input type="text" id="vStoreName" maxlength="50" placeholder="প্রতিষ্ঠান / দোকান / ফার্মেসির নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">দোকানের নাম</div>
                     <input type="text" id="vOwnerName" maxlength="50" placeholder="মালিকের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">মালিকের নাম</div>
                     <input type="email" id="vEmail" maxlength="80" placeholder="দোকানদারের ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">ইমেইল ঠিকানা</div>
                     <input type="tel" id="vPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">মোবাইল নম্বর</div>
                     <input type="password" id="vPass" maxlength="64" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">পাসওয়ার্ড</div>
                     <div id="vTrxWrap" class="hidden">
                         <input type="text" id="vTrxId" maxlength="20" placeholder="পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none font-mono">
+                        <div class="pb-field-label text-zinc-500">ট্রানজেকশন নম্বর (TrxID)</div>
                     </div>
                     <input type="text" id="vDrugLicense" maxlength="40" placeholder="ড্রাগ লাইসেন্স নং (ফার্মাসিউটিক্যালস বিক্রির জন্য ঐচ্ছিক)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">ড্রাগ লাইসেন্স নম্বর (ঐচ্ছিক)</div>
                     <input type="text" id="vAddress" maxlength="120" placeholder="দোকানের পূর্ণ ঠিকানা *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">দোকানের ঠিকানা</div>
 
                     <button onclick="registerVendor()" class="w-full py-3.5 rounded-xl glossy-button text-white font-bold text-sm tracking-wide">
                         আবেদন জমা দিন
@@ -1507,6 +1525,7 @@
                         <ol id="dashPaySteps" class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed"></ol>
                     </div>
                     <input type="text" id="dashTrxId" maxlength="20" placeholder="TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-600 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none font-mono">
+                    <div class="pb-field-label text-zinc-500">ট্রানজেকশন নম্বর (TrxID)</div>
                     <button onclick="submitDashPayment()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">TrxID জমা দিন</button>
                 </div>
                 <div id="dashPaySubmitted" class="hidden rounded-xl border border-emerald-700/70 bg-emerald-950/40 p-3.5 text-xs leading-relaxed text-emerald-200">
@@ -1521,11 +1540,16 @@
                 <p class="text-[11px] text-zinc-400">দোকানের ছবি, ঠিকানা ও লোকেশন দিলে QR স্ক্যান করা ক্রেতারা সেগুলো দেখতে পাবেন।</p>
                 <div class="flex items-center gap-3">
                     <img id="spPhotoPreview" alt="দোকানের ছবি" class="hidden w-16 h-16 rounded-xl object-cover border border-zinc-700 shrink-0">
-                    <input type="file" id="spPhotoFile" accept="image/*" onchange="onShopPhotoChange(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                    <div class="flex-1 min-w-0"><input type="file" id="spPhotoFile" accept="image/*" onchange="onShopPhotoChange(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                    <div class="pb-field-label text-zinc-500">দোকানের ছবি</div>
+                    </div>
                 </div>
                 <input type="text" id="spAddress" maxlength="200" placeholder="দোকানের ঠিকানা (ক্রেতারা দেখতে পাবেন)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">দোকানের ঠিকানা</div>
                 <input type="text" id="spArea" maxlength="80" placeholder="এলাকা (যেমন: যাত্রাবাড়ী, ঢাকা)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">এলাকা</div>
                 <input type="url" id="spMapUrl" maxlength="500" placeholder="Google Maps লিংক (https://maps.app.goo.gl/...)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">Google Maps লিংক</div>
                 <button onclick="saveShopProfile()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">প্রোফাইল সংরক্ষণ করুন</button>
             </div>
 
@@ -1542,34 +1566,53 @@
                 <p class="text-[11px] leading-relaxed text-zinc-300">নিজের ক্যাটাগরি যোগ করুন। পণ্য যোগের সময় নিজের ক্যাটাগরি বেছে দিলে পণ্যটি আপনার দোকানের সেই ক্যাটাগরিতেও থাকবে, আবার অ্যাপের মূল ক্যাটাগরিতেও যুক্ত হবে।</p>
                 <div id="shopCatsList" class="flex flex-wrap gap-1.5"></div>
                 <div class="flex gap-2">
-                    <input type="text" id="newShopCatName" maxlength="40" placeholder="নতুন ক্যাটাগরির নাম" class="flex-1 min-w-0 bg-zinc-900 border border-zinc-600 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none">
-                    <button onclick="addShopCategory()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ যোগ করুন</button>
+                    <div class="flex-1 min-w-0"><input type="text" id="newShopCatName" maxlength="40" placeholder="নতুন ক্যাটাগরির নাম" class="w-full bg-zinc-900 border border-zinc-600 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">নতুন ক্যাটাগরির নাম</div>
+                    </div>
+                    <button onclick="addShopCategory()" class="self-start shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ যোগ করুন</button>
                 </div>
             </div>
 
             <div id="vendorProductPanel" class="glass-panel p-4 rounded-2xl space-y-3">
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-circle-plus text-accentRed"></i> ক্যাটাগরি অনুযায়ী নতুন পণ্য যুক্ত করুন</h3>
                 <input type="text" id="vpName" maxlength="80" placeholder="পণ্যের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">পণ্যের নাম</div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" id="vpPrice" min="1" max="9999999" placeholder="মূল্য (৳) *" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                    <input type="number" id="vpOldPrice" min="1" max="9999999" placeholder="পূর্বের মূল্য" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                    <input type="number" id="vpStock" min="0" max="999999" value="20" placeholder="স্টক" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div><input type="number" id="vpPrice" min="1" max="9999999" placeholder="মূল্য (৳) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">মূল্য (৳)</div>
+                    </div>
+                    <div><input type="number" id="vpOldPrice" min="1" max="9999999" placeholder="পূর্বের মূল্য" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">পূর্বের মূল্য</div>
+                    </div>
+                    <div><input type="number" id="vpStock" min="0" max="999999" value="20" placeholder="স্টক" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">স্টক</div>
+                    </div>
                 </div>
                 <select id="vpCategory" onchange="togglePharmaFields('vp')" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none"></select>
+                <div class="pb-field-label text-zinc-500">মূল ক্যাটাগরি</div>
                 <select id="vpShopCategory" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none">
                     <option value="">নিজের ক্যাটাগরি (ঐচ্ছিক) — নেই</option>
                 </select>
+                <div class="pb-field-label text-zinc-500">নিজের দোকানের ক্যাটাগরি</div>
 
                 <!-- Pharma Extra Fields (Vendor) -->
                 <div id="vpPharmaBox" class="hidden p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/40 space-y-2">
                     <div class="text-[11px] font-bold text-emerald-400">💊 ফার্মাসিউটিক্যালস তথ্য</div>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="vpGeneric" maxlength="60" placeholder="জেনেরিক নাম (যেমন: Paracetamol)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
-                        <input type="text" id="vpStrength" maxlength="30" placeholder="মাত্রা (যেমন: 500mg)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        <div><input type="text" id="vpGeneric" maxlength="60" placeholder="জেনেরিক নাম (যেমন: Paracetamol)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        <div class="pb-field-label text-zinc-500">জেনেরিক নাম</div>
+                        </div>
+                        <div><input type="text" id="vpStrength" maxlength="30" placeholder="মাত্রা (যেমন: 500mg)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        <div class="pb-field-label text-zinc-500">মাত্রা</div>
+                        </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="vpManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
-                        <input type="month" id="vpExpiry" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                        <div><input type="text" id="vpManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                        <div class="pb-field-label text-zinc-500">প্রস্তুতকারক কোম্পানি</div>
+                        </div>
+                        <div><input type="month" id="vpExpiry" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                        <div class="pb-field-label text-zinc-500">মেয়াদ শেষের মাস</div>
+                        </div>
                     </div>
                     <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
                         <input type="checkbox" id="vpRx" class="accent-emerald-500"> প্রেসক্রিপশন আবশ্যক (Rx)
@@ -1581,6 +1624,7 @@
                     <img id="vpPhotoPreview" alt="পণ্যের ছবি" class="hidden pb-photo-preview">
                     <div class="flex-1 min-w-0 space-y-1.5">
                         <input type="file" id="vpPhotoFile" accept="image/*" onchange="onProductPhotoChange(event, 'vp')" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                        <div class="pb-field-label text-zinc-500">পণ্যের ছবি</div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)</span>
                             <button type="button" id="vpPhotoClear" onclick="clearProductPhoto('vp')" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-red-400">ছবি বাদ দিন</button>
@@ -1588,7 +1632,9 @@
                     </div>
                 </div>
                 <input type="text" id="vpEmoji" maxlength="4" placeholder="ইমোজি (যেমন: 💊, 👗, 📱)" value="📦" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">ইমোজি</div>
                 <textarea id="vpDesc" maxlength="500" placeholder="পণ্যের বিস্তারিত বিবরণ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none h-20"></textarea>
+                <div class="pb-field-label text-zinc-500">পণ্যের বিবরণ</div>
 
                 <button onclick="vendorAddProduct()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">পণ্য পাবলিশ করুন</button>
             </div>
@@ -1641,23 +1687,39 @@
                 <div class="glass-panel p-4 rounded-2xl space-y-3 border border-zinc-700">
                     <h3 class="text-xs font-bold text-accentRed uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-plus-circle"></i> অ্যাডমিন থেকে যেকোনো ক্যাটাগরিতে পণ্য যুক্ত করুন</h3>
                     <input type="text" id="apName" maxlength="80" placeholder="পণ্যের নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">পণ্যের নাম</div>
                     <div class="grid grid-cols-3 gap-2">
-                        <input type="number" id="apPrice" min="1" max="9999999" placeholder="মূল্য (৳) *" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="number" id="apOldPrice" min="1" max="9999999" placeholder="পূর্বের মূল্য" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="number" id="apStock" min="0" max="999999" value="50" placeholder="স্টক" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div><input type="number" id="apPrice" min="1" max="9999999" placeholder="মূল্য (৳) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">মূল্য (৳)</div>
+                        </div>
+                        <div><input type="number" id="apOldPrice" min="1" max="9999999" placeholder="পূর্বের মূল্য" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">পূর্বের মূল্য</div>
+                        </div>
+                        <div><input type="number" id="apStock" min="0" max="999999" value="50" placeholder="স্টক" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">স্টক</div>
+                        </div>
                     </div>
                     <select id="apCategory" onchange="togglePharmaFields('ap')" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none"></select>
+                    <div class="pb-field-label text-zinc-500">মূল ক্যাটাগরি</div>
 
                     <!-- Pharma Extra Fields (Admin) -->
                     <div id="apPharmaBox" class="hidden p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/40 space-y-2">
                         <div class="text-[11px] font-bold text-emerald-400">💊 ফার্মাসিউটিক্যালস তথ্য</div>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="apGeneric" maxlength="60" placeholder="জেনেরিক নাম" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
-                            <input type="text" id="apStrength" maxlength="30" placeholder="মাত্রা (যেমন: 500mg)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                            <div><input type="text" id="apGeneric" maxlength="60" placeholder="জেনেরিক নাম" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                            <div class="pb-field-label text-zinc-500">জেনেরিক নাম</div>
+                            </div>
+                            <div><input type="text" id="apStrength" maxlength="30" placeholder="মাত্রা (যেমন: 500mg)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                            <div class="pb-field-label text-zinc-500">মাত্রা</div>
+                            </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="apManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
-                            <input type="month" id="apExpiry" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <div><input type="text" id="apManufacturer" maxlength="50" placeholder="প্রস্তুতকারক কোম্পানি" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500">
+                            <div class="pb-field-label text-zinc-500">প্রস্তুতকারক কোম্পানি</div>
+                            </div>
+                            <div><input type="month" id="apExpiry" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <div class="pb-field-label text-zinc-500">মেয়াদ শেষের মাস</div>
+                            </div>
                         </div>
                         <label class="flex items-center gap-2 text-[11px] text-emerald-200 cursor-pointer">
                             <input type="checkbox" id="apRx" class="accent-emerald-500"> প্রেসক্রিপশন আবশ্যক (Rx)
@@ -1669,6 +1731,7 @@
                         <img id="apPhotoPreview" alt="পণ্যের ছবি" class="hidden pb-photo-preview">
                         <div class="flex-1 min-w-0 space-y-1.5">
                             <input type="file" id="apPhotoFile" accept="image/*" onchange="onProductPhotoChange(event, 'ap')" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                            <div class="pb-field-label text-zinc-500">পণ্যের ছবি</div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[11px] text-zinc-400">পণ্যের আসল ছবি দিন (ঐচ্ছিক, ক্রেতার বিশ্বাস বাড়ে)</span>
                                 <button type="button" id="apPhotoClear" onclick="clearProductPhoto('ap')" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-red-400">ছবি বাদ দিন</button>
@@ -1676,7 +1739,9 @@
                         </div>
                     </div>
                     <input type="text" id="apEmoji" maxlength="4" placeholder="ইমোজি (যেমন: 💊, ⌚, 💻)" value="🎁" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">ইমোজি</div>
                     <textarea id="apDesc" maxlength="500" placeholder="পণ্যের বিস্তারিত বিবরণ..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none h-16"></textarea>
+                    <div class="pb-field-label text-zinc-500">পণ্যের বিবরণ</div>
                     <button onclick="adminAddProduct()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">অ্যাডমিন পণ্য পাবলিশ করুন</button>
                     <button onclick="seedOfficialProducts()" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-pulseGold text-white text-xs font-bold">নমুনা পণ্য যোগ করুন (তালিকা খালি থাকলে)</button>
                 </div>
@@ -1687,6 +1752,7 @@
                     <h3 class="text-xs font-bold text-pulseGold uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-file-import"></i> JSON ফাইল থেকে একসাথে অনেক পণ্য (Bulk Import)</h3>
                     <p class="text-[11px] text-zinc-400 leading-relaxed">অফিশিয়াল পণ্যের JSON array ফাইল বাছুন (categoryId, name, price, oldPrice, stock, emoji, description, badge, ঐচ্ছিক image)। ফাইল বাছলেই আগে যাচাই (validation) ও duplicate পরীক্ষা হয়ে রিপোর্ট দেখাবে — রিপোর্ট দেখে নিশ্চিত করলেই কেবল Firestore-এ লেখা হবে। একই নাম + একই ক্যাটাগরির পণ্য আগে থাকলে সেটি বাদ যাবে; তবে item-এ image থাকলে ওই পণ্যের শুধু ছবি update হবে।</p>
                     <input type="file" id="bulkImportFile" accept=".json,application/json" onchange="onBulkImportFileChange(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+                    <div class="pb-field-label text-zinc-500">JSON পণ্য ফাইল</div>
                     <div id="bulkImportProgressWrap" class="hidden space-y-1.5">
                         <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden"><div id="bulkImportProgressBar" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
                         <p id="bulkImportProgressText" class="text-[11px] text-zinc-300"></p>
@@ -1721,15 +1787,27 @@
                 <div class="glass-panel p-4 rounded-2xl space-y-3 border border-pulseGold">
                     <h3 class="text-xs font-bold text-pulseGold uppercase tracking-wider">🎟️ নতুন কুপন তৈরি করুন</h3>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="cpCode" maxlength="32" placeholder="কোড (যেমন: EID100)" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none uppercase">
-                        <select id="cpType" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <div><input type="text" id="cpCode" maxlength="32" placeholder="কোড (যেমন: EID100)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none uppercase">
+                        <div class="pb-field-label text-zinc-500">কুপন কোড</div>
+                        </div>
+                        <div><select id="cpType" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none">
                             <option value="fixed">নির্দিষ্ট টাকা ছাড় (৳)</option>
                             <option value="percent">শতকরা ছাড় (%)</option>
                         </select>
-                        <input type="number" id="cpValue" min="1" placeholder="ছাড়ের পরিমাণ *" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="number" id="cpMin" min="0" placeholder="কমপক্ষে কেনাকাটা (৳)" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="number" id="cpMaxDiscount" min="0" placeholder="সর্বোচ্চ ছাড় (৳, % হলে)" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <input type="number" id="cpUsageLimit" min="0" placeholder="ব্যবহারের সীমা (০ = সীমাহীন)" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">ছাড়ের ধরন</div>
+                        </div>
+                        <div><input type="number" id="cpValue" min="1" placeholder="ছাড়ের পরিমাণ *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">ছাড়ের পরিমাণ</div>
+                        </div>
+                        <div><input type="number" id="cpMin" min="0" placeholder="কমপক্ষে কেনাকাটা (৳)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">কমপক্ষে কেনাকাটা (৳)</div>
+                        </div>
+                        <div><input type="number" id="cpMaxDiscount" min="0" placeholder="সর্বোচ্চ ছাড় (৳, % হলে)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">সর্বোচ্চ ছাড় (৳)</div>
+                        </div>
+                        <div><input type="number" id="cpUsageLimit" min="0" placeholder="ব্যবহারের সীমা (০ = সীমাহীন)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">ব্যবহারের সীমা</div>
+                        </div>
                     </div>
                     <label class="block text-[11px] text-zinc-400">মেয়াদ শেষের তারিখ (ঐচ্ছিক)
                         <input type="date" id="cpExpiry" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none">
@@ -1789,15 +1867,20 @@
 
                     <div id="customerLoginForm" class="space-y-3">
                         <input type="text" id="custLoginId" maxlength="80" autocomplete="username" placeholder="ক্রেতার মোবাইল নম্বর বা ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">মোবাইল নম্বর বা ইমেইল</div>
                         <input type="password" id="custLoginPass" maxlength="64" autocomplete="current-password" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">পাসওয়ার্ড</div>
                         <button id="custLoginBtn" onclick="loginCustomer()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">ক্রেতা হিসেবে লগইন করুন</button>
                         <button type="button" onclick="requestCustomerPasswordReset()" class="w-full py-1 text-[11px] font-semibold text-zinc-400 hover:text-white">পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক পাঠান</button>
                     </div>
 
                     <div id="customerSignupForm" class="space-y-3 hidden">
                         <input type="text" id="regUserName" maxlength="60" placeholder="আপনার পূর্ণ নাম *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">আপনার পূর্ণ নাম</div>
                         <input type="text" id="regUserId" maxlength="80" autocomplete="username" placeholder="মোবাইল নম্বর (01XXXXXXXXX) বা ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">মোবাইল নম্বর বা ইমেইল</div>
                         <input type="password" id="regUserPass" maxlength="64" autocomplete="new-password" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">পাসওয়ার্ড</div>
                         <p class="text-[11px] text-zinc-400">প্রথমবার মোবাইল নম্বর বা ইমেইল—যেকোনো একটি দিয়ে সাইন আপ করুন। অ্যাকাউন্ট সঙ্গে সঙ্গে চালু হবে; পরে একই মোবাইল/ইমেইল ও পাসওয়ার্ড দিয়ে একবারেই লগইন হবে।</p>
                         <button onclick="registerCustomer()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">ক্রেতা অ্যাকাউন্ট তৈরি করুন</button>
                     </div>
@@ -1807,7 +1890,9 @@
                 <div id="portalVendor" class="space-y-3 hidden">
                     <p class="text-[11px] text-zinc-400">অনুমোদনের অপেক্ষায় থাকা দোকানদার লগইন করে প্রোফাইল সাজাতে পারবেন; পেমেন্ট যাচাই ও অনুমোদনের পর পণ্য যোগ করতে পারবেন।</p>
                     <input type="email" id="vendorLoginEmail" maxlength="80" placeholder="দোকানদারের ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">ইমেইল ঠিকানা</div>
                     <input type="password" id="vendorLoginPass" maxlength="64" placeholder="পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">পাসওয়ার্ড</div>
                     <button id="vendorLoginBtn" onclick="loginVendor()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">দোকানদার ড্যাশবোর্ডে প্রবেশ করুন</button>
                     <button type="button" onclick="requestPasswordReset('vendorLoginEmail')" class="w-full py-1 text-[11px] font-semibold text-zinc-400 hover:text-white">পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক পাঠান</button>
                     <button onclick="switchTab('vendor_reg')" class="w-full py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-semibold hover:text-white">নতুন দোকান নিবন্ধন করুন →</button>
@@ -1818,7 +1903,9 @@
                     <div id="adminLoginForm" class="space-y-3">
                         <p class="text-[11px] text-zinc-400">অ্যাডমিন লগইন Firebase Authentication দিয়ে হয়। নির্ধারিত অ্যাডমিন ইমেইলটি verified হলেই অ্যাডমিন প্যানেল খুলবে।</p>
                         <input type="email" id="adminLoginEmail" maxlength="60" placeholder="অ্যাডমিন ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">অ্যাডমিন ইমেইল</div>
                         <input type="password" id="adminLoginPass" maxlength="64" placeholder="অ্যাডমিন পাসওয়ার্ড *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">অ্যাডমিন পাসওয়ার্ড</div>
                         <button id="adminLoginBtn" onclick="loginAdmin()" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
                         <button type="button" onclick="requestPasswordReset('adminLoginEmail')" class="w-full py-1 text-[11px] font-semibold text-zinc-400 hover:text-white">পাসওয়ার্ড ভুলে গেছেন? ইমেইলে রিসেট লিংক পাঠান</button>
                     </div>
@@ -1827,7 +1914,9 @@
                         <div class="text-xs font-bold text-accentRed">প্রথমবার: অ্যাডমিন অ্যাকাউন্ট তৈরি ও ইমেইল যাচাই</div>
                         <p class="text-[11px] text-zinc-400">নির্ধারিত অ্যাডমিন ইমেইল ও শক্তিশালী পাসওয়ার্ড দিন। Firebase থেকে verification ইমেইল যাবে; লিংকে ক্লিক করার পর উপরে লগইন করুন।</p>
                         <input type="email" id="setupAdminEmail" maxlength="60" placeholder="নির্ধারিত অ্যাডমিন ইমেইল *" value="ronysinaw@gmail.com" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">অ্যাডমিন ইমেইল</div>
                         <input type="password" id="setupAdminPass" maxlength="64" placeholder="পাসওয়ার্ড (১০+ অক্ষর, বড়/ছোট অক্ষর, সংখ্যা, চিহ্ন) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">অ্যাডমিন পাসওয়ার্ড</div>
                         <button onclick="setupAdmin()" class="w-full py-2.5 rounded-xl bg-zinc-800 border border-darkRed text-white font-bold text-xs hover:bg-darkRed transition">অ্যাডমিন অ্যাকাউন্ট তৈরি / যাচাই ইমেইল পাঠান</button>
                     </div>
                 </div>
@@ -1840,6 +1929,7 @@
                         <span id="loginCatCountBadge" class="text-[10px] font-bold text-accentRed bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-800">১০৭টি বিভাগ</span>
                     </div>
                     <input type="text" id="loginCatFilterInput" oninput="renderLoginAllCategories()" placeholder="লগইন পেজে ক্যাটাগরি খুঁজুন..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                    <div class="pb-field-label text-zinc-500">ক্যাটাগরি খুঁজুন</div>
                     <div id="loginAllCategoriesGrid" class="max-h-52 overflow-y-auto grid grid-cols-2 gap-1.5 pr-1"></div>
                 </div>
 
@@ -1898,6 +1988,7 @@
                 <div class="flex-1 flex flex-col min-w-0">
                     <div class="p-3 border-b border-zinc-800">
                         <input type="text" id="catSearchInput" oninput="filterCategoriesModal()" placeholder="ক্যাটাগরি খুঁজুন (যেমন: ফার্মাসিউটিক্যালস, ঔষধ, কুর্তি)..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">ক্যাটাগরি খুঁজুন</div>
                     </div>
                     <div id="categoriesGridModal" class="pb-cat-circles"></div>
                 </div>
@@ -1915,6 +2006,7 @@
             </div>
             <div class="p-3 border-b border-zinc-800 space-y-2.5">
                 <input type="text" id="marketSearchInput" oninput="renderMarketDirectory()" placeholder="মার্কেট, এলাকা বা পণ্য খুঁজুন (যেমন: ইসলামপুর, পাইকারি কাপড়)..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">মার্কেট খুঁজুন</div>
                 <div id="marketRegionChips" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
             </div>
             <div id="marketDirectoryList" class="p-3 space-y-2.5 overflow-y-auto flex-1"></div>
@@ -2011,13 +2103,19 @@
                 <i class="fa-solid fa-headset text-base"></i> হেল্পলাইন চ্যাটে বার্তা পাঠান
             </div>
             <div class="px-3 pt-3 bg-zinc-900 grid grid-cols-2 gap-2">
-                <input type="text" id="chatName" maxlength="60" placeholder="আপনার নাম (ঐচ্ছিক)" class="min-w-0 bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                <input type="text" id="chatContact" maxlength="80" placeholder="মোবাইল / ইমেইল (উত্তরের জন্য)" class="min-w-0 bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div><input type="text" id="chatName" maxlength="60" placeholder="আপনার নাম (ঐচ্ছিক)" class="w-full min-w-0 bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">আপনার নাম</div>
+                </div>
+                <div><input type="text" id="chatContact" maxlength="80" placeholder="মোবাইল / ইমেইল (উত্তরের জন্য)" class="w-full min-w-0 bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">মোবাইল / ইমেইল</div>
+                </div>
             </div>
             <div id="chatMessages" class="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs bg-black/40"></div>
             <div class="p-3 bg-zinc-900 border-t border-zinc-800 flex gap-2">
-                <input type="text" id="chatInput" maxlength="500" placeholder="আপনার বার্তা লিখুন..." onkeydown="if(event.key==='Enter')sendChatMessage()" class="flex-1 min-w-0 bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                <button onclick="sendChatMessage()" class="px-4 py-2 rounded-xl glossy-button text-white font-bold text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+                <div class="flex-1 min-w-0"><input type="text" id="chatInput" maxlength="500" placeholder="আপনার বার্তা লিখুন..." onkeydown="if(event.key==='Enter')sendChatMessage()" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                <div class="pb-field-label text-zinc-500">আপনার বার্তা</div>
+                </div>
+                <button onclick="sendChatMessage()" class="self-start px-4 py-2 rounded-xl glossy-button text-white font-bold text-xs"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
     </div>
@@ -2031,6 +2129,7 @@
             </div>
             <p class="text-xs text-zinc-300 leading-relaxed">নিরাপত্তার জন্য অ্যাডমিন প্যানেলে ঢোকার আগে আপনার অ্যাডমিন পাসওয়ার্ডটি আবার দিন।</p>
             <input type="password" id="adminReauthPass" placeholder="অ্যাডমিন পাসওয়ার্ড দিন" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAdminReauth()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-3 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+            <div class="pb-field-label text-zinc-500">অ্যাডমিন পাসওয়ার্ড</div>
             <p id="adminReauthError" class="hidden text-xs font-bold text-red-400"></p>
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="closeAdminReauth()" class="py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-xs font-bold text-white">বাতিল করুন</button>
@@ -2668,6 +2767,49 @@
            মূল বাংলা সংরক্ষণ থাকে বলে ফিরে গেলে হুবহু আগের মতো হয়, আর
            MutationObserver পরে যোগ হওয়া (ড্যাশবোর্ড/কার্ট/অর্ডার) লেখাও ধরে। */
         const I18N_EXACT = {
+            /* ফর্ম ঘরের নিচের পরিচিতি লেবেল (2026-12-26) */
+            'আপনার পূর্ণ নাম': 'Your Full Name',
+            'মোবাইল নম্বর': 'Mobile Number',
+            'ডেলিভারি এলাকা': 'Delivery Area',
+            'ডেলিভারির ঠিকানা': 'Delivery Address',
+            'জেলা / শহর': 'District / City',
+            'কুপন কোড': 'Coupon Code',
+            'মালিকের নাম': 'Owner Name',
+            'ইমেইল ঠিকানা': 'Email Address',
+            'পাসওয়ার্ড': 'Password',
+            'ট্রানজেকশন নম্বর (TrxID)': 'Transaction Number (TrxID)',
+            'ড্রাগ লাইসেন্স নম্বর (ঐচ্ছিক)': 'Drug Licence Number (Optional)',
+            'দোকানের ঠিকানা': 'Shop Address',
+            'এলাকা': 'Area',
+            'Google Maps লিংক': 'Google Maps Link',
+            'পণ্যের নাম': 'Product Name',
+            'মূল্য (৳)': 'Price (৳)',
+            'মূল ক্যাটাগরি': 'Main Category',
+            'নিজের দোকানের ক্যাটাগরি': 'Your Shop Category',
+            'মাত্রা': 'Dosage Strength',
+            'মেয়াদ শেষের মাস': 'Expiry Month',
+            'ইমোজি': 'Emoji',
+            'পণ্যের বিবরণ': 'Product Description',
+            'JSON পণ্য ফাইল': 'JSON Product File',
+            'ছাড়ের ধরন': 'Discount Type',
+            'ছাড়ের পরিমাণ': 'Discount Amount',
+            'কমপক্ষে কেনাকাটা (৳)': 'Minimum Purchase (৳)',
+            'সর্বোচ্চ ছাড় (৳)': 'Maximum Discount (৳)',
+            'ব্যবহারের সীমা': 'Usage Limit',
+            'মোবাইল নম্বর বা ইমেইল': 'Mobile Number or Email',
+            'অ্যাডমিন ইমেইল': 'Admin Email',
+            'অ্যাডমিন পাসওয়ার্ড': 'Admin Password',
+            'আপনার নাম': 'Your Name',
+            'মোবাইল / ইমেইল': 'Mobile / Email',
+            'আপনার বার্তা': 'Your Message',
+            'পণ্য খুঁজুন': 'Search Products',
+            'ক্যাটাগরি খুঁজুন': 'Search Category',
+            'মার্কেট খুঁজুন': 'Search Market',
+            'রেটিং': 'Rating',
+            'আপনার অভিজ্ঞতা': 'Your Experience',
+            'নতুন মূল্য (৳)': 'New Price (৳)',
+            'উত্তর': 'Reply',
+            'অবস্থা': 'Status',
             'পকেট বাজার — আন্তর্জাতিক মানের মাল্টি-ভেন্ডর মার্কেটপ্লেস': 'Pocket Bazar — International-Standard Multi-Vendor Marketplace',
             'পকেট বাজার': 'Pocket Bazar', 'পকেট বাজার অফিশিয়াল': 'Pocket Bazar Official',
             'বাজারে যাচ্ছি…': 'Going to the bazaar…', 'দোকান খুলছে, এক মুহূর্ত!': 'Opening the shop, one moment!',
@@ -3902,11 +4044,15 @@
                     <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 space-y-2">
                         <div class="font-bold text-white">⭐ রিভিউ দিন: ${esc(it.name)}</div>
                         <div class="flex gap-2">
-                            <select id="reviewRating_${esc(o.id)}_${esc(it.id)}" class="bg-black/60 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                            <div><select id="reviewRating_${esc(o.id)}_${esc(it.id)}" class="bg-black/60 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
                                 <option value="5">★★★★★ ৫</option><option value="4">★★★★ ৪</option>
                                 <option value="3">★★★ ৩</option><option value="2">★★ ২</option><option value="1">★ ১</option>
                             </select>
-                            <input type="text" id="reviewText_${esc(o.id)}_${esc(it.id)}" maxlength="500" placeholder="আপনার অভিজ্ঞতা লিখুন (ঐচ্ছিক)" class="flex-1 min-w-0 bg-black/60 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                            <div class="pb-field-label text-zinc-500">রেটিং</div>
+                            </div>
+                            <div class="flex-1 min-w-0"><input type="text" id="reviewText_${esc(o.id)}_${esc(it.id)}" maxlength="500" placeholder="আপনার অভিজ্ঞতা লিখুন (ঐচ্ছিক)" class="w-full bg-black/60 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                            <div class="pb-field-label text-zinc-500">আপনার অভিজ্ঞতা</div>
+                            </div>
                         </div>
                         <button class="review-submit-btn w-full py-2 rounded-lg bg-zinc-800 border border-pulseGold text-white font-bold text-[11px]"
                             data-order="${esc(o.id)}" data-product="${esc(it.id)}" data-name="${esc(it.name)}">রিভিউ জমা দিন</button>
@@ -4330,7 +4476,9 @@
                         <button class="cancel-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-red-400 text-[11px] font-bold">বাতিল</button>
                     </div>
                     <div class="flex items-center gap-2 pt-2 border-t border-zinc-800">
-                        <input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <div class="flex-1 min-w-0"><input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">নতুন মূল্য (৳)</div>
+                        </div>
                         <button class="upd-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">দাম আপডেট</button>
                     </div>
                 `;
@@ -5521,7 +5669,9 @@
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cancelled ? 'bg-red-500/20 text-red-400' : draft ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">${cancelled ? 'বাতিল' : draft ? 'খসড়া (Draft)' : 'চালু'}</span>
                     </div>
                     <div class="flex items-center gap-2 pt-2 border-t border-zinc-800">
-                        <input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <div class="flex-1 min-w-0"><input type="number" id="${esc(inputId)}" value="${Number(item.price)}" min="1" max="9999999" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">নতুন মূল্য (৳)</div>
+                        </div>
                         <button class="upd-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">দাম</button>
                         <button class="toggle-btn px-2.5 py-1.5 rounded-lg ${cancelled || draft ? 'bg-sky-600' : 'bg-amber-600'} text-white font-bold text-[11px]">${cancelled ? 'পুনর্বহাল' : draft ? 'চালু করুন' : 'বাতিল'}</button>
                         <button class="del-btn px-2.5 py-1.5 rounded-lg bg-zinc-800 text-red-400 font-bold text-[11px]">ডিলিট</button>
@@ -5640,14 +5790,18 @@
                     ${m.contact ? `<div class="text-zinc-400">যোগাযোগ: ${esc(m.contact)}</div>` : ''}
                     <div class="text-zinc-200">${esc(m.message)}</div>
                     <div class="flex gap-2">
-                        <input type="text" maxlength="500" placeholder="উত্তর লিখুন (ক্রেতা চ্যাটে দেখতে পাবেন)" value="${esc(m.reply || '')}"
-                            class="reply-input flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                        <select class="status-select bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                        <div class="flex-1 min-w-0"><input type="text" maxlength="500" placeholder="উত্তর লিখুন (ক্রেতা চ্যাটে দেখতে পাবেন)" value="${esc(m.reply || '')}"
+                            class="w-full reply-input bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
+                        <div class="pb-field-label text-zinc-500">উত্তর</div>
+                        </div>
+                        <div><select class="status-select bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
                             <option value="new" ${m.status === 'new' ? 'selected' : ''}>নতুন</option>
                             <option value="replied" ${m.status === 'replied' ? 'selected' : ''}>উত্তর দেওয়া</option>
                             <option value="closed" ${m.status === 'closed' ? 'selected' : ''}>বন্ধ</option>
                         </select>
-                        <button class="save-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">সেভ</button>
+                        <div class="pb-field-label text-zinc-500">অবস্থা</div>
+                        </div>
+                        <button class="self-start save-btn px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">সেভ</button>
                     </div>`;
                 div.querySelector('.save-btn').onclick = async () => {
                     if (!requireAdmin()) return;
