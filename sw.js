@@ -1,6 +1,8 @@
 // Pocket Bazar service worker: শুধু app shell cache করে।
 // Firebase Auth/Firestore/API অনুরোধ কখনো cache করা হয় না।
-const CACHE_NAME = 'pocket-bazar-shell-v42';
+// v43: শেল HTML network-first করা হলো, যাতে কোনো ডিভাইস পুরনো cache করা
+// কপিতে আটকে না থাকে (পুরনো কপির পেমেন্ট ধাপের তথ্য ভুল হতে পারে)।
+const CACHE_NAME = 'pocket-bazar-shell-v43';
 // শুধু সার্ভারে সত্যিই আছে এমন ফাইল। একটি ফাইলও 404 হলে আগের cache.addAll
 // পুরো service worker install ব্যর্থ করে দিত, ফলে Chrome ইনস্টল prompt দিত না।
 const SHELL_FILES = [
@@ -50,6 +52,21 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           const copy = response.clone();
           if (url.pathname === '/' || url.pathname === '/index.html') caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          return response;
+        })
+        .catch(() => caches.match('./index.html', { ignoreSearch: true })),
+    );
+    return;
+  }
+
+  // শেল HTML-এর সরাসরি fetch-ও network-first (উপরে navigate-এর মতোই):
+  // অনলাইনে থাকলে সবসময় সার্ভারের হালনাগাদ কপি, অফলাইনে cache।
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           return response;
         })
         .catch(() => caches.match('./index.html', { ignoreSearch: true })),
