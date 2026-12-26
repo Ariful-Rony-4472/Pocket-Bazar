@@ -1,5 +1,12 @@
 rules_version = '2';
 
+// ⚠️ প্রস্তুত সংস্করণ (২০২৬-১২-২৬, Live Dashboard প্যাকেজ): এতে ফ্রি
+// দোকানদার নিবন্ধনের নিয়ম যোগ হয়েছে (payment ছাড়া vendor create +
+// ড্যাশবোর্ড থেকে TrxID জমার যাচাই)। এই ফাইলটি এখনো Firebase Console
+// থেকে Publish করা হয়নি — Publish না হওয়া পর্যন্ত অ্যাপের ফ্রি
+// নিবন্ধন fallback পথে পেমেন্টসহ নিবন্ধন সম্পূর্ণ করে, অর্থাৎ
+// নিবন্ধন ভাঙে না। Publish হলেই ফ্রি নিবন্ধন স্বয়ংক্রিয়ভাবে চালু হবে।
+
 service cloud.firestore {
   match /databases/{database}/documents {
     // অ্যাডমিন ইমেইল বদলালে js/firebase-config.js-এর ADMIN_EMAIL-ও
@@ -107,6 +114,18 @@ service cloud.firestore {
             && request.resource.data.shopPath == '?vendor=' + uid
             && request.resource.data.qrCode == '?vendor=' + uid
             && validVendorPayment(request.resource.data))
+          // ফ্রি নিবন্ধন (Chief-এর নির্দেশ, ২০২৬-১২-২৬): পেমেন্ট ছাড়াই
+          // vendor অ্যাকাউন্ট তৈরি হবে, paymentStatus 'unpaid' থাকবে;
+          // পেমেন্টের কোনো ফিল্ড তখন থাকতে পারবে না। পেমেন্ট পরে
+          // ড্যাশবোর্ড থেকে জমা হবে (নিচের update নিয়মে যাচাইসহ)।
+          || (request.resource.data.role == 'vendor'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.shopPath == '?vendor=' + uid
+            && request.resource.data.qrCode == '?vendor=' + uid
+            && request.resource.data.paymentStatus == 'unpaid'
+            && !('trxId' in request.resource.data)
+            && !('paymentMethod' in request.resource.data)
+            && !('paymentNumber' in request.resource.data))
           || (isAdmin()
             && request.resource.data.role == 'admin'
             && request.resource.data.status == 'active')
@@ -129,6 +148,12 @@ service cloud.firestore {
             || request.resource.data.registrationFee == resource.data.registrationFee)
           && (!('trxId' in resource.data)
             || request.resource.data.trxId == resource.data.trxId)
+          // ড্যাশবোর্ড থেকে প্রথম TrxID জমা (ফ্রি নিবন্ধনের পর): শুধু
+          // বৈধ পেমেন্ট তথ্যসহ এবং paymentStatus 'submitted' হলেই চলবে।
+          && (('trxId' in resource.data)
+            || !('trxId' in request.resource.data)
+            || (validVendorPayment(request.resource.data)
+              && request.resource.data.paymentStatus == 'submitted'))
           && (!('shopPath' in resource.data)
             || request.resource.data.shopPath == resource.data.shopPath)
           && (!('qrCode' in resource.data)

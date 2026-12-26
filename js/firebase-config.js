@@ -19,3 +19,9 @@ export const ADMIN_EMAIL = 'ronysinaw@gmail.com';
 // ভবিষ্যতে native Android অ্যাপ হলে Play Store/APK ডাউনলোড লিংক এখানে বসান।
 // খালি থাকলে ওয়েবসাইট PWA ইনস্টল (Install app / Add to Home screen) দেখাবে।
 export const APP_DOWNLOAD_URL = '';
+
+// হোমপেজ ক্যামেরা সার্চের জন্য Google Cloud Vision API key।
+// ⚠️ SETUP PENDING: Google Cloud Console-এ Vision API চালু করে (billing
+// লাগতে পারে) API key তৈরি করে এখানে বসাতে হবে। খালি থাকলে ক্যামেরা
+// সার্চ সৎভাবে "সেটআপ বাকি" অবস্থা দেখায় — কোনো নকল ফলাফল দেখায় না।
+export const VISION_API_KEY = '';

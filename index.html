@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://embed.tawk.to; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://*.tawk.to; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://*.tawk.to; img-src 'self' data: https: https://*.tawk.to; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.tawk.to wss://*.tawk.to https://formsubmit.co; frame-src https://*.firebaseapp.com https://*.tawk.to;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://www.gstatic.com https://embed.tawk.to; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://*.tawk.to; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://*.tawk.to; img-src 'self' data: https: https://*.tawk.to; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.tawk.to wss://*.tawk.to https://formsubmit.co; frame-src https://*.firebaseapp.com https://*.tawk.to;">
     <title>Pocket Bazar (পকেট বাজার) — বাংলাদেশের অনলাইন দোকান ও মাল্টি-ভেন্ডর মার্কেটপ্লেস | Online Shop Bangladesh</title>
     <meta name="description" content="পকেট বাজার (Pocket Bazar) — বাংলাদেশের মাল্টি-ভেন্ডর অনলাইন মার্কেটপ্লেস। নিজের অনলাইন দোকান খুলুন, QR শপ লিংক পান, আর ১০৭টি ক্যাটাগরিতে কেনাকাটা করুন। Online shop &amp; e-commerce marketplace in Bangladesh for shopkeepers and customers.">
     <meta name="keywords" content="Pocket Bazar, পকেট বাজার, online shop Bangladesh, e-commerce Bangladesh, অনলাইন দোকান, নিজের অনলাইন শপ, অনলাইন শপ বাংলাদেশ, shop registration, দোকান রেজিস্ট্রেশন, multi vendor marketplace Bangladesh, মাল্টি-ভেন্ডর মার্কেটপ্লেস, online marketplace Bangladesh, অনলাইন মার্কেটপ্লেস, QR shop, দোকানদার, shopkeeper online shop, buy online Bangladesh, অনলাইনে কেনাকাটা">
@@ -1035,6 +1035,45 @@
             .pb-cat-circle .pb-circ-img{width:58px;height:58px;font-size:25px}
             .pb-cat-circle .pb-circ-label{font-size:10.5px;overflow-wrap:break-word}
         }
+        /* ===== Vendor own-website dashboard (2026-12-26 live package) =====
+           Sign board: real-shop neon look — dark cabinet, glowing white
+           channel letters, red halo + top strip + under-glow, soft flicker.
+           Vendor panels: Deep Navy + White + Green (sign board excepted). */
+        .pb-sign-zone{background:radial-gradient(120% 140% at 50% 0%,#101322 0%,#05060a 62%,#000 100%);border:1px solid rgba(255,60,60,.28);border-radius:22px;padding:18px 14px 14px;perspective:1200px;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 60px rgba(255,0,40,.06)}
+        .pb-sign-flip{position:relative;width:100%;min-height:196px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.3,1)}
+        .pb-sign-flip.flipped{transform:rotateY(180deg)}
+        .pb-sign-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 12px;text-align:center;overflow:hidden}
+        .pb-sign-front{background:linear-gradient(180deg,#0a0a10 0%,#050508 70%,#020204 100%);border:2px solid #1c1c26;box-shadow:inset 0 0 0 2px rgba(255,255,255,.03),inset 0 -28px 44px rgba(255,30,50,.14),0 0 34px rgba(255,30,60,.28)}
+        .pb-sign-front::before{content:'';position:absolute;top:10px;left:8%;right:8%;height:5px;border-radius:99px;background:#ff2438;box-shadow:0 0 14px 3px rgba(255,36,56,.85),0 0 42px 10px rgba(255,36,56,.35)}
+        .pb-sign-front::after{content:'';position:absolute;bottom:8px;left:14%;right:14%;height:16px;border-radius:50%;background:radial-gradient(50% 100% at 50% 50%,rgba(255,40,60,.4),transparent 70%);filter:blur(2px)}
+        .pb-sign-name{font-size:clamp(24px,6.2vw,40px);font-weight:900;line-height:1.25;color:#fff;letter-spacing:.01em;text-shadow:0 0 4px #fff,0 0 12px rgba(255,255,255,.9),0 0 26px rgba(255,60,70,.85),0 0 52px rgba(255,30,50,.6),0 0 90px rgba(255,30,50,.4);animation:pbNeonFlicker 4.2s infinite;word-break:break-word;z-index:1}
+        @keyframes pbNeonFlicker{0%,100%{opacity:1}3%{opacity:.72}5%{opacity:1}42%{opacity:1}44%{opacity:.85}46%{opacity:1}71%{opacity:.94}73%{opacity:1}}
+        @media (prefers-reduced-motion: reduce){.pb-sign-name{animation:none}.pb-sign-flip{transition:none}}
+        .pb-sign-sub{font-size:11px;font-weight:700;letter-spacing:.32em;color:#ffb3ba;text-shadow:0 0 10px rgba(255,60,70,.8);z-index:1}
+        .pb-sign-back{background:linear-gradient(180deg,#0a0f1e 0%,#060a16 100%);border:2px solid #1d2a4a;transform:rotateY(180deg);box-shadow:inset 0 0 44px rgba(20,60,160,.18)}
+        .pb-sign-back canvas{width:148px!important;height:148px!important;border-radius:10px}
+        .pb-sign-btn{padding:7px 16px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11px;font-weight:800;z-index:1;cursor:pointer}
+        .pb-sign-btn:hover{background:rgba(255,255,255,.16)}
+        .pb-vendor-panel{background:linear-gradient(180deg,rgba(10,26,56,.92),rgba(6,17,38,.94));border:1px solid rgba(96,165,250,.25);border-radius:18px}
+        .pb-info-box{border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);min-width:0}
+        .pb-info-box .pb-info-label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+        .pb-info-box .pb-info-value{font-size:12px;font-weight:700;color:#fff;margin-top:2px;overflow-wrap:break-word}
+        .pb-info-address{background:linear-gradient(160deg,rgba(8,80,60,.85),rgba(5,46,36,.9))}
+        .pb-info-phone{background:linear-gradient(160deg,rgba(10,52,110,.85),rgba(6,30,66,.9))}
+        .pb-info-details{background:linear-gradient(160deg,rgba(88,52,10,.85),rgba(52,32,6,.9))}
+        .pb-info-licence{background:linear-gradient(160deg,rgba(62,20,92,.85),rgba(36,10,56,.9))}
+        .pb-lock-btn{width:100%;padding:12px;border-radius:14px;background:rgba(120,80,10,.16);border:1.5px dashed rgba(245,180,60,.55);color:#fcd34d;font-size:12px;font-weight:800;cursor:pointer}
+        .pb-lock-btn:hover{background:rgba(120,80,10,.26)}
+        .pb-cat-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:rgba(16,80,50,.5);border:1px solid rgba(52,211,153,.45);color:#d1fae5;font-size:11px;font-weight:700}
+        .pb-cat-chip button{color:#fca5a5;font-weight:900;background:none;border:0;cursor:pointer;font-size:12px;line-height:1}
+        .pb-market-item{border:1px solid rgba(96,165,250,.22);border-radius:14px;background:rgba(8,20,44,.6)}
+        .pb-market-item summary{cursor:pointer;padding:10px 12px;font-size:12px;font-weight:800;color:#fff;list-style:none}
+        .pb-market-item summary::-webkit-details-marker{display:none}
+        .pb-shop-chip{display:inline-block;margin:0 6px 6px 0;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e2e8f0;font-size:11px;font-weight:600}
+        /* Home QR scanner + camera search */
+        .pb-scan-video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
+        .pb-home-tool-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 6px;border-radius:12px;background:rgba(122,12,34,.16);border:1px solid rgba(212,175,55,.55);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+        .pb-home-tool-btn:hover{background:rgba(122,12,34,.28)}
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-darkRed selection:text-white">
@@ -1132,7 +1171,7 @@
                 <button id="quickAdminBtn" onclick="toggleQuickMenu(); openAccountPortal('admin')" class="hidden py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-accentRed font-bold hover:border-darkRed">অ্যাডমিন পোর্টাল</button>
             </div>
             <button onclick="toggleQuickMenu(); switchTab('vendor_reg')" class="w-full py-3 rounded-xl glossy-button text-white font-bold text-xs flex items-center justify-center gap-2">
-                <i class="fa-solid fa-store"></i> <span>বিক্রেতা হন / দোকান খুলুন (২০০০৳)</span>
+                <i class="fa-solid fa-store"></i> <span>বিক্রেতা হন / দোকান খুলুন (ফ্রি নিবন্ধন)</span>
             </button>
         </div>
     </div>
@@ -1195,6 +1234,10 @@
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-zinc-400 text-sm"></i>
                     <input type="text" id="searchInput" oninput="filterProducts()" placeholder="পণ্য, জেনেরিক নাম বা দোকান খুঁজুন (বাংলা / English)..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-darkRed transition">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" class="pb-home-tool-btn" onclick="openQrScanner()"><i class="fa-solid fa-qrcode"></i> দোকানের QR স্ক্যান</button>
+                    <button type="button" class="pb-home-tool-btn" onclick="openVisualSearch()"><i class="fa-solid fa-camera"></i> ছবি দিয়ে খুঁজুন</button>
                 </div>
                 <p id="searchStatus" class="hidden text-[11px] text-zinc-400"></p>
                 <div class="flex items-center justify-between">
@@ -1317,7 +1360,13 @@
                     <p class="text-xs text-zinc-400">আপনার দোকান বা ফার্মেসি নিবন্ধন করুন। কমিশন মাত্র ৫%, আপনার আয় ৯৫%।</p>
                 </div>
 
-                <div class="bg-zinc-900 border border-darkRed/60 p-3.5 rounded-xl space-y-3 text-xs">
+                <div id="regFreeNote" class="bg-zinc-900 border border-emerald-700/60 p-3.5 rounded-xl space-y-2 text-xs">
+                    <div class="font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> নিবন্ধন সম্পূর্ণ ফ্রি</div>
+                    <p class="text-zinc-300 leading-relaxed">নিচের তথ্য দিয়ে আবেদন জমা দিলেই আপনার দোকানদার অ্যাকাউন্ট তৈরি হয়ে যাবে — এখনই কোনো পেমেন্ট লাগবে না। অ্যাকাউন্টে লগইন করে ড্যাশবোর্ড থেকে <strong class="text-white">৳২,০০০</strong> পেমেন্ট করে TrxID জমা দিলে অ্যাডমিন যাচাই করে অনুমোদন দেবেন; তখনই আপনার নিজস্ব QR কোড ও পণ্য যোগ করার সুবিধা চালু হবে। কমিশন মাত্র ৫%, আপনার আয় ৯৫%।</p>
+                </div>
+
+                <div id="regPaidBlock" class="hidden bg-zinc-900 border border-darkRed/60 p-3.5 rounded-xl space-y-3 text-xs">
+                    <p id="regFallbackNote" class="hidden text-amber-300 leading-relaxed font-semibold">ফ্রি নিবন্ধনের সার্ভার আপডেট এখনো প্রকাশিত হয়নি, তাই আপাতত পেমেন্ট করেই নিবন্ধন সম্পূর্ণ করতে হবে। পেমেন্ট মাধ্যম বেছে Send Money করে TrxID দিন — আপনার তথ্য আগের মতোই নিরাপদে জমা হবে।</p>
                     <div class="font-bold text-accentRed flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> নিবন্ধন ফি নির্দেশনা:</div>
                     <p class="text-zinc-300 leading-relaxed">এককালীন নিবন্ধন ফি <strong class="text-white">৳২,০০০</strong>। প্রথমে বিকাশ বা নগদ—যেকোনো একটি পেমেন্ট মাধ্যম বেছে নিন, তারপর সেই নম্বরে <strong class="text-white">Send Money</strong> করে TrxID দিন:</p>
                     <div class="grid grid-cols-2 gap-2">
@@ -1359,7 +1408,9 @@
                     <input type="email" id="vEmail" maxlength="80" placeholder="দোকানদারের ইমেইল *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="tel" id="vPhone" maxlength="20" placeholder="মোবাইল নম্বর (01XXXXXXXXX) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="password" id="vPass" maxlength="64" placeholder="পাসওয়ার্ড (৮+ অক্ষর, অক্ষর ও সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
-                    <input type="text" id="vTrxId" maxlength="20" placeholder="পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none font-mono">
+                    <div id="vTrxWrap" class="hidden">
+                        <input type="text" id="vTrxId" maxlength="20" placeholder="পেমেন্ট মাধ্যম বেছে নিয়ে TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none font-mono">
+                    </div>
                     <input type="text" id="vDrugLicense" maxlength="40" placeholder="ড্রাগ লাইসেন্স নং (ফার্মাসিউটিক্যালস বিক্রির জন্য ঐচ্ছিক)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                     <input type="text" id="vAddress" maxlength="120" placeholder="দোকানের পূর্ণ ঠিকানা *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
 
@@ -1375,6 +1426,42 @@
 
         <!-- TAB: VENDOR DASHBOARD -->
         <div id="tab-vendor_dashboard" class="space-y-4 hidden">
+            <!-- নিজস্ব ওয়েবসাইটের মতো নিয়ন সাইনবোর্ড: সামনে দোকানের নাম,
+                 উল্টালে নিজস্ব QR (শুধু অনুমোদিত হলে সক্রিয়) -->
+            <div class="pb-sign-zone">
+                <div class="pb-sign-flip" id="signFlip">
+                    <div class="pb-sign-face pb-sign-front">
+                        <div id="signShopName" class="pb-sign-name">আমার দোকান</div>
+                        <div class="pb-sign-sub">POCKET BAZAR</div>
+                        <button type="button" class="pb-sign-btn" onclick="flipSignBoard(true)"><i class="fa-solid fa-qrcode"></i> আমার QR কোড দেখুন</button>
+                    </div>
+                    <div class="pb-sign-face pb-sign-back">
+                        <div id="signQrReady" class="hidden flex-col items-center gap-2">
+                            <div id="signQrWrap" class="bg-white p-1.5 rounded-xl leading-none"></div>
+                            <div class="flex flex-wrap justify-center gap-1.5">
+                                <button type="button" class="pb-sign-btn" onclick="downloadSignQr()"><i class="fa-solid fa-download"></i> ডাউনলোড</button>
+                                <button type="button" class="pb-sign-btn" onclick="copySignQrLink()"><i class="fa-solid fa-link"></i> লিংক কপি</button>
+                                <button type="button" class="pb-sign-btn" onclick="shareSignQr()"><i class="fa-solid fa-share-nodes"></i> শেয়ার</button>
+                            </div>
+                        </div>
+                        <div id="signQrLocked" class="hidden flex-col items-center gap-2 px-2">
+                            <div class="text-3xl">🔒</div>
+                            <p class="text-[11px] leading-relaxed text-zinc-300 font-semibold">QR কোড এখনো চালু হয়নি — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর চালু হবে।</p>
+                            <button type="button" class="pb-sign-btn" onclick="openDashPayment()">পেমেন্ট করুন</button>
+                        </div>
+                        <button type="button" class="pb-sign-btn" onclick="flipSignBoard(false)">সাইনবোর্ড দেখুন</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- দোকানের তথ্য বাক্স -->
+            <div class="grid grid-cols-2 gap-2">
+                <div class="pb-info-box pb-info-address"><div class="pb-info-label text-emerald-300">📍 ঠিকানা</div><div class="pb-info-value" id="infoAddress">—</div></div>
+                <div class="pb-info-box pb-info-phone"><div class="pb-info-label text-sky-300">📞 ফোন</div><div class="pb-info-value" id="infoPhone">—</div></div>
+                <div class="pb-info-box pb-info-details"><div class="pb-info-label text-amber-300">ℹ️ বিস্তারিত</div><div class="pb-info-value" id="infoDetails">—</div></div>
+                <div class="pb-info-box pb-info-licence"><div class="pb-info-label text-violet-300">🪪 লাইসেন্স নম্বর (ঐচ্ছিক)</div><div class="pb-info-value" id="infoLicence">—</div></div>
+            </div>
+
             <div class="glass-panel p-4 rounded-2xl flex items-center justify-between border border-zinc-700">
                 <div>
                     <h2 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-store text-accentRed"></i> <span id="vDashStoreName">ভেন্ডর ড্যাশবোর্ড</span></h2>
@@ -1387,7 +1474,45 @@
                 </div>
             </div>
 
-            <div id="vPendingBanner" class="hidden glass-panel p-3.5 rounded-2xl border border-amber-500/50 text-[12px] leading-relaxed text-amber-200">⏳ আপনার দোকান অনুমোদনের অপেক্ষায় — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন, আর হোমপেজে পুরো প্ল্যাটফর্ম ঘুরে দেখুন।</div>
+            <div id="vPendingBanner" class="hidden glass-panel p-3.5 rounded-2xl border border-amber-500/50 text-[12px] leading-relaxed text-amber-200"></div>
+
+            <!-- পেমেন্ট প্যানেল: ড্যাশবোর্ডে সাধারণত লুকানো থাকে; লক করা
+                 বাটনে চাপ দিলেই শুধু খোলে (Chief-এর নির্দেশ, ২০২৬-১২-২৬) -->
+            <div id="dashPayPanel" class="hidden pb-vendor-panel p-4 space-y-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-credit-card text-emerald-400"></i> নিবন্ধন ফি পেমেন্ট — ৳২,০০০</h3>
+                <div id="dashPayForm" class="space-y-3">
+                    <p class="text-[11px] leading-relaxed text-zinc-300">বিকাশ বা নগদ — যেকোনো একটি মাধ্যম বেছে সেই নম্বরে <strong class="text-white">Send Money</strong> করে TrxID দিন। অ্যাডমিন TrxID মিলিয়ে অনুমোদন দিলেই আপনার QR কোড ও পণ্য যোগ চালু হবে।</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="dashPayCardBkash" aria-pressed="false" onclick="selectDashPayment('bkash')" class="rounded-xl border border-zinc-600 bg-black/40 p-3 text-center transition">
+                            <span class="block font-bold text-white text-sm">বিকাশ পার্সোনাল</span>
+                            <span class="block font-mono font-bold text-pink-400 tracking-wider mt-1">01915614130</span>
+                            <span class="block text-[10px] text-zinc-400 mt-1">বেছে নিতে ট্যাপ করুন</span>
+                        </button>
+                        <button type="button" id="dashPayCardNagad" aria-pressed="false" onclick="selectDashPayment('nagad')" class="rounded-xl border border-zinc-600 bg-black/40 p-3 text-center transition">
+                            <span class="block font-bold text-white text-sm">নগদ পার্সোনাল</span>
+                            <span class="block font-mono font-bold text-orange-400 tracking-wider mt-1">01328446610</span>
+                            <span class="block text-[10px] text-zinc-400 mt-1">বেছে নিতে ট্যাপ করুন</span>
+                        </button>
+                    </div>
+                    <div id="dashPayDetail" class="hidden rounded-xl border border-emerald-700/70 bg-black/50 p-3.5 space-y-3 text-xs">
+                        <div class="text-center space-y-1">
+                            <div id="dashPayMethodTitle" class="font-bold text-white text-sm"></div>
+                            <div class="text-zinc-400">Send Money করুন এই নম্বরে:</div>
+                            <div id="dashPayNumber" class="font-mono font-bold text-white tracking-widest text-lg"></div>
+                            <div class="text-zinc-300">পরিমাণ: <strong class="text-emerald-400">৳২,০০০</strong></div>
+                        </div>
+                        <button type="button" onclick="copyDashPaymentNumber()" class="w-full py-2.5 rounded-lg bg-zinc-800 border border-zinc-600 text-white font-bold">
+                            <i class="fa-solid fa-copy"></i> নম্বর কপি করুন
+                        </button>
+                        <ol id="dashPaySteps" class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed"></ol>
+                    </div>
+                    <input type="text" id="dashTrxId" maxlength="20" placeholder="TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *" class="w-full bg-zinc-900 border border-zinc-600 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none font-mono">
+                    <button onclick="submitDashPayment()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">TrxID জমা দিন</button>
+                </div>
+                <div id="dashPaySubmitted" class="hidden rounded-xl border border-emerald-700/70 bg-emerald-950/40 p-3.5 text-xs leading-relaxed text-emerald-200">
+                    ✅ <strong>আপনার TrxID জমা হয়েছে।</strong> <span id="dashPaySubmittedMeta"></span> অ্যাডমিন TrxID মিলিয়ে অনুমোদন দিলেই QR কোড ও পণ্য যোগ চালু হবে। জমার খবর ইমেইলে জানানো হয়েছে।
+                </div>
+            </div>
 
             <div id="vStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
 
@@ -1404,10 +1529,22 @@
                 <button onclick="saveShopProfile()" class="w-full py-2.5 rounded-xl glossy-button text-white text-xs font-bold">প্রোফাইল সংরক্ষণ করুন</button>
             </div>
 
-            <div id="vProductLocked" class="hidden glass-panel p-4 rounded-2xl border border-amber-500/50 text-center space-y-1">
-                <div class="text-2xl">🔒</div>
-                <p class="text-[13px] font-bold text-amber-200">পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।</p>
-                <p class="text-[11px] text-zinc-400">নিবন্ধনের পেমেন্টের TrxID যাচাই করে অ্যাডমিন দোকান অনুমোদন করলেই পণ্য যোগ করার অপশন খুলবে।</p>
+            <div id="vProductLocked" class="hidden pb-vendor-panel p-4 space-y-2.5">
+                <div class="text-center text-2xl">🔒</div>
+                <p class="text-center text-[13px] font-bold text-amber-200">QR কোড ও পণ্য যোগ এখনো লক করা আছে</p>
+                <button type="button" class="pb-lock-btn" onclick="openDashPayment()">🔒 আমার QR কোড — পেমেন্ট করে চালু করুন</button>
+                <button type="button" class="pb-lock-btn" onclick="openDashPayment()">🔒 ক্যাটাগরি ও পণ্য যোগ — পেমেন্ট করে চালু করুন</button>
+                <p class="text-center text-[11px] text-zinc-400">পেমেন্ট মাধ্যম ড্যাশবোর্ডে দেখানো হয় না — লক বাটনে চাপ দিলেই পেমেন্টের ধাপ খুলবে।</p>
+            </div>
+
+            <div id="vendorCatsPanel" class="hidden pb-vendor-panel p-4 space-y-3">
+                <h3 class="text-xs font-bold text-zinc-100 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-folder-plus text-emerald-400"></i> আমার দোকানের ক্যাটাগরি</h3>
+                <p class="text-[11px] leading-relaxed text-zinc-300">নিজের ক্যাটাগরি যোগ করুন। পণ্য যোগের সময় নিজের ক্যাটাগরি বেছে দিলে পণ্যটি আপনার দোকানের সেই ক্যাটাগরিতেও থাকবে, আবার অ্যাপের মূল ক্যাটাগরিতেও যুক্ত হবে।</p>
+                <div id="shopCatsList" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="newShopCatName" maxlength="40" placeholder="নতুন ক্যাটাগরির নাম" class="flex-1 min-w-0 bg-zinc-900 border border-zinc-600 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none">
+                    <button onclick="addShopCategory()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ যোগ করুন</button>
+                </div>
             </div>
 
             <div id="vendorProductPanel" class="glass-panel p-4 rounded-2xl space-y-3">
@@ -1419,6 +1556,9 @@
                     <input type="number" id="vpStock" min="0" max="999999" value="20" placeholder="স্টক" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-darkRed focus:outline-none">
                 </div>
                 <select id="vpCategory" onchange="togglePharmaFields('vp')" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none"></select>
+                <select id="vpShopCategory" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:border-darkRed focus:outline-none">
+                    <option value="">নিজের ক্যাটাগরি (ঐচ্ছিক) — নেই</option>
+                </select>
 
                 <!-- Pharma Extra Fields (Vendor) -->
                 <div id="vpPharmaBox" class="hidden p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/40 space-y-2">
@@ -1456,6 +1596,14 @@
             <div class="space-y-2">
                 <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider px-1">আপনার দোকানের পণ্যসমূহ (দাম নিয়ন্ত্রণ ও বাতিল)</h3>
                 <div id="vendorMyProductsList" class="space-y-2"></div>
+            </div>
+
+            <div class="pb-vendor-panel p-4 space-y-3">
+                <h3 class="text-xs font-bold text-zinc-100 uppercase tracking-wider flex items-center gap-2"><i class="fa-solid fa-building-store text-sky-400"></i> মার্কেট ডিরেক্টরি — কোন মার্কেটে কোন দোকান</h3>
+                <p class="text-[11px] leading-relaxed text-zinc-300">প্রতিটি মার্কেটে পকেট বাজারের নিবন্ধিত দোকানগুলো দেখুন। দোকানের প্রোফাইলে ঠিকানা/এলাকা দিলে সেই অনুযায়ী মার্কেটে দোকানটি দেখা যাবে।</p>
+                <div id="vendorMarketsList" class="space-y-2">
+                    <p class="text-[11px] text-zinc-400">লোড হচ্ছে…</p>
+                </div>
             </div>
         </div>
 
@@ -1774,6 +1922,49 @@
     </div>
 
     <!-- VENDOR QR CODE MODAL -->
+    <!-- Home QR Scanner Modal -->
+    <div id="qrScanModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-4 space-y-3 border border-zinc-700">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">🔲 দোকানের QR স্ক্যান করুন</h3>
+                <button onclick="closeQrScanner()" class="text-zinc-400 hover:text-white p-1" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <video id="scanVideo" class="pb-scan-video" playsinline muted></video>
+            <canvas id="scanCanvas" class="hidden"></canvas>
+            <p id="scanStatus" class="text-[11px] text-zinc-300 leading-relaxed">ক্যামেরা চালু হচ্ছে…</p>
+            <label class="block">
+                <span class="text-[11px] font-bold text-zinc-300">ক্যামেরা না চললে QR ছবি আপলোড করুন:</span>
+                <input type="file" id="scanFile" accept="image/*" onchange="onScanFile(event)" class="w-full mt-1.5 text-xs text-zinc-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-white file:text-xs file:font-bold">
+            </label>
+        </div>
+    </div>
+
+    <!-- Home Visual (Camera) Search Modal -->
+    <div id="visualSearchModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-4 space-y-3 border border-zinc-700 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">📷 ছবি দিয়ে পণ্য খুঁজুন</h3>
+                <button onclick="closeVisualSearch()" class="text-zinc-400 hover:text-white p-1" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-[11px] leading-relaxed text-zinc-400">পণ্যের ছবি তুলুন বা গ্যালারি থেকে দিন — ছবি দেখে পণ্য শনাক্ত করে আমাদের কোন দোকানে আছে তা দেখানো হবে।</p>
+            <div class="grid grid-cols-2 gap-2">
+                <label class="pb-home-tool-btn !flex-col !gap-1 py-3 cursor-pointer">
+                    <i class="fa-solid fa-camera text-base"></i> ক্যামেরা খুলুন
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="onVisualPhoto(event)">
+                </label>
+                <label class="pb-home-tool-btn !flex-col !gap-1 py-3 cursor-pointer">
+                    <i class="fa-solid fa-image text-base"></i> গ্যালারি থেকে ছবি
+                    <input type="file" accept="image/*" class="hidden" onchange="onVisualPhoto(event)">
+                </label>
+            </div>
+            <img id="vsPreview" alt="বেছে নেওয়া ছবি" class="hidden w-full rounded-xl border border-zinc-700 object-cover max-h-56">
+            <button id="vsSearchBtn" onclick="runVisualSearch()" disabled class="w-full py-3 rounded-xl glossy-button text-white font-bold text-sm disabled:opacity-40">🔍 এই পণ্যটি খুঁজুন</button>
+            <p id="vsStatus" class="text-[11px] text-zinc-300 leading-relaxed"></p>
+            <div id="vsLabels"></div>
+            <div id="vsResults" class="space-y-2.5"></div>
+        </div>
+    </div>
+
     <div id="vendorQrModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-sm rounded-2xl p-5 border border-zinc-700 shadow-2xl space-y-4 text-center">
             <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
@@ -2668,7 +2859,91 @@
             'রিভিউ জমা দিন': 'Submit Review', 'আপনার অভিজ্ঞতা লিখুন (ঐচ্ছিক)': 'Write your experience (optional)',
             'গোপনীয়তা নীতি': 'Privacy Policy', 'ডেলিভারি ও রিটার্ন শর্ত': 'Delivery & Return Terms',
             'সহায়তা': 'Support', 'অ্যাকাউন্ট মুছুন': 'Delete Account',
-            'পকেট বাজার (Pocket Bazar) • ঢাকার ভেতরে ডেলিভারি ৳৮০ • ঢাকার বাইরে ৳১৬০ • ক্যাশ অন ডেলিভারি': 'Pocket Bazar • Delivery ৳80 inside Dhaka • ৳160 outside Dhaka • Cash on Delivery'
+            'পকেট বাজার (Pocket Bazar) • ঢাকার ভেতরে ডেলিভারি ৳৮০ • ঢাকার বাইরে ৳১৬০ • ক্যাশ অন ডেলিভারি': 'Pocket Bazar • Delivery ৳80 inside Dhaka • ৳160 outside Dhaka • Cash on Delivery',
+            'বিক্রেতা হন / দোকান খুলুন (ফ্রি নিবন্ধন)': 'Become a Seller / Open a Shop (Free Registration)',
+            'নিবন্ধন সম্পূর্ণ ফ্রি': 'Registration is completely free',
+            'নিচের তথ্য দিয়ে আবেদন জমা দিলেই আপনার দোকানদার অ্যাকাউন্ট তৈরি হয়ে যাবে — এখনই কোনো পেমেন্ট লাগবে না। অ্যাকাউন্টে লগইন করে ড্যাশবোর্ড থেকে': 'Just submit the form below and your vendor account will be created — no payment is needed right now. Log in and, from the dashboard, pay',
+            'পেমেন্ট করে TrxID জমা দিলে অ্যাডমিন যাচাই করে অনুমোদন দেবেন; তখনই আপনার নিজস্ব QR কোড ও পণ্য যোগ করার সুবিধা চালু হবে। কমিশন মাত্র ৫%, আপনার আয় ৯৫%।': 'and submit the TrxID; once the admin verifies and approves, your own QR code and product adding will be activated. Commission is only 5%, your earning 95%.',
+            'ফ্রি নিবন্ধনের সার্ভার আপডেট এখনো প্রকাশিত হয়নি, তাই আপাতত পেমেন্ট করেই নিবন্ধন সম্পূর্ণ করতে হবে। পেমেন্ট মাধ্যম বেছে Send Money করে TrxID দিন — আপনার তথ্য আগের মতোই নিরাপদে জমা হবে।': 'The free-registration server update has not been published yet, so for now registration must be completed with payment. Choose a payment method, Send Money and enter the TrxID — your information will be stored securely as before.',
+            'আমার দোকান': 'My Shop', 'আমার QR কোড দেখুন': 'View My QR Code',
+            'ডাউনলোড': 'Download', 'লিংক কপি': 'Copy Link', 'শেয়ার': 'Share',
+            'QR কোড এখনো চালু হয়নি — পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর চালু হবে।': 'The QR code is not active yet — it will activate after payment verification and admin approval.',
+            'পেমেন্ট করুন': 'Make Payment', 'সাইনবোর্ড দেখুন': 'View Signboard',
+            '📍 ঠিকানা': '📍 Address', '📞 ফোন': '📞 Phone', 'ℹ️ বিস্তারিত': 'ℹ️ Details',
+            '🪪 লাইসেন্স নম্বর (ঐচ্ছিক)': '🪪 Licence Number (Optional)',
+            'দেওয়া হয়নি (ঐচ্ছিক)': 'Not provided (optional)',
+            'ভেন্ডর ড্যাশবোর্ড': 'Vendor Dashboard', '🏠 হোমপেজ ঘুরে দেখুন': '🏠 Browse Homepage',
+            'আমার QR': 'My QR',
+            '⏳ আপনার TrxID জমা হয়েছে — অ্যাডমিন যাচাই করে অনুমোদন দিলেই QR কোড ও পণ্য যোগ চালু হবে। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন।': '⏳ Your TrxID has been submitted — once the admin verifies and approves, your QR code and product adding will be activated. Meanwhile, set up your shop profile.',
+            '⏳ আপনার দোকান এখনো চালু হয়নি — QR কোড ও পণ্য যোগ চালু করতে পেমেন্ট ধাপে ৳২,০০০ পেমেন্ট করে TrxID জমা দিন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন, আর হোমপেজে পুরো প্ল্যাটফর্ম ঘুরে দেখুন।': '⏳ Your shop is not active yet — pay ৳2,000 in the payment step and submit the TrxID to activate your QR code and product adding. Meanwhile, set up your shop profile and browse the whole platform on the homepage.',
+            'নিবন্ধন ফি পেমেন্ট — ৳২,০০০': 'Registration Fee Payment — ৳2,000',
+            'বিকাশ বা নগদ — যেকোনো একটি মাধ্যম বেছে সেই নম্বরে': 'Choose bKash or Nagad and, to that number,',
+            'করে TrxID দিন। অ্যাডমিন TrxID মিলিয়ে অনুমোদন দিলেই আপনার QR কোড ও পণ্য যোগ চালু হবে।': 'Send Money and enter the TrxID. Once the admin matches the TrxID and approves, your QR code and product adding will be activated.',
+            'বেছে নিতে ট্যাপ করুন': 'Tap to select',
+            'Send Money করুন এই নম্বরে:': 'Send Money to this number:',
+            'নম্বর কপি করুন': 'Copy Number', 'TrxID জমা দিন': 'Submit TrxID',
+            'আপনার TrxID জমা হয়েছে।': 'Your TrxID has been submitted.',
+            'অ্যাডমিন TrxID মিলিয়ে অনুমোদন দিলেই QR কোড ও পণ্য যোগ চালু হবে। জমার খবর ইমেইলে জানানো হয়েছে।': 'Once the admin matches the TrxID and approves, your QR code and product adding will be activated. The submission has also been notified by email.',
+            'TrxID দিন (৬–২০ অক্ষর/সংখ্যা) *': 'Enter TrxID (6–20 letters/numbers) *',
+            'বেছে নিন।': 'Choose.', 'নম্বর দিন:': 'Enter the number:', 'পরিমাণ দিন:': 'Enter the amount:',
+            'টাকা।': 'taka.', 'কপি করে নিচের ঘরে বসান।': 'copy it and enter it in the box below.',
+            'QR কোড ও পণ্য যোগ এখনো লক করা আছে': 'QR code and product adding are still locked',
+            '🔒 আমার QR কোড — পেমেন্ট করে চালু করুন': '🔒 My QR Code — Pay to Activate',
+            '🔒 ক্যাটাগরি ও পণ্য যোগ — পেমেন্ট করে চালু করুন': '🔒 Add Category & Product — Pay to Activate',
+            'পেমেন্ট মাধ্যম ড্যাশবোর্ডে দেখানো হয় না — লক বাটনে চাপ দিলেই পেমেন্টের ধাপ খুলবে।': 'Payment methods are not shown on the dashboard — tap a locked button to open the payment step.',
+            'আমার দোকানের ক্যাটাগরি': 'My Shop Categories',
+            'নিজের ক্যাটাগরি যোগ করুন। পণ্য যোগের সময় নিজের ক্যাটাগরি বেছে দিলে পণ্যটি আপনার দোকানের সেই ক্যাটাগরিতেও থাকবে, আবার অ্যাপের মূল ক্যাটাগরিতেও যুক্ত হবে।': 'Add your own categories. When you choose your own category while adding a product, the product stays in that shop category and is also added to the app main category.',
+            'এখনো নিজের কোনো ক্যাটাগরি নেই।': 'No own category yet.',
+            'নিজের ক্যাটাগরি (ঐচ্ছিক) — নেই': 'Own category (optional) — None',
+            'নতুন ক্যাটাগরির নাম': 'New category name', '+ যোগ করুন': '+ Add',
+            'ক্যাটাগরি মুছুন': 'Delete category',
+            'মার্কেট ডিরেক্টরি — কোন মার্কেটে কোন দোকান': 'Market Directory — Which Shops in Which Market',
+            'প্রতিটি মার্কেটে পকেট বাজারের নিবন্ধিত দোকানগুলো দেখুন। দোকানের প্রোফাইলে ঠিকানা/এলাকা দিলে সেই অনুযায়ী মার্কেটে দোকানটি দেখা যাবে।': 'See the registered Pocket Bazar shops in each market. When a shop profile includes an address/area, the shop appears under the matching market.',
+            'লোড হচ্ছে…': 'Loading…', 'মার্কেট তালিকা লোড করা যায়নি।': 'Could not load the market list.',
+            'এখনো কোনো নিবন্ধিত দোকান নেই।': 'No registered shop yet.',
+            'দোকানের QR স্ক্যান': 'Scan Shop QR', 'ছবি দিয়ে খুঁজুন': 'Search by Photo',
+            '🔲 দোকানের QR স্ক্যান করুন': '🔲 Scan the Shop QR',
+            'ক্যামেরা চালু হচ্ছে…': 'Starting camera…',
+            'ক্যামেরা না চললে QR ছবি আপলোড করুন:': 'If the camera does not work, upload a QR photo:',
+            'বন্ধ করুন': 'Close',
+            '📷 ছবি দিয়ে পণ্য খুঁজুন': '📷 Find Products by Photo',
+            'পণ্যের ছবি তুলুন বা গ্যালারি থেকে দিন — ছবি দেখে পণ্য শনাক্ত করে আমাদের কোন দোকানে আছে তা দেখানো হবে।': 'Take a photo of a product or pick one from the gallery — the product will be identified from the photo and we will show which of our shops carry it.',
+            'ক্যামেরা খুলুন': 'Open Camera', 'গ্যালারি থেকে ছবি': 'Photo from Gallery',
+            'বেছে নেওয়া ছবি': 'Selected photo', '🔍 এই পণ্যটি খুঁজুন': '🔍 Find This Product',
+            'এই ব্রাউজারে ক্যামেরা পাওয়া যায়নি — নিচে QR ছবি আপলোড করে স্ক্যান করুন।': 'Camera is not available in this browser — upload a QR photo below to scan.',
+            'দোকানের QR কোডটি ক্যামেরার সামনে ধরুন…': 'Hold the shop QR code in front of the camera…',
+            'ক্যামেরার অনুমতি পাওয়া যায়নি — নিচে QR ছবি আপলোড করে স্ক্যান করুন।': 'Camera permission was not granted — upload a QR photo below to scan.',
+            'ছবি থেকে QR খুঁজছি…': 'Looking for a QR in the photo…',
+            'ছবিতে QR কোড পাওয়া যায়নি — আবার চেষ্টা করুন।': 'No QR code found in the photo — please try again.',
+            'ছবিটি পড়া যায়নি — আবার চেষ্টা করুন।': 'Could not read the photo — please try again.',
+            'এটি পকেট বাজারের দোকানের QR নয় — সঠিক QR স্ক্যান করুন।': 'This is not a Pocket Bazar shop QR — please scan the correct QR.',
+            'ছবি তৈরি — এবার খুঁজুন বাটনে চাপ দিন।': 'Photo ready — now tap the search button.',
+            'ছবি শনাক্ত করা হচ্ছে…': 'Identifying the photo…',
+            'সার্চ সার্ভিসে সমস্যা হয়েছে — কিছুক্ষণ পর আবার চেষ্টা করুন।': 'There was a problem with the search service — please try again shortly.',
+            '⚙️ ক্যামেরা সার্চের সেটআপ এখনো বাকি আছে — Google Cloud Vision API যুক্ত হলেই এই সার্চ চালু হবে। ততদিন উপরের লেখা সার্চ ব্যবহার করুন।': '⚙️ Camera search setup is still pending — this search will start working once the Google Cloud Vision API is connected. Until then, please use the text search above.',
+            'ছবিতে কোনো পণ্য শনাক্ত করা যায়নি — আরেকটু কাছ থেকে পরিষ্কার ছবি তুলুন।': 'No product could be identified in the photo — take a clearer photo from closer.',
+            'শনাক্ত করা হয়েছে:': 'Identified:', 'আমাদের দোকানে খুঁজছি…': 'Searching our shops…',
+            'এই পণ্যটি আমাদের দোকানে এখনো পাওয়া যায়নি। কাছাকাছি ক্যাটাগরি দেখুন:': 'This product is not available in our shops yet. See nearby categories:',
+            'কাছাকাছি ক্যাটাগরিও মেলেনি।': 'No nearby category matched either.',
+            'কাছাকাছি ক্যাটাগরি:': 'Nearby categories:',
+            'ছবির ফাইল বেছে নিন': 'Choose an image file', 'ছবিটি পড়া যায়নি': 'Could not read the photo',
+            'দোকানের লিংক কপি হয়েছে': 'Shop link copied',
+            'QR এখনো তৈরি হয়নি': 'QR is not ready yet', 'QR পোস্টার ডাউনলোড হয়েছে': 'QR poster downloaded',
+            'দোকানদার ড্যাশবোর্ড পাওয়া যায়নি': 'Vendor dashboard not found',
+            'প্রথমে বিকাশ বা নগদ বেছে নিন': 'First choose bKash or Nagad',
+            'আপনার TrxID ইতিমধ্যে জমা হয়েছে — যাচাই চলছে': 'Your TrxID has already been submitted — verification in progress',
+            'প্রথমে বিকাশ বা নগদ পেমেন্ট মাধ্যম বেছে নিন': 'First choose bKash or Nagad as the payment method',
+            'TrxID জমা হয়েছে — অ্যাডমিন যাচাই করে অনুমোদন দিলেই QR ও পণ্য যোগ চালু হবে।': 'TrxID submitted — once the admin verifies and approves, QR and product adding will be activated.',
+            'অনুমোদনের পর ক্যাটাগরি যোগ করতে পারবেন': 'You can add categories after approval',
+            'ক্যাটাগরির নাম দিন': 'Enter a category name',
+            'এই ক্যাটাগরি আগেই আছে': 'This category already exists',
+            'ক্যাটাগরি যোগ হয়েছে': 'Category added', 'ক্যাটাগরি মোছা হয়েছে': 'Category deleted',
+            'পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন।': 'You can add products after payment verification and admin approval.',
+            'নিবন্ধন জমা হয়েছে। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। অনুমোদনের পর ড্যাশবোর্ডে আপনার দোকানের QR কোড পাবেন।': 'Registration submitted. You can add products after payment verification and admin approval. After approval, you will get your shop QR code on the dashboard.',
+            'আপনার অ্যাকাউন্ট তৈরি হয়েছে। এখন পেমেন্ট মাধ্যম বেছে TrxID দিয়ে নিবন্ধন সম্পূর্ণ করুন।': 'Your account has been created. Now choose a payment method and complete the registration with the TrxID.',
+            'ফ্রি নিবন্ধন সম্পূর্ণ হয়েছে! দোকানদার পোর্টালে লগইন করুন — ড্যাশবোর্ড থেকে পেমেন্ট করে TrxID জমা দিলে অ্যাডমিন অনুমোদনের পর আপনার QR কোড ও পণ্য যোগ চালু হবে।': 'Free registration complete! Log in to the vendor portal — pay from the dashboard and submit the TrxID; after admin approval, your QR code and product adding will be activated.',
+            'এখনো জমা হয়নি (ফ্রি নিবন্ধন)': 'Not submitted yet (free registration)',
+            'জমা হয়নি': 'Not submitted', 'যাচাই করুন': 'Verify'
         };
         // বাক্যাংশ: গতিশীল লেখার (যেমন "মালিক: নাম", "স্টক: ১২") ভেতরের অংশ।
         const I18N_PHRASES = [
@@ -2695,7 +2970,11 @@
             ['দোকানদার', 'Vendor'], ['ক্রেতা', 'Customer'], ['অ্যাডমিন', 'Admin'],
             ['ক্যাশ অন ডেলিভারি', 'Cash on Delivery'], ['বিকাশ পার্সোনাল', 'bKash Personal'],
             ['নগদ পার্সোনাল', 'Nagad Personal'], ['কমিশন', 'Commission'],
-            ['সর্বশেষ আপডেট:', 'Last updated:'], ['রিভিউ দিন:', 'Give a review:'], ['কুপন ছাড়', 'Coupon discount']
+            ['সর্বশেষ আপডেট:', 'Last updated:'], ['রিভিউ দিন:', 'Give a review:'], ['কুপন ছাড়', 'Coupon discount'],
+            ['(অপেক্ষায়)', '(pending)'], ['টি মিলে যাওয়া পণ্য পাওয়া গেছে:', ' matching products found:'],
+            ['টি দোকান', ' shops'], ['মাধ্যম:', 'Method:'], ['মালিক:', 'Owner:'], ['এলাকা:', 'Area:'],
+            ['অ্যাপ খুলুন অথবা', 'Open the app or'], ['পিন দিয়ে পেমেন্ট নিশ্চিত করুন।', 'PIN to confirm the payment.'],
+            ['সফল হলে SMS/অ্যাপ থেকে', 'If successful, from the SMS/app']
         ].sort((a, b) => b[0].length - a[0].length);
         const i18nTextOriginal = new WeakMap();
         const i18nTextShown = new WeakMap();
@@ -3080,7 +3359,8 @@
             });
 
             if (query) {
-                // হালকা র‍্যাংকিং: নামে হুবহু/শুরুতে/ভেতরে মিল আগে, তারপর জেনেরিক,
+                // হালকা র‍্যাংকিং: আসল ছবিওয়ালা পণ্য আগে (Chief-এর নির্দেশ,
+                // ২০২৬-১২-২৬), তারপর নামে হুবহু/শুরুতে/ভেতরে মিল, জেনেরিক,
                 // শেষে শুধু ক্যাটাগরি/বিবরণে মিল — যাতে অপ্রাসঙ্গিক পণ্য নিচে থাকে।
                 const rankTokens = query.split(/\s+/).filter(Boolean);
                 const rankOf = (item) => {
@@ -3094,7 +3374,8 @@
                     if (generic && (generic.includes(query) || rankTokens.some(t => generic.includes(t)))) return 4;
                     return 5;
                 };
-                filtered.sort((a, b) => rankOf(a) - rankOf(b));
+                const photoRank = (item) => (isSafeProductImage(item.image) ? 0 : 1);
+                filtered.sort((a, b) => (photoRank(a) - photoRank(b)) || (rankOf(a) - rankOf(b)));
             }
 
             $('prodCountBadge').textContent = query
@@ -3766,15 +4047,15 @@
         function notifyChiefOfVendorRegistration(info) {
             try {
                 const payload = new URLSearchParams({
-                    _subject: 'নতুন দোকান নিবন্ধন — Pocket Bazar: ' + info.storeName,
+                    _subject: (info.subject || 'নতুন দোকান নিবন্ধন — Pocket Bazar: ') + info.storeName,
                     _template: 'table',
                     _captcha: 'false',
                     'দোকানের নাম': info.storeName,
                     'মালিকের নাম': info.owner,
                     'ফোন': info.phone,
                     'অ্যাকাউন্ট ইমেইল': info.email,
-                    'পেমেন্ট মাধ্যম': info.paymentMethod === 'bkash' ? 'বিকাশ (bKash)' : 'নগদ (Nagad)',
-                    'TrxID': info.trxId,
+                    'পেমেন্ট মাধ্যম': info.paymentMethod === 'bkash' ? 'বিকাশ (bKash)' : info.paymentMethod === 'nagad' ? 'নগদ (Nagad)' : 'এখনো পেমেন্ট হয়নি (ফ্রি নিবন্ধন)',
+                    'TrxID': info.trxId || '—',
                     'নিবন্ধনের সময়': new Date().toLocaleString('bn-BD'),
                     'অ্যাডমিন লিংক (TrxID যাচাই ও অনুমোদন)': 'https://pocket-bazar.vercel.app/?admin=1'
                 });
@@ -3784,6 +4065,20 @@
                     body: payload
                 }).catch(() => {});
             } catch (e) { /* ইমেইল পাঠানো ব্যর্থ হলেও নিবন্ধন চলবে */ }
+        }
+
+        /* ফ্রি নিবন্ধনের fallback অবস্থা: published rules এখনো ফ্রি create
+           সমর্থন না করলে registerVendorAccount প্রোফাইল লিখতে পারে না;
+           তখন একই অ্যাকাউন্টে পেমেন্টসহ প্রোফাইল সম্পূর্ণ করা হয়। */
+        let pendingFreeReg = null;
+
+        function showRegFallbackPayment() {
+            $('regFreeNote')?.classList.add('hidden');
+            $('regPaidBlock')?.classList.remove('hidden');
+            $('regFallbackNote')?.classList.remove('hidden');
+            $('vTrxWrap')?.classList.remove('hidden');
+            $('vEmail').readOnly = true;
+            $('regPaidBlock')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         async function registerVendor() {
@@ -3800,40 +4095,69 @@
             if (owner.length < 3) return toast('মালিকের নাম দিন', 'error');
             if (!isEmail(email)) return toast('সঠিক ইমেইল দিন', 'error');
             if (!isPhone(phoneRaw)) return toast('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', 'error');
-            if (!isStrong(pass, 8)) return toast('পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন', 'error');
-            if (!selectedVendorPayment) return toast('প্রথমে বিকাশ বা নগদ পেমেন্ট মাধ্যম বেছে নিন', 'error');
-            if (!isTrxId(trxId)) return toast(`সঠিক ${VENDOR_PAYMENT_METHODS[selectedVendorPayment].shortLabel} TrxID দিন (৬–২০ অক্ষর/সংখ্যা)`, 'error');
             if (address.length < 5) return toast('দোকানের পূর্ণ ঠিকানা দিন', 'error');
 
             const phone = normPhone(phoneRaw);
+            const baseProfile = { name: owner, owner, storeName, email, phone, drugLicense, address };
+
+            // Fallback ধাপ: অ্যাকাউন্ট তৈরি হয়ে আছে, এখন পেমেন্টসহ সম্পূর্ণ।
+            if (pendingFreeReg) {
+                if (!selectedVendorPayment) return toast('প্রথমে বিকাশ বা নগদ পেমেন্ট মাধ্যম বেছে নিন', 'error');
+                if (!isTrxId(trxId)) return toast(`সঠিক ${VENDOR_PAYMENT_METHODS[selectedVendorPayment].shortLabel} TrxID দিন (৬–২০ অক্ষর/সংখ্যা)`, 'error');
+                try {
+                    await (await fb()).completeVendorProfile(pendingFreeReg.uid, {
+                        ...baseProfile,
+                        paymentMethod: selectedVendorPayment,
+                        paymentNumber: VENDOR_PAYMENT_METHODS[selectedVendorPayment].number,
+                        registrationFee: 2000,
+                        trxId,
+                        feePaid: 2000,
+                        feeStatus: 'manual_verification_required',
+                        paymentStatus: 'submitted'
+                    });
+                    notifyChiefOfVendorRegistration({
+                        storeName, owner, phone, email,
+                        paymentMethod: selectedVendorPayment,
+                        trxId
+                    });
+                    pendingFreeReg = null;
+                    ['vStoreName', 'vOwnerName', 'vEmail', 'vPhone', 'vPass', 'vTrxId', 'vDrugLicense', 'vAddress']
+                        .forEach(id => $(id).value = '');
+                    $('vEmail').readOnly = false;
+                    resetVendorPaymentSelection();
+                    toast('নিবন্ধন জমা হয়েছে। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। অনুমোদনের পর ড্যাশবোর্ডে আপনার দোকানের QR কোড পাবেন।', 'success');
+                    switchTab('home');
+                } catch (e) {
+                    toast(fbError(e), 'error');
+                }
+                return;
+            }
+
+            if (!isStrong(pass, 8)) return toast('পাসওয়ার্ড ৮+ অক্ষর, অক্ষর ও সংখ্যা দিন', 'error');
             try {
-                const created = await (await fb()).registerVendor(email, pass, {
-                    name: owner,
-                    owner,
-                    storeName,
-                    email,
-                    phone,
-                    paymentMethod: selectedVendorPayment,
-                    paymentNumber: VENDOR_PAYMENT_METHODS[selectedVendorPayment].number,
-                    registrationFee: 2000,
-                    trxId,
-                    drugLicense,
-                    address,
-                    feePaid: 2000,
-                    feeStatus: 'manual_verification_required'
+                const created = await (await fb()).registerVendorAccount(email, pass, {
+                    ...baseProfile,
+                    paymentStatus: 'unpaid'
                 });
+                if (!created.profileWritten) {
+                    // published rules এখনো ফ্রি নিবন্ধন সমর্থন করে না —
+                    // নিবন্ধন না ভেঙে পেমেন্ট ধাপটি দেখানো হয়।
+                    pendingFreeReg = { uid: created.uid, email };
+                    showRegFallbackPayment();
+                    toast('আপনার অ্যাকাউন্ট তৈরি হয়েছে। এখন পেমেন্ট মাধ্যম বেছে TrxID দিয়ে নিবন্ধন সম্পূর্ণ করুন।', 'success');
+                    return;
+                }
                 // Chief-কে ইমেইল সতর্কতা (fire-and-forget; ব্যর্থ হলেও নিবন্ধন সম্পূর্ণ)।
                 notifyChiefOfVendorRegistration({
                     storeName, owner, phone, email,
-                    paymentMethod: selectedVendorPayment,
-                    trxId
+                    paymentMethod: 'free',
+                    trxId: ''
                 });
                 ['vStoreName', 'vOwnerName', 'vEmail', 'vPhone', 'vPass', 'vTrxId', 'vDrugLicense', 'vAddress']
                     .forEach(id => $(id).value = '');
                 resetVendorPaymentSelection();
-                toast('নিবন্ধন জমা হয়েছে। পেমেন্ট যাচাই ও অ্যাডমিন অনুমোদনের পর পণ্য যোগ করতে পারবেন। অনুমোদনের পর ড্যাশবোর্ডে আপনার দোকানের QR কোড পাবেন।', 'success');
-                switchTab('home');
-                // QR কোড শুধু অনুমোদিত দোকানদারের জন্য — নিবন্ধনের পরপরই দেখানো হয় না।
+                toast('ফ্রি নিবন্ধন সম্পূর্ণ হয়েছে! দোকানদার পোর্টালে লগইন করুন — ড্যাশবোর্ড থেকে পেমেন্ট করে TrxID জমা দিলে অ্যাডমিন অনুমোদনের পর আপনার QR কোড ও পণ্য যোগ চালু হবে।', 'success');
+                openAccountPortal('vendor');
             } catch (e) {
                 toast(fbError(e), 'error');
             }
@@ -3946,13 +4270,24 @@
                 return;
             }
             $('vPendingBanner')?.classList.toggle('hidden', me.status !== 'pending');
+            if (me.status === 'pending' && $('vPendingBanner')) {
+                $('vPendingBanner').textContent = (me.paymentStatus === 'submitted' || me.trxId)
+                    ? '⏳ আপনার TrxID জমা হয়েছে — অ্যাডমিন যাচাই করে অনুমোদন দিলেই QR কোড ও পণ্য যোগ চালু হবে। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন।'
+                    : '⏳ আপনার দোকান এখনো চালু হয়নি — QR কোড ও পণ্য যোগ চালু করতে পেমেন্ট ধাপে ৳২,০০০ পেমেন্ট করে TrxID জমা দিন। এর মধ্যে দোকানের প্রোফাইল সাজিয়ে রাখুন, আর হোমপেজে পুরো প্ল্যাটফর্ম ঘুরে দেখুন।';
+            }
             // মালিকের নিয়ম (২০২৬-১২-১৩): পেমেন্ট TrxID যাচাই ও অ্যাডমিন
             // অনুমোদনের আগে পণ্য যোগের কোনো অ্যাক্সেস নেই।
             $('vendorProductPanel')?.classList.toggle('hidden', me.status !== 'approved');
+            $('vendorCatsPanel')?.classList.toggle('hidden', me.status !== 'approved');
             $('vProductLocked')?.classList.toggle('hidden', me.status === 'approved');
             $('vDashStoreName').textContent = me.storeName;
             $('vDashMeta').textContent = `কমিশন: ৫% | বিক্রেতার আয়: ৯৫%${me.drugLicense ? ' | ড্রাগ লাইসেন্স: ' + me.drugLicense : ''}`;
             prefillShopProfileForm(me);
+            renderSignBoard(me);
+            renderVendorInfoBoxes(me);
+            renderDashPaymentState(me);
+            renderShopCategories(me);
+            renderVendorMarkets();
 
             const myProds = products.filter(p => p.vendorId === me.id && p.status !== 'cancelled');
             let gross = 0;
@@ -3986,10 +4321,10 @@
                 div.innerHTML = `
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <span class="text-2xl">${esc(item.emoji || '📦')}</span>
+                            ${isSafeProductImage(item.image) ? `<img src="${esc(item.image)}" alt="" class="w-10 h-10 rounded-lg object-cover border border-zinc-700 shrink-0">` : `<span class="text-2xl">${esc(item.emoji || '📦')}</span>`}
                             <div>
                                 <h4 class="font-bold text-white">${esc(item.name)}</h4>
-                                <div class="text-[10px] text-zinc-400">${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : item.categoryId)} • <strong class="text-accentRed">${formatPrice(item.price)}</strong>${item.status === 'pending' ? ' • <span class="text-amber-400 font-bold">⏳ অনুমোদনের অপেক্ষায়</span>' : item.status === 'inactive' ? ' • <span class="text-zinc-500 font-bold">বন্ধ</span>' : ''}</div>
+                                <div class="text-[10px] text-zinc-400">${esc(cat ? (currentLang === 'bn' ? cat.bn : cat.en) : item.categoryId)}${item.shopCategory ? ' • 🏷️ ' + esc(item.shopCategory) : ''} • <strong class="text-accentRed">${formatPrice(item.price)}</strong>${item.status === 'pending' ? ' • <span class="text-amber-400 font-bold">⏳ অনুমোদনের অপেক্ষায়</span>' : item.status === 'inactive' ? ' • <span class="text-zinc-500 font-bold">বন্ধ</span>' : ''}</div>
                             </div>
                         </div>
                         <button class="cancel-btn px-2.5 py-1 rounded-lg bg-zinc-800 text-red-400 text-[11px] font-bold">বাতিল</button>
@@ -4002,6 +4337,310 @@
                 div.querySelector('.cancel-btn').onclick = () => setProductStatus(item.id, 'cancelled');
                 div.querySelector('.upd-btn').onclick = () => updateProductPrice(item.id, inputId);
                 list.appendChild(div);
+            });
+        }
+
+        /* ---------- সাইনবোর্ড / তথ্য বাক্স / পেমেন্ট ধাপ / নিজের ক্যাটাগরি / মার্কেট ---------- */
+        function flipSignBoard(toBack) {
+            $('signFlip')?.classList.toggle('flipped', !!toBack);
+        }
+
+        function renderSignBoard(me) {
+            const nameEl = $('signShopName');
+            if (nameEl) nameEl.textContent = me.storeName || 'আমার দোকান';
+            const approved = me.status === 'approved';
+            const ready = $('signQrReady');
+            const locked = $('signQrLocked');
+            if (ready) { ready.classList.toggle('hidden', !approved); ready.classList.toggle('flex', approved); }
+            if (locked) { locked.classList.toggle('hidden', approved); locked.classList.toggle('flex', !approved); }
+            if (approved) renderQrInto($('signQrWrap'), vendorShopUrl(me.id));
+        }
+
+        async function copySignQrLink() {
+            const me = getActiveVendor();
+            if (!me) return;
+            const url = vendorShopUrl(me.id);
+            try { await copyTextWithFallback(url); toast('দোকানের লিংক কপি হয়েছে', 'success'); }
+            catch (e) { toast('লিংকটি হাতে কপি করুন: ' + url, 'error'); }
+        }
+
+        async function shareSignQr() {
+            const me = getActiveVendor();
+            if (!me) return;
+            const url = vendorShopUrl(me.id);
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: me.storeName || 'পকেট বাজার দোকান', text: 'স্ক্যান/ক্লিক করে সরাসরি আমার পকেট বাজার দোকানে ঢুকুন', url });
+                    return;
+                } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            await copySignQrLink();
+        }
+
+        function downloadSignQr() {
+            const me = getActiveVendor();
+            const qrCanvas = $('signQrWrap')?.querySelector('canvas');
+            if (!me || !qrCanvas) return toast('QR এখনো তৈরি হয়নি', 'error');
+            const poster = document.createElement('canvas');
+            poster.width = 640; poster.height = 760;
+            const ctx = poster.getContext('2d');
+            ctx.fillStyle = '#0A1A38'; ctx.fillRect(0, 0, poster.width, poster.height);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 38px sans-serif';
+            ctx.fillText(me.storeName || 'আমার দোকান', poster.width / 2, 72);
+            ctx.font = '23px sans-serif';
+            ctx.fillStyle = '#F5C044';
+            ctx.fillText('পকেট বাজার — Pocket Bazar', poster.width / 2, 114);
+            const qrSize = 430;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect((poster.width - qrSize) / 2 - 14, 142, qrSize + 28, qrSize + 28);
+            ctx.drawImage(qrCanvas, (poster.width - qrSize) / 2, 156, qrSize, qrSize);
+            ctx.fillStyle = '#E5E7EB';
+            ctx.font = '22px sans-serif';
+            ctx.fillText('স্ক্যান করলেই সরাসরি এই দোকান', poster.width / 2, 664);
+            ctx.font = '19px monospace';
+            ctx.fillText(vendorShopUrl(me.id), poster.width / 2, 704);
+            const a = document.createElement('a');
+            a.download = 'pocket-bazar-shop-qr.png';
+            a.href = poster.toDataURL('image/png');
+            a.click();
+            toast('QR পোস্টার ডাউনলোড হয়েছে', 'success');
+        }
+
+        function renderVendorInfoBoxes(me) {
+            const set = (id, val) => { const el = $(id); if (el) el.textContent = val || '—'; };
+            set('infoAddress', me.shopAddress || me.address || '');
+            set('infoPhone', me.phone || '');
+            const details = [
+                me.owner ? 'মালিক: ' + me.owner : '',
+                me.shopArea ? 'এলাকা: ' + me.shopArea : '',
+                me.email || ''
+            ].filter(Boolean).join(' • ');
+            set('infoDetails', details);
+            set('infoLicence', me.drugLicense ? me.drugLicense : 'দেওয়া হয়নি (ঐচ্ছিক)');
+        }
+
+        /* ----- ড্যাশবোর্ড পেমেন্ট ধাপ (সাধারণত লুকানো) ----- */
+        let dashPaymentMethod = null;
+        function vendorPaymentSubmitted(me) {
+            return !!me && (me.paymentStatus === 'submitted' || !!me.trxId);
+        }
+        function renderDashPaymentState(me) {
+            const panel = $('dashPayPanel');
+            if (!panel) return;
+            if (me.status === 'approved') { panel.classList.add('hidden'); return; }
+            if (vendorPaymentSubmitted(me)) {
+                panel.classList.remove('hidden');
+                $('dashPayForm')?.classList.add('hidden');
+                $('dashPaySubmitted')?.classList.remove('hidden');
+                const meta = $('dashPaySubmittedMeta');
+                if (meta) meta.textContent = `মাধ্যম: ${me.paymentMethod === 'bkash' ? 'বিকাশ' : me.paymentMethod === 'nagad' ? 'নগদ' : ''} • TrxID: ${me.trxId || ''}`;
+            }
+        }
+        function openDashPayment() {
+            const me = getActiveVendor();
+            if (!me) return toast('দোকানদার ড্যাশবোর্ড পাওয়া যায়নি', 'error');
+            if (me.status === 'approved') return;
+            const panel = $('dashPayPanel');
+            if (!panel) return;
+            if (vendorPaymentSubmitted(me)) renderDashPaymentState(me);
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function selectDashPayment(method) {
+            const info = VENDOR_PAYMENT_METHODS[method];
+            if (!info) return;
+            dashPaymentMethod = method;
+            [['bkash', 'dashPayCardBkash', '#ec4899'], ['nagad', 'dashPayCardNagad', '#f97316']].forEach(([key, id, color]) => {
+                const card = $(id);
+                if (!card) return;
+                const active = key === method;
+                card.setAttribute('aria-pressed', active ? 'true' : 'false');
+                card.style.borderColor = active ? color : '';
+                card.style.boxShadow = active ? `0 0 0 2px ${color}` : '';
+                card.style.background = active ? 'rgba(255,255,255,0.08)' : '';
+            });
+            $('dashPayMethodTitle').textContent = `${info.label} — Send Money`;
+            $('dashPayNumber').textContent = info.number;
+            $('dashPaySteps').innerHTML = [
+                `${info.shortLabel} অ্যাপ খুলুন অথবা ${info.ussd} ডায়াল করুন।`,
+                `<strong class="text-white">Send Money</strong> বেছে নিন।`,
+                `নম্বর দিন: <span class="font-mono font-bold text-white">${info.number}</span> (${info.label})।`,
+                `পরিমাণ দিন: <strong class="text-white">2000</strong> টাকা।`,
+                `আপনার ${info.shortLabel} পিন দিয়ে পেমেন্ট নিশ্চিত করুন।`,
+                `সফল হলে SMS/অ্যাপ থেকে <strong class="text-white">TrxID</strong> কপি করে নিচের ঘরে বসান।`
+            ].map(step => `<li>${step}</li>`).join('');
+            $('dashTrxId').placeholder = `${info.shortLabel} TrxID (৬–২০ অক্ষর/সংখ্যা) *`;
+            $('dashPayDetail').classList.remove('hidden');
+        }
+        async function copyDashPaymentNumber() {
+            const info = VENDOR_PAYMENT_METHODS[dashPaymentMethod];
+            if (!info) return toast('প্রথমে বিকাশ বা নগদ বেছে নিন', 'error');
+            try {
+                await copyTextWithFallback(info.number);
+                toast(`${info.label} নম্বর কপি হয়েছে: ${info.number}`, 'success');
+            } catch (e) {
+                toast(`নম্বরটি হাতে লিখে নিন: ${info.number}`, 'error');
+            }
+        }
+        async function submitDashPayment() {
+            const me = getActiveVendor();
+            if (!me) return toast('অনুমতি নেই', 'error');
+            if (me.status === 'approved') return;
+            if (vendorPaymentSubmitted(me)) return toast('আপনার TrxID ইতিমধ্যে জমা হয়েছে — যাচাই চলছে', 'error');
+            if (!dashPaymentMethod) return toast('প্রথমে বিকাশ বা নগদ পেমেন্ট মাধ্যম বেছে নিন', 'error');
+            const trxId = cap($('dashTrxId').value, 20);
+            if (!isTrxId(trxId)) return toast(`সঠিক ${VENDOR_PAYMENT_METHODS[dashPaymentMethod].shortLabel} TrxID দিন (৬–২০ অক্ষর/সংখ্যা)`, 'error');
+            try {
+                await (await fb()).submitVendorPayment(me.id, {
+                    paymentMethod: dashPaymentMethod,
+                    paymentNumber: VENDOR_PAYMENT_METHODS[dashPaymentMethod].number,
+                    trxId
+                });
+                Object.assign(me, {
+                    paymentMethod: dashPaymentMethod,
+                    paymentNumber: VENDOR_PAYMENT_METHODS[dashPaymentMethod].number,
+                    registrationFee: 2000,
+                    trxId,
+                    feePaid: 2000,
+                    feeStatus: 'manual_verification_required',
+                    paymentStatus: 'submitted'
+                });
+                if (currentProfile && currentProfile.id === me.id) Object.assign(currentProfile, me);
+                notifyChiefOfVendorRegistration({
+                    storeName: me.storeName, owner: me.owner, phone: me.phone, email: me.email,
+                    paymentMethod: dashPaymentMethod, trxId,
+                    subject: 'দোকান পেমেন্ট জমা (TrxID যাচাই করুন) — Pocket Bazar: '
+                });
+                logAudit('vendor:' + me.id, 'payment_submit', trxId);
+                toast('TrxID জমা হয়েছে — অ্যাডমিন যাচাই করে অনুমোদন দিলেই QR ও পণ্য যোগ চালু হবে।', 'success');
+                renderVendorDashboard();
+            } catch (e) {
+                toast(fbError(e), 'error');
+            }
+        }
+
+        /* ----- দোকানদারের নিজের ক্যাটাগরি ----- */
+        function renderShopCategories(me) {
+            const cats = Array.isArray(me.shopCategories) ? me.shopCategories : [];
+            const list = $('shopCatsList');
+            if (list) {
+                list.innerHTML = '';
+                if (!cats.length) {
+                    const span = document.createElement('span');
+                    span.className = 'text-[11px] text-zinc-400';
+                    span.textContent = 'এখনো নিজের কোনো ক্যাটাগরি নেই।';
+                    list.appendChild(span);
+                }
+                cats.forEach(name => {
+                    const chip = document.createElement('span');
+                    chip.className = 'pb-cat-chip';
+                    const label = document.createElement('span');
+                    label.textContent = name;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = '✕';
+                    btn.setAttribute('aria-label', 'ক্যাটাগরি মুছুন');
+                    btn.onclick = () => removeShopCategory(name);
+                    chip.append(label, btn);
+                    list.appendChild(chip);
+                });
+            }
+            const sel = $('vpShopCategory');
+            if (sel) {
+                const prev = sel.value;
+                sel.innerHTML = '<option value="">নিজের ক্যাটাগরি (ঐচ্ছিক) — নেই</option>'
+                    + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+                if (cats.includes(prev)) sel.value = prev;
+            }
+        }
+        async function addShopCategory() {
+            const me = getActiveVendor();
+            if (!me || me.status !== 'approved') return toast('অনুমোদনের পর ক্যাটাগরি যোগ করতে পারবেন', 'error');
+            const name = cap($('newShopCatName').value, 40).trim();
+            if (name.length < 2) return toast('ক্যাটাগরির নাম দিন', 'error');
+            const cats = Array.isArray(me.shopCategories) ? [...me.shopCategories] : [];
+            if (cats.includes(name)) return toast('এই ক্যাটাগরি আগেই আছে', 'error');
+            cats.push(name);
+            try {
+                me.shopCategories = await (await fb()).updateVendorShopCategories(me.id, cats);
+                if (currentProfile && currentProfile.id === me.id) currentProfile.shopCategories = me.shopCategories;
+                $('newShopCatName').value = '';
+                renderShopCategories(me);
+                toast('ক্যাটাগরি যোগ হয়েছে', 'success');
+            } catch (e) { toast(fbError(e), 'error'); }
+        }
+        async function removeShopCategory(name) {
+            const me = getActiveVendor();
+            if (!me || me.status !== 'approved') return;
+            const cats = (Array.isArray(me.shopCategories) ? me.shopCategories : []).filter(c => c !== name);
+            try {
+                me.shopCategories = await (await fb()).updateVendorShopCategories(me.id, cats);
+                if (currentProfile && currentProfile.id === me.id) currentProfile.shopCategories = me.shopCategories;
+                renderShopCategories(me);
+                toast('ক্যাটাগরি মোছা হয়েছে', 'success');
+            } catch (e) { toast(fbError(e), 'error'); }
+        }
+
+        /* ----- মার্কেট ডিরেক্টরি (ড্যাশবোর্ড): MARKETS + আসল publicShops তথ্য ----- */
+        let vendorMarketsCache = null;
+        async function renderVendorMarkets() {
+            const wrap = $('vendorMarketsList');
+            if (!wrap || vendorMarketsCache === 'loading') return;
+            if (!vendorMarketsCache) {
+                vendorMarketsCache = 'loading';
+                try {
+                    vendorMarketsCache = await (await fb()).listPublicShops();
+                } catch (e) {
+                    vendorMarketsCache = null;
+                    wrap.innerHTML = '<p class="text-[11px] text-zinc-400">মার্কেট তালিকা লোড করা যায়নি।</p>';
+                    return;
+                }
+            }
+            const shops = (vendorMarketsCache || []).filter(s => s && s.storeName);
+            const matchesFor = (m) => {
+                const keys = new Set();
+                const core = m.n.replace(/বাজার|মার্কেট/g, '').trim();
+                if (core.length >= 3) keys.add(core);
+                (m.a || '').split(',').map(s => s.trim()).filter(s => s.length >= 3).forEach(s => keys.add(s));
+                return shops.filter(s => {
+                    const hay = `${s.shopArea || ''} ${s.shopAddress || ''}`;
+                    for (const k of keys) if (hay.includes(k)) return true;
+                    return false;
+                });
+            };
+            const withShops = [];
+            const withoutShops = [];
+            MARKETS.forEach(m => {
+                const found = matchesFor(m);
+                (found.length ? withShops : withoutShops).push({ m, found });
+            });
+            wrap.innerHTML = '';
+            [...withShops, ...withoutShops].forEach(({ m, found }) => {
+                const details = document.createElement('details');
+                details.className = 'pb-market-item';
+                if (found.length) details.open = true;
+                const summary = document.createElement('summary');
+                summary.textContent = `🏬 ${m.n} — ${m.a} (${found.length}টি দোকান)`;
+                details.appendChild(summary);
+                const body = document.createElement('div');
+                body.className = 'px-3 pb-3';
+                if (!found.length) {
+                    const span = document.createElement('span');
+                    span.className = 'text-[11px] text-zinc-400';
+                    span.textContent = 'এখনো কোনো নিবন্ধিত দোকান নেই।';
+                    body.appendChild(span);
+                } else {
+                    found.forEach(s => {
+                        const chip = document.createElement('span');
+                        chip.className = 'pb-shop-chip';
+                        chip.textContent = s.storeName + (s.status === 'approved' ? '' : ' (অপেক্ষায়)');
+                        body.appendChild(chip);
+                    });
+                }
+                details.appendChild(body);
+                wrap.appendChild(details);
             });
         }
 
@@ -4018,6 +4657,7 @@
             const stock = Math.max(0, Number($('vpStock').value) || 0);
             const categoryId = $('vpCategory').value;
             if (!catMap[categoryId] || categoryId === 'all') return toast('সঠিক ক্যাটাগরি নির্বাচন করুন', 'error');
+            const shopCategory = cap($('vpShopCategory')?.value || '', 40);
             const emoji = cap($('vpEmoji').value, 4) || (catMap[categoryId].emoji || '📦');
             const description = cap($('vpDesc').value, 500);
             const pharma = readPharmaPayload('vp', categoryId);
@@ -4033,6 +4673,7 @@
                     stock,
                     emoji,
                     ...(isSafeProductImage(productPhotoDataUrl.vp) ? { image: productPhotoDataUrl.vp } : {}),
+                    ...(shopCategory ? { shopCategory } : {}),
                     description,
                     badge: PHARMA_CATS.has(categoryId) ? 'ফার্মা' : 'নতুন',
                     vendorId: me.id,
@@ -4417,8 +5058,10 @@
                     </div>
                     <div class="text-zinc-300">মালিক: ${esc(v.owner)} (${esc(v.phone)})</div>
                     <div class="text-zinc-400">ইমেইল: ${esc(v.email || '')}</div>
-                    <div class="text-zinc-300">পেমেন্ট: <strong class="text-white">${esc(v.paymentMethod === 'bkash' ? 'বিকাশ পার্সোনাল' : v.paymentMethod === 'nagad' ? 'নগদ পার্সোনাল' : 'উল্লেখ নেই')}</strong>${v.paymentNumber ? ' <span class="font-mono">' + esc(v.paymentNumber) + '</span>' : ''} | ফি: ৳${esc(v.registrationFee || v.feePaid || 2000)}</div>
-                    <div class="text-zinc-400 font-mono text-[11px]">TrxID: <strong class="text-accentRed">${esc(v.trxId)}</strong>${v.drugLicense ? ' | DL: ' + esc(v.drugLicense) : ''}</div>
+                    <div class="text-zinc-300">পেমেন্ট: ${v.trxId
+                        ? `<strong class="text-white">${esc(v.paymentMethod === 'bkash' ? 'বিকাশ পার্সোনাল' : v.paymentMethod === 'nagad' ? 'নগদ পার্সোনাল' : 'উল্লেখ নেই')}</strong>${v.paymentNumber ? ' <span class="font-mono">' + esc(v.paymentNumber) + '</span>' : ''} | ফি: ৳${esc(v.registrationFee || v.feePaid || 2000)}`
+                        : '<strong class="text-amber-300">এখনো জমা হয়নি (ফ্রি নিবন্ধন)</strong>'}</div>
+                    <div class="text-zinc-400 font-mono text-[11px]">TrxID: ${v.trxId ? `<strong class="text-accentRed">${esc(v.trxId)}</strong>` : '<span class="text-zinc-500">জমা হয়নি</span>'}${v.paymentStatus === 'submitted' ? ' • <span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 font-bold font-sans">যাচাই করুন</span>' : ''}${v.drugLicense ? ' | DL: ' + esc(v.drugLicense) : ''}</div>
                     <div class="flex flex-wrap gap-2 pt-2 border-t border-zinc-800">
                         ${v.status !== 'approved' ? '<button class="act-approve px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">অনুমোদন করুন</button>' : ''}
                         ${v.status !== 'suspended' ? '<button class="act-suspend px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-[11px]">সাময়িক বন্ধ</button>' : ''}
@@ -5109,7 +5752,9 @@
 
         /* ---------- বিক্রেতা নিজস্ব আসল QR কোড (js/qrcode.js, MIT) ---------- */
         function renderQrCanvas(payload) {
-            const wrap = $('qrCanvasWrap');
+            return renderQrInto($('qrCanvasWrap'), payload);
+        }
+        function renderQrInto(wrap, payload) {
             if (!wrap) return null;
             wrap.innerHTML = '';
             if (typeof qrcode !== 'function') { wrap.textContent = 'QR তৈরি করা যায়নি'; return null; }
@@ -5153,8 +5798,9 @@
         function openCurrentVendorQr() {
             const me = getActiveVendor();
             if (!me) return toast('দোকানদার ড্যাশবোর্ড পাওয়া যায়নি', 'error');
-            // QR কোড শুধু অনুমোদিত (approved) দোকানদারের জন্য।
-            if (me.status !== 'approved') return toast('অ্যাডমিন অনুমোদনের পর আপনার দোকানের QR কোড পাওয়া যাবে', 'error');
+            // QR কোড শুধু অনুমোদিত (approved) দোকানদারের জন্য। অনুমোদন
+            // বাকি থাকলে পেমেন্ট ধাপটি খুলে দেওয়া হয় (Chief, ২০২৬-১২-২৬)।
+            if (me.status !== 'approved') { openDashPayment(); return; }
             showVendorQrModal(me);
         }
         async function copyTextWithFallback(text) {
@@ -5410,6 +6056,244 @@
             renderMarketDirectory();
         }
         function closeMarketDirectory() { $('marketDirectoryModal').classList.add('hidden'); }
+
+        /* ---------- হোমপেজ QR স্ক্যানার (Stage 6) ---------- */
+        let scanStream = null;
+        let scanAnimFrame = null;
+        let scanDetector = null;
+        let jsQrPromise = null;
+
+        function loadJsQr() {
+            if (window.jsQR) return Promise.resolve(window.jsQR);
+            if (!jsQrPromise) {
+                jsQrPromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+                    s.onload = () => resolve(window.jsQR);
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+            return jsQrPromise;
+        }
+
+        async function openQrScanner() {
+            $('qrScanModal').classList.remove('hidden');
+            const status = $('scanStatus');
+            status.textContent = 'ক্যামেরা চালু হচ্ছে…';
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = 'এই ব্রাউজারে ক্যামেরা পাওয়া যায়নি — নিচে QR ছবি আপলোড করে স্ক্যান করুন।';
+                return;
+            }
+            try {
+                scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const video = $('scanVideo');
+                video.srcObject = scanStream;
+                await video.play();
+                status.textContent = 'দোকানের QR কোডটি ক্যামেরার সামনে ধরুন…';
+                scanDetector = null;
+                if ('BarcodeDetector' in window) {
+                    try { scanDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { scanDetector = null; }
+                }
+                if (!scanDetector) await loadJsQr().catch(() => null);
+                scanLoop();
+            } catch (e) {
+                status.textContent = 'ক্যামেরার অনুমতি পাওয়া যায়নি — নিচে QR ছবি আপলোড করে স্ক্যান করুন।';
+            }
+        }
+        function closeQrScanner() {
+            $('qrScanModal').classList.add('hidden');
+            stopScanStream();
+        }
+        function stopScanStream() {
+            if (scanAnimFrame) cancelAnimationFrame(scanAnimFrame);
+            scanAnimFrame = null;
+            if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+        }
+        async function scanLoop() {
+            const video = $('scanVideo');
+            if (!scanStream || !video) return;
+            try {
+                let text = '';
+                if (scanDetector) {
+                    const codes = await scanDetector.detect(video);
+                    if (codes && codes.length) text = codes[0].rawValue || '';
+                } else if (window.jsQR && video.readyState >= 2 && video.videoWidth) {
+                    const canvas = $('scanCanvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(video, 0, 0);
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = window.jsQR(imgData.data, imgData.width, imgData.height);
+                    if (code) text = code.data || '';
+                }
+                if (text) { handleScannedQr(text); return; }
+            } catch (e) { /* পরের ফ্রেমে আবার চেষ্টা */ }
+            scanAnimFrame = requestAnimationFrame(scanLoop);
+        }
+        async function onScanFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const status = $('scanStatus');
+            status.textContent = 'ছবি থেকে QR খুঁজছি…';
+            try {
+                await loadJsQr();
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+                const canvas = $('scanCanvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0);
+                URL.revokeObjectURL(url);
+                const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = window.jsQR(data.data, data.width, data.height);
+                if (code && code.data) { handleScannedQr(code.data); return; }
+                status.textContent = 'ছবিতে QR কোড পাওয়া যায়নি — আবার চেষ্টা করুন।';
+            } catch (e) {
+                status.textContent = 'ছবিটি পড়া যায়নি — আবার চেষ্টা করুন।';
+            }
+        }
+        function handleScannedQr(text) {
+            const raw = String(text || '').trim();
+            let vendorId = '';
+            try {
+                const u = new URL(raw);
+                vendorId = u.searchParams.get('vendor') || '';
+                if (vendorId && u.origin === location.origin) {
+                    stopScanStream();
+                    closeQrScanner();
+                    location.href = u.href;
+                    return;
+                }
+            } catch (e) { /* URL নয় */ }
+            if (!vendorId) {
+                const m = raw.match(/[?&]vendor=([A-Za-z0-9_-]{1,128})/);
+                if (m) vendorId = m[1];
+            }
+            if (vendorId) {
+                stopScanStream();
+                closeQrScanner();
+                location.href = location.pathname + '?vendor=' + encodeURIComponent(vendorId);
+                return;
+            }
+            $('scanStatus').textContent = 'এটি পকেট বাজারের দোকানের QR নয় — সঠিক QR স্ক্যান করুন।';
+            if (scanStream) scanAnimFrame = requestAnimationFrame(scanLoop);
+        }
+
+        /* ---------- হোমপেজ ক্যামেরা সার্চ — Google Cloud Vision (Stage 7) ---------- */
+        let vsImageBase64 = '';
+        function openVisualSearch() { $('visualSearchModal').classList.remove('hidden'); }
+        function closeVisualSearch() { $('visualSearchModal').classList.add('hidden'); }
+        function onVisualPhoto(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) return toast('ছবির ফাইল বেছে নিন', 'error');
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                URL.revokeObjectURL(objectUrl);
+                const maxSide = 1024;
+                const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                vsImageBase64 = dataUrl.split(',')[1] || '';
+                const preview = $('vsPreview');
+                preview.src = dataUrl;
+                preview.classList.remove('hidden');
+                $('vsSearchBtn').disabled = false;
+                $('vsStatus').textContent = 'ছবি তৈরি — এবার খুঁজুন বাটনে চাপ দিন।';
+                $('vsResults').innerHTML = '';
+                $('vsLabels').innerHTML = '';
+            };
+            img.onerror = () => { URL.revokeObjectURL(objectUrl); toast('ছবিটি পড়া যায়নি', 'error'); };
+            img.src = objectUrl;
+        }
+        async function runVisualSearch() {
+            if (!vsImageBase64) return;
+            const status = $('vsStatus');
+            const results = $('vsResults');
+            const labelsWrap = $('vsLabels');
+            results.innerHTML = '';
+            labelsWrap.innerHTML = '';
+            status.textContent = 'ছবি শনাক্ত করা হচ্ছে…';
+            let vision;
+            try {
+                vision = await (await fb()).visionSearch(vsImageBase64);
+            } catch (e) {
+                status.textContent = 'সার্চ সার্ভিসে সমস্যা হয়েছে — কিছুক্ষণ পর আবার চেষ্টা করুন।';
+                return;
+            }
+            if (!vision || !vision.configured) {
+                status.textContent = '';
+                results.innerHTML = '<div class="rounded-xl border border-amber-500/50 bg-amber-950/30 p-3.5 text-[12px] leading-relaxed text-amber-200">⚙️ ক্যামেরা সার্চের সেটআপ এখনো বাকি আছে — Google Cloud Vision API যুক্ত হলেই এই সার্চ চালু হবে। ততদিন উপরের লেখা সার্চ ব্যবহার করুন।</div>';
+                return;
+            }
+            const labels = (vision.labels || []).filter(l => l && l.text);
+            if (!labels.length) {
+                status.textContent = 'ছবিতে কোনো পণ্য শনাক্ত করা যায়নি — আরেকটু কাছ থেকে পরিষ্কার ছবি তুলুন।';
+                return;
+            }
+            labelsWrap.innerHTML = '<div class="text-[11px] font-bold text-zinc-300 mb-1.5">শনাক্ত করা হয়েছে:</div>' + labels.slice(0, 8).map(l => `<span class="pb-shop-chip">${esc(l.text)}</span>`).join('');
+            status.textContent = 'আমাদের দোকানে খুঁজছি…';
+            const terms = new Set();
+            labels.forEach(l => {
+                const t = String(l.text).toLowerCase().trim();
+                if (!t) return;
+                terms.add(t);
+                t.split(/\s+/).filter(w => w.length >= 3).forEach(w => terms.add(w));
+                (searchSynonyms(t) || []).forEach(s => terms.add(String(s).toLowerCase()));
+            });
+            const catIds = categories105.filter(c => c.id !== 'all' && [...terms].some(t => t.length >= 3 && (c.en.toLowerCase().includes(t) || c.bn.toLowerCase().includes(t)))).map(c => c.id);
+            try { await (await fb()).searchProducts([...terms].slice(0, 24), catIds); } catch (e) { /* স্থানীয় পণ্য দিয়েই চালিয়ে যাই */ }
+            const matched = products.filter(item => {
+                if (item.status !== 'active') return false;
+                if (item.vendorStatus && !['approved', 'official'].includes(item.vendorStatus)) return false;
+                const cat = catMap[item.categoryId];
+                const hay = [item.name, item.vendor, item.description, cat && cat.bn, cat && cat.en, item.searchLower, Array.isArray(item.keywords) ? item.keywords.join(' ') : ''].filter(Boolean).join(' ').toLowerCase();
+                for (const t of terms) if (t.length >= 3 && hay.includes(t)) return true;
+                return catIds.includes(item.categoryId);
+            }).slice(0, 24);
+            if (!matched.length) {
+                status.textContent = 'এই পণ্যটি আমাদের দোকানে এখনো পাওয়া যায়নি। কাছাকাছি ক্যাটাগরি দেখুন:';
+                results.innerHTML = catIds.slice(0, 6).map(id => {
+                    const c = catMap[id];
+                    return c ? `<button class="pb-shop-chip" onclick="closeVisualSearch(); selectCategory('${c.id}')">${esc(currentLang === 'bn' ? c.bn : c.en)}</button>` : '';
+                }).join('') || '<p class="text-[11px] text-zinc-400">কাছাকাছি ক্যাটাগরিও মেলেনি।</p>';
+                return;
+            }
+            status.textContent = `${String(matched.length).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d])}টি মিলে যাওয়া পণ্য পাওয়া গেছে:`;
+            const byVendor = new Map();
+            matched.forEach(p => {
+                const key = p.vendor || 'পকেট বাজার';
+                if (!byVendor.has(key)) byVendor.set(key, []);
+                byVendor.get(key).push(p);
+            });
+            results.innerHTML = [...byVendor.entries()].map(([vendorName, items]) => `
+                <div class="rounded-xl border border-zinc-700 bg-black/30 p-3 space-y-2">
+                    <div class="text-xs font-bold text-white"><i class="fa-solid fa-store text-accentRed"></i> ${esc(vendorName)}</div>
+                    ${items.map(p => `
+                        <button class="w-full flex items-center gap-2.5 text-left" onclick="closeVisualSearch(); openProductDetails('${p.id}')">
+                            ${isSafeProductImage(p.image) ? `<img src="${esc(p.image)}" alt="" class="w-10 h-10 rounded-lg object-cover border border-zinc-700 shrink-0">` : `<span class="text-2xl">${esc(p.emoji || '📦')}</span>`}
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-xs font-bold text-white truncate">${esc(p.name)}</span>
+                                <span class="block text-[11px] text-accentRed font-bold">${formatPrice(p.price)}</span>
+                            </span>
+                        </button>`).join('')}
+                </div>`).join('')
+                + (() => {
+                    const nearCats = [...new Set(matched.map(p => p.categoryId))].slice(0, 6);
+                    return nearCats.length ? '<div class="pt-1"><div class="text-[11px] font-bold text-zinc-300 mb-1.5">কাছাকাছি ক্যাটাগরি:</div>' + nearCats.map(id => {
+                        const c = catMap[id];
+                        return c ? `<button class="pb-shop-chip" onclick="closeVisualSearch(); selectCategory('${c.id}')">${esc(currentLang === 'bn' ? c.bn : c.en)}</button>` : '';
+                    }).join('') + '</div>' : '';
+                })();
+        }
         function renderMarketRegionChips() {
             const wrap = $('marketRegionChips');
             wrap.innerHTML = '';

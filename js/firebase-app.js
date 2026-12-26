@@ -30,7 +30,7 @@ import {
   runTransaction,
   getCountFromServer,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import { firebaseConfig, ADMIN_EMAIL, APP_DOWNLOAD_URL } from './firebase-config.js';
+import { firebaseConfig, ADMIN_EMAIL, APP_DOWNLOAD_URL, VISION_API_KEY } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -625,6 +625,7 @@ async function createProfile(user, profileData) {
 const api = {
   ADMIN_EMAIL,
   APP_DOWNLOAD_URL,
+  VISION_API_KEY,
 
   async getPublicShop(vendorId) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(vendorId || ''))) return null;
@@ -1293,6 +1294,167 @@ const api = {
       batch.update(product.ref, fields);
     });
     await batch.commit();
+  },
+
+  /* ---------- ফ্রি নিবন্ধন + ড্যাশবোর্ড পেমেন্ট (Chief-এর নির্দেশ, ২০২৬-১২-২৬) ----------
+     নতুন দোকানদার ফ্রি-তে নিবন্ধন করেন (paymentStatus: 'unpaid')। QR ও
+     পণ্য যোগ লক থাকে। ড্যাশবোর্ড থেকে পেমেন্ট মাধ্যম বেছে Send Money করে
+     TrxID জমা দিলে paymentStatus 'submitted' হয়; অ্যাডমিন TrxID মিলিয়ে
+     অনুমোদন (updateVendorStatus) দিলেই সব চালু হয়। */
+  async registerVendorAccount(email, password, profileData) {
+    suppressAuthNotice = true;
+    authOperationDepth += 1;
+    let profileWritten = true;
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = credential.user.uid;
+      const shopPath = `?vendor=${uid}`;
+      const profile = {
+        ...clean(profileData),
+        uid,
+        email: credential.user.email.toLowerCase(),
+        role: 'vendor',
+        status: 'pending',
+        shopPath,
+        qrCode: shopPath,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'users', uid), profile);
+      batch.set(doc(db, 'publicShops', uid), {
+        vendorId: uid,
+        storeName: String(profileData.storeName || '').slice(0, 50),
+        status: 'pending',
+        shopPath,
+        shopAddress: String(profileData.address || '').slice(0, 200),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      try {
+        await batch.commit();
+      } catch (error) {
+        // প্রোফাইল লেখা rules-এ আটকালে Auth অ্যাকাউন্টটি সাইন-ইন অবস্থায়
+        // রেখে দেওয়া হয়, যাতে UI একই অ্যাকাউন্টে পেমেন্টসহ প্রোফাইল
+        // সম্পূর্ণ করতে পারে (completeVendorProfile)। এই অবস্থায়
+        // handleAuthUser চালালে প্রোফাইল না পেয়ে সাইন-আউট করে দেবে,
+        // তাই finally-তে re-handle বন্ধ রাখা হয়।
+        profileWritten = false;
+        return { uid, email: profile.email, profileWritten: false, error };
+      }
+      sendEmailVerification(credential.user).catch(() => {});
+      await signOut(auth);
+      return { uid, email: profile.email, profileWritten: true };
+    } finally {
+      authOperationDepth -= 1;
+      suppressAuthNotice = false;
+      if (profileWritten && auth.currentUser) {
+        const generation = ++authGeneration;
+        handleAuthUser(auth.currentUser, generation).catch(() => {});
+      }
+    }
+  },
+
+  // registerVendorAccount-এ প্রোফাইল লেখা ব্যর্থ হলে (যেমন published rules
+  // এখনো ফ্রি নিবন্ধন সমর্থন করে না) একই সাইন-ইন করা অ্যাকাউন্টে পেমেন্ট
+  // তথ্যসহ প্রোফাইল সম্পূর্ণ করা হয়।
+  async completeVendorProfile(uid, profileData) {
+    const shopPath = `?vendor=${uid}`;
+    const profile = {
+      ...clean(profileData),
+      uid,
+      email: String(profileData.email || '').toLowerCase(),
+      role: 'vendor',
+      status: 'pending',
+      shopPath,
+      qrCode: shopPath,
+      updatedAt: serverTimestamp(),
+    };
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'users', uid), profile, { merge: true });
+    batch.set(doc(db, 'publicShops', uid), {
+      vendorId: uid,
+      storeName: String(profileData.storeName || '').slice(0, 50),
+      status: 'pending',
+      shopPath,
+      shopAddress: String(profileData.address || '').slice(0, 200),
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    await batch.commit();
+    if (auth.currentUser && auth.currentUser.uid === uid) {
+      sendEmailVerification(auth.currentUser).catch(() => {});
+      await signOut(auth);
+    }
+    return { uid, profileWritten: true };
+  },
+
+  // ড্যাশবোর্ড থেকে TrxID জমা: নিজের users ডকে পেমেন্ট তথ্য বসে।
+  // published rules-এ payment ফিল্ড আগে থেকে না থাকলে vendor নিজে একবার
+  // বসাতে পারেন; থাকলে বদলাতে পারেন না (অ্যাডমিন ছাড়া)।
+  async submitVendorPayment(uid, payment) {
+    await updateDoc(doc(db, 'users', uid), {
+      paymentMethod: payment.paymentMethod,
+      paymentNumber: payment.paymentNumber,
+      registrationFee: 2000,
+      trxId: String(payment.trxId || '').slice(0, 20),
+      feePaid: 2000,
+      feeStatus: 'manual_verification_required',
+      paymentStatus: 'submitted',
+      paymentSubmittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  },
+
+  // দোকানদারের নিজের ক্যাটাগরি তালিকা (users ডকে থাকে; পণ্য একই সঙ্গে
+  // মূল ক্যাটাগরিতেও (categoryId) থাকে — দ্বৈত ফাইলিং UI করে।
+  async updateVendorShopCategories(uid, categories) {
+    const list = [...new Set((categories || []).map((c) => String(c || '').trim().slice(0, 40)).filter(Boolean))].slice(0, 100);
+    await updateDoc(doc(db, 'users', uid), {
+      shopCategories: list,
+      updatedAt: serverTimestamp(),
+    });
+    return list;
+  },
+
+  // মার্কেট ডিরেক্টরির জন্য সব নিবন্ধিত দোকানের প্রকাশ্য তথ্য।
+  async listPublicShops() {
+    const snap = await getDocs(collection(db, 'publicShops'));
+    return snap.docs.map(docData);
+  },
+
+  /* ---------- হোমপেজ ক্যামেরা সার্চ (Google Cloud Vision) ----------
+     VISION_API_KEY খালি থাকলে configured:false ফেরত আসে এবং UI সৎভাবে
+     "সেটআপ বাকি" দেখায় — কোনো নকল ফলাফল তৈরি হয় না। */
+  async visionSearch(imageBase64) {
+    if (!VISION_API_KEY) return { configured: false, labels: [] };
+    const response = await fetch(`https://vision.googleapis.com/v1/images:annotate?key=${VISION_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requests: [{
+          image: { content: imageBase64 },
+          features: [
+            { type: 'LABEL_DETECTION', maxResults: 12 },
+            { type: 'WEB_DETECTION', maxResults: 8 },
+          ],
+        }],
+      }),
+    });
+    if (!response.ok) throw new Error('vision-http-' + response.status);
+    const data = await response.json();
+    const result = (data.responses && data.responses[0]) || {};
+    const labels = [];
+    (result.labelAnnotations || []).forEach((a) => {
+      if (a.description) labels.push({ text: a.description, score: a.score || 0 });
+    });
+    const web = result.webDetection || {};
+    (web.webEntities || []).forEach((e) => {
+      if (e.description) labels.push({ text: e.description, score: e.score || 0 });
+    });
+    (web.bestGuessLabels || []).forEach((b) => {
+      if (b.label) labels.push({ text: b.label, score: 0.9 });
+    });
+    return { configured: true, labels };
   },
 
   async deleteUserProfile(id) {
